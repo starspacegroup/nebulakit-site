@@ -50,7 +50,9 @@ describe('shop structured data', () => {
 						priceCents: 1250,
 						currency: 'usd',
 						imageUrl: null,
-						physical: true
+						physical: true,
+						// The server builds this with productPageModel; the page passes it straight through.
+						structured: { name: 'Mug', description: 'A mug.', priceCents: 1250, currency: 'usd' }
 					}
 				} as never
 			}
