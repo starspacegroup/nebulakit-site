@@ -50,7 +50,13 @@ describe('shop structured data', () => {
 						priceCents: 1250,
 						currency: 'usd',
 						imageUrl: null,
-						physical: true
+						physical: true,
+						structured: {
+							name: 'Mug',
+							description: 'A mug.',
+							priceCents: 1250,
+							currency: 'usd'
+						}
 					}
 				} as never
 			}
