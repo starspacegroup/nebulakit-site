@@ -32,6 +32,7 @@
 	image={data.product.imageUrl ?? ''}
 	imageAlt={data.product.name}
 	structured={{
+		pageType: 'ItemPage',
 		breadcrumb: [
 			{ name: 'Shop', path: '/shop' },
 			{ name: data.product.name, path: `/shop/${data.product.slug}` }
