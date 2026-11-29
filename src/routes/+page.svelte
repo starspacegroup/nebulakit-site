@@ -637,7 +637,7 @@
 		<div class="features-header">
 			<h2 class="features-title">Batteries included</h2>
 			<p class="features-subtitle">
-				Cloudflare-native from the ground up — not a generic starter with an adapter bolted on
+				Built for Cloudflare from the start, with D1, KV and R2 already wired in
 			</p>
 		</div>
 
@@ -2733,75 +2733,17 @@
 	.features-grid {
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: var(--spacing-xl);
+		gap: var(--spacing-2xl) var(--spacing-xl);
 		width: 100%;
 		margin: 0 0 var(--spacing-4xl);
 		position: relative;
 		box-sizing: border-box;
 	}
 
+	/* No border or background: the features sit on the page (David, 2026-11-23). */
 	.feature-card {
 		position: relative;
-		padding: var(--spacing-2xl);
-		border: 1px solid var(--color-border);
-		border-radius: 16px;
-		background: var(--color-surface);
-		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-		overflow: hidden;
 		cursor: default;
-	}
-
-	/* Gradient overlay on hover */
-	.feature-card::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		background: linear-gradient(
-			135deg,
-			color-mix(in srgb, var(--color-primary) 5%, transparent) 0%,
-			color-mix(in srgb, var(--color-secondary) 5%, transparent) 100%
-		);
-		opacity: 0;
-		transition: opacity 0.3s ease;
-		pointer-events: none;
-	}
-
-	.feature-card:hover::before {
-		opacity: 1;
-	}
-
-	.feature-card:hover {
-		transform: translateY(-8px) scale(1.02);
-		border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
-		box-shadow:
-			0 20px 40px color-mix(in srgb, var(--color-primary) 15%, transparent),
-			0 0 0 1px color-mix(in srgb, var(--color-primary) 20%, transparent) inset;
-	}
-
-	/* Shine effect on hover */
-	.feature-card::after {
-		content: '';
-		position: absolute;
-		top: -50%;
-		left: -50%;
-		width: 200%;
-		height: 200%;
-		background: linear-gradient(
-			45deg,
-			transparent 30%,
-			color-mix(in srgb, var(--color-text) 5%, transparent) 50%,
-			transparent 70%
-		);
-		transform: rotate(45deg) translate(-100%, -100%);
-		transition: transform 0.6s ease;
-		pointer-events: none;
-	}
-
-	.feature-card:hover::after {
-		transform: rotate(45deg) translate(100%, 100%);
 	}
 
 	.feature-header {
@@ -2929,10 +2871,6 @@
 			gap: var(--spacing-lg);
 		}
 
-		.feature-card {
-			padding: var(--spacing-xl);
-		}
-
 		.feature-icon {
 			width: 64px;
 			height: 64px;
@@ -2954,10 +2892,6 @@
 
 		.features-subtitle {
 			font-size: 0.938rem;
-		}
-
-		.feature-card {
-			padding: var(--spacing-lg);
 		}
 
 		.feature-icon {
@@ -3040,15 +2974,17 @@
 		display: flex;
 		flex-direction: column;
 		text-decoration: none;
-		transition:
-			border-color var(--transition-fast),
-			transform var(--transition-fast);
 	}
 
-	.feature-card--link:hover,
+	.feature-card--link:hover .feature-link,
+	.feature-card--link:focus-visible .feature-link {
+		text-decoration: underline;
+	}
+
 	.feature-card--link:focus-visible {
-		border-color: var(--color-primary);
-		transform: translateY(-2px);
+		outline: 2px solid var(--color-primary);
+		outline-offset: 6px;
+		border-radius: var(--radius-md, 8px);
 	}
 
 	.feature-link {
