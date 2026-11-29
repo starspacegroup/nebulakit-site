@@ -1,7 +1,8 @@
 <script lang="ts">
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
-	import DocsSidebar from '../modules/ModulesSidebar.svelte';
 	import { projectRepoUrl, site } from '$lib/site.config';
+	import CodeBlock from '$lib/ui/CodeBlock.svelte';
+	import DocsSidebar from '../modules/ModulesSidebar.svelte';
 
 	type PackageManager = 'bun' | 'npm';
 	type QuickStartLine =
@@ -29,6 +30,8 @@
 				{ id: 'ui-kit', name: 'UI Kit' },
 				{ id: 'modules', name: 'Modules' },
 				{ id: 'shop-payments-email', name: 'Shop, Payments and Email' },
+				{ id: 'google-listings', name: 'Google Listings' },
+				{ id: 'auctions', name: 'Auctions' },
 				{ id: 'drag-and-drop', name: 'Drag and Drop' },
 				{ id: 'pages-site-api', name: 'Pages and the Site API' },
 				{ id: 'badge', name: 'The Badge' },
@@ -60,6 +63,7 @@
 				{ id: 'security-hardening', name: 'Security Hardening' },
 				{ id: 'roles-permissions', name: 'Roles and Permissions' },
 				{ id: 'audit-log', name: 'Audit Log' },
+				{ id: 'admin-time-zone', name: 'Admin Time Zone' },
 				{ id: 'sign-in-tracking', name: 'Sign-in Tracking' },
 				{ id: 'admin-analytics', name: 'Admin Analytics' }
 			]
@@ -243,8 +247,9 @@ npm run deploy`
 								their output.
 							</li>
 						</ol>
-						<pre><code
-								>Build: a pricing page with three plans and a contact button.
+						<CodeBlock
+							language="text"
+							code={`Build: a pricing page with three plans and a contact button.
 
 	Before you start, read AGENTS.md and docs/UI_KIT.md.
 	Use the components in src/lib/ui and the modules in src/lib/modules before writing new ones.
@@ -255,8 +260,8 @@ npm run deploy`
 	  bun run check
 	  bun run test
 	  bun run test:coverage
-	Coverage must stay at or above 95%. Then list the files you changed.</code
-							></pre>
+	Coverage must stay at or above 95%. Then list the files you changed.`}
+						/>
 						<h4>Tasks that go well</h4>
 						<ul>
 							<li>Add a page, a form, a table or a dashboard from the UI kit and modules.</li>
@@ -343,12 +348,13 @@ npm run deploy`
 								</tbody>
 							</table>
 						</div>
-						<pre><code
-								>export NEBULAKIT_KEY=nk_...    # created at /admin/api-keys
+						<CodeBlock
+							language="sh"
+							code={`export NEBULAKIT_KEY=nk_...    # created at /admin/api-keys
 
-	curl -H "Authorization: Bearer $NEBULAKIT_KEY" \
-	  "{site.url}/api/v1/products?all=1"</code
-							></pre>
+	curl -H "Authorization: Bearer $NEBULAKIT_KEY" \\
+	  "${site.url}/api/v1/products?all=1"`}
+						/>
 						<p>
 							A key that is wrong is refused, never treated as an anonymous visitor. Writes must
 							send JSON, and every call is logged next to the key on the same admin page.
@@ -358,7 +364,10 @@ npm run deploy`
 						<p>
 							Give the agent this address and ask your question. It does not need to scrape HTML:
 						</p>
-						<pre><code>curl -H 'Accept: text/markdown' {site.url}/documentation</code></pre>
+						<CodeBlock
+							language="sh"
+							code={`curl -H 'Accept: text/markdown' ${site.url}/documentation`}
+						/>
 						<ul>
 							<li>
 								<strong>Markdown for every page.</strong> Send <code>Accept: text/markdown</code>.
@@ -738,9 +747,10 @@ npm run deploy`
 							keyboard. See them all running, with the code for each, at
 							<a href="/components">/components</a>.
 						</p>
-						<pre><code
-								>{`import { Button, TextInput, Select, Dialog, Tabs, Table, toast } from '$lib/ui';`}</code
-							></pre>
+						<CodeBlock
+							language="ts"
+							code={`import { Button, TextInput, Select, Dialog, Tabs, Table, toast } from '$lib/ui';`}
+						/>
 						<ul>
 							<li>
 								<strong>Actions</strong> — Button (four variants, three sizes, link form, loading
@@ -772,9 +782,11 @@ npm run deploy`
 								and Collapsible.
 							</li>
 							<li>
-								<strong>Data display</strong> — Card, Item, Table, DataTable (search, sort, paging, selection),
-								BarChart, LineChart and DonutChart (plain SVG, each with a hidden data table for screen
-								readers), Stat, Carousel, Timeline, Avatar, AvatarGroup, Kbd, CodeBlock, Prose and EmptyState.
+								<strong>Data display</strong> — Card, Item, Table, DataTable (search, sort, paging,
+								selection), BarChart, LineChart and DonutChart (plain SVG, each with a hidden data
+								table for screen readers), Stat, Carousel, Timeline, Avatar, AvatarGroup, Kbd,
+								CodeBlock (highlighted code with a copy button; code samples use it, never a bare
+								<code>&lt;pre&gt;</code>), Prose and EmptyState.
 							</li>
 						</ul>
 						<p>
@@ -803,9 +815,10 @@ npm run deploy`
 							keeps, at
 							<a href="/modules">/modules</a>.
 						</p>
-						<pre><code
-								>{`import { SignInForm, PricingTable, DataGrid, KanbanBoard } from '$lib/modules';`}</code
-							></pre>
+						<CodeBlock
+							language="ts"
+							code={`import { SignInForm, PricingTable, DataGrid, KanbanBoard } from '$lib/modules';`}
+						/>
 						<ul>
 							<li>
 								<strong>Account</strong> &mdash; sign-in, sign-up, password reset, profile, sessions,
@@ -860,8 +873,11 @@ npm run deploy`
 									a cart kept in their browser, and check out at <code>/cart</code>. Prices, tax and
 									shipping are always worked out on the server from the catalog; the cart only
 									remembers what to ask for. Physical products ask for a shipping address. With
-									Stripe configured the shopper goes on to pay; without it the order waits for a
-									manual payment.
+									Stripe configured the shopper pays by card right on <code>/cart</code> (Stripe's
+									Payment Element, loaded from
+									<code>js.stripe.com</code> only on that page), or on Stripe's hosted page when
+									<code>CHECKOUT_MODE</code> is <code>hosted</code>; without it the order waits for
+									a manual payment. Orders are listed at <code>/admin/orders</code>.
 								</p>
 							</div>
 							<div class="callout-card">
@@ -885,8 +901,15 @@ npm run deploy`
 						<p>
 							Shop settings are environment variables, never request fields:
 							<code>COMMERCE_TAX_RATE_PERCENT</code>, <code>COMMERCE_PRICES_INCLUDE_TAX</code>,
-							<code>COMMERCE_FLAT_SHIPPING_CENTS</code>, <code>STRIPE_SECRET_KEY</code> and
-							<code>STRIPE_WEBHOOK_SECRET</code> (webhook URL <code>/api/v1/webhooks/stripe</code>).
+							<code>COMMERCE_FLAT_SHIPPING_CENTS</code>, <code>STRIPE_SECRET_KEY</code>,
+							<code>STRIPE_PUBLISHABLE_KEY</code> and <code>STRIPE_WEBHOOK_SECRET</code> (webhook
+							URL
+							<code>/api/v1/webhooks/stripe</code>), plus optional <code>CHECKOUT_MODE</code>
+							(<code>onpage</code>, the default, or <code>hosted</code>) and
+							<code>STRIPE_WEBHOOK_SECRET_PREVIOUS</code> while rolling the signing secret. Without
+							the publishable key, the cart sends shoppers to Stripe's hosted page. See
+							<code>docs/CHECKOUT.md</code> for test cards and <code>stripe listen</code>. On-page
+							checkout needs migrations <code>0032</code>–<code>0034</code>.
 						</p>
 						<h3 id="orders-payments-email">Payments, status and email</h3>
 						<p>
@@ -895,9 +918,17 @@ npm run deploy`
 							and
 							<code>checkout.session.async_payment_succeeded</code> (the order becomes paid),
 							<code>checkout.session.async_payment_failed</code> and
-							<code>checkout.session.expired</code> (a pending order is cancelled). A payment that is
-							smaller than the order total, or in another currency, leaves the order pending for a person
-							to check. Replays change nothing a second time.
+							<code>checkout.session.expired</code> (a pending order is cancelled), and for the
+							on-page card form <code>payment_intent.succeeded</code>,
+							<code>payment_intent.canceled</code>,
+							<code>payment_intent.payment_failed</code> and <code>charge.refunded</code> (the last
+							two are recorded on the order's payment history at <code>/admin/orders</code> and
+							never change its status). Only this signed webhook marks an order paid, never the
+							shopper's return to the cart. A payment that is smaller than the order total, or in
+							another currency, leaves the order pending for a person to check. Each event is
+							applied once per event id; a paid order never goes back to unpaid.
+							<code>POST /api/v1/checkout/cancel</code> lets a shopper back out of an unpaid order: Stripe
+							closes the payment first, then the order is cancelled.
 						</p>
 						<p>
 							After paying, the shopper returns to <code>/cart?order=…</code>, which asks
@@ -914,6 +945,110 @@ npm run deploy`
 							<code>src/lib/site.config.ts</code>.
 						</p>
 					</section>
+					<section id="google-listings" class="docs-section">
+						<h2>Google Listings</h2>
+						<p>
+							A shop is eligible for free listings and Shopping ads in Google Merchant Center
+							without hand-made spreadsheets. Apply migration <code>0035</code> with
+							<code>bun run db:migrate:local</code>. Each product has an optional
+							<strong>Google listing</strong> section in
+							<a href="/admin/products">/admin/products</a>
+							(brand, GTIN, MPN, condition, category, sale price and window, extra images, color, size,
+							material, gender, age group, item group, weight and size, custom labels). The rules live
+							in one pure module,
+							<code>packages/commerce/src/google-listing.ts</code>.
+						</p>
+						<h3 id="google-feed">The feed</h3>
+						<p>
+							<code>/feeds/google-products.xml</code> (RSS 2.0 with the <code>g:</code> namespace)
+							and
+							<code>/feeds/google-products.tsv</code> list active products. Auctions, products
+							marked "keep out of the Google feed", and products with an error are left out, so one
+							bad product cannot cost the account its standing. Prices are the catalog price in the
+							product's own currency, for example <code>12.99 USD</code>; regional pricing is never
+							applied to what Google sees. Paste the XML address into Merchant Center as a scheduled
+							fetch. The feed is read from the Cloudflare cache for 15 minutes and pages through D1,
+							so a 2000 product catalog costs one pass of reads, not one per visit.
+						</p>
+						<h3 id="google-health">Feed health</h3>
+						<p>
+							<a href="/admin/products/google">/admin/products/google</a> shows the feed address, when
+							it was last fetched, how many products are valid, left out or carry warnings, and the first
+							problems with a link to fix each. It also holds the ship-to countries, delivery times, return
+							policy and default brand that the feed and each product page's structured data use. A section
+							left blank is not claimed anywhere.
+						</p>
+						<h3 id="google-markup">Product page markup</h3>
+						<p>
+							Every <code>/shop/[slug]</code> page emits one JSON-LD <code>Product</code> with an
+							<code>Offer</code> (price, currency, availability, condition, seller, shipping details and
+							return policy when set), inside the page's single Organization and WebSite graph. The price
+							in the markup is the price on the page, the price in the cart and the price in the feed.
+							A sale price is charged at checkout while its window is open.
+						</p>
+						<h3 id="google-sync">Merchant API sync (optional, off)</h3>
+						<p>
+							Turn on <strong>Merchant API sync</strong> in <code>/admin/products/google</code>
+							(owner only) to send changes every ten minutes through the
+							<code>google-merchant-sync</code> scheduled job (<code
+								>/api/cron/google-merchant-sync</code
+							>). The service-account key is stored encrypted in KV, never in D1. Setup, disapproval
+							reasons and what could not be verified:
+							<code>docs/GOOGLE_LISTINGS.md</code>.
+						</p>
+					</section>
+					<section id="auctions" class="docs-section">
+						<h2>Auctions</h2>
+						<p>
+							Sell one unit of a product to the highest bidder. Create an auction from a product in
+							<code>/admin/auctions</code> (the <code>shop</code> permission). Shoppers bid at
+							<code>/auctions</code> and <code>/auctions/[slug]</code>. A won auction becomes an
+							ordinary order, so payment, fulfilment and the orders API work as they do for any
+							other sale.
+						</p>
+						<div class="callout-grid">
+							<div class="callout-card">
+								<h3>Setup options</h3>
+								<ul>
+									<li>Starting price, and an optional hidden reserve.</li>
+									<li>Buy it now, offered until the first bid (or until the reserve is met).</li>
+									<li>Bid increment, or the tiered default.</li>
+									<li>Extend by N seconds, so nobody wins with a last-moment bid.</li>
+									<li>Winner must pay within N hours. Use 0 for manual payment.</li>
+								</ul>
+							</div>
+							<div class="callout-card">
+								<h3>Proxy bidding</h3>
+								<ul>
+									<li>A bidder enters the most they will pay.</li>
+									<li>The board shows only the price needed to stay in front.</li>
+									<li>An equal maximum loses: the earlier bid wins a tie.</li>
+									<li>The winner pays the price on the board, never their maximum.</li>
+								</ul>
+							</div>
+							<div class="callout-card">
+								<h3>Closing and paying</h3>
+								<ul>
+									<li>
+										The <code>settle-auctions</code> job runs every 5 minutes. It closes ended auctions
+										and creates one pending order per winner.
+									</li>
+									<li>
+										The winner pays on the auction page. Without Stripe keys the order waits for
+										manual payment.
+									</li>
+									<li>
+										Unpaid winners get one reminder, then the sale lapses and can be relisted.
+									</li>
+								</ul>
+							</div>
+						</div>
+						<p>
+							Bidders must be signed in and see an alias such as “Bidder 7F3A”, never a name or a
+							maximum. Emails (won, outbid, pay soon, win cancelled) send once per event when
+							<code>RESEND_API_KEY</code> and <code>EMAIL_FROM</code> are set.
+						</p>
+					</section>
 					<section id="drag-and-drop" class="docs-section">
 						<h2>Drag and Drop</h2>
 						<p>
@@ -926,9 +1061,10 @@ npm run deploy`
 							new layout through <code>on:change</code>. It stores nothing itself, so where a layout
 							is saved stays your decision.
 						</p>
-						<pre><code
-								>{`<WidgetBoard bind:widgets {columns} on:change={(e) => save(e.detail.widgets)} />`}</code
-							></pre>
+						<CodeBlock
+							language="svelte"
+							code={`<WidgetBoard bind:widgets {columns} on:change={(e) => save(e.detail.widgets)} />`}
+						/>
 						<p>
 							Registering a widget takes three edits and none of them is the board: an entry in
 							<code>src/lib/widgets/manifest.ts</code>, a line in
@@ -1133,6 +1269,36 @@ npm run deploy`
 									</li>
 								</ul>
 							</div>
+							<div class="callout-card">
+								<h3>Checks and Tooling</h3>
+								<ul>
+									<li>
+										<code>npm run check:bindings</code> and <code>setup:cf</code> check and create the
+										Cloudflare resources.
+									</li>
+									<li><code>npm run check:watch</code> keeps svelte-check running.</li>
+									<li>
+										<code>npm run build:dafny</code> compiles the Dafny proof cores to JavaScript.
+									</li>
+									<li>
+										<code>npm run dev:tunnel</code> starts the dev server behind a public tunnel.
+									</li>
+									<li><code>npm run og:generate</code> rebuilds the social-share image.</li>
+									<li><code>npm run seo:external</code> runs the external SEO checks.</li>
+									<li>
+										<code>npm run test:ui</code>, <code>test:e2e:ui</code> and
+										<code>test:e2e:headed</code> open the test runners with a window.
+									</li>
+									<li>
+										<code>npm run palette:scan</code> audits colour use against the theme tokens.
+									</li>
+									<li>
+										<code>npm run seed:demo</code> fills a local database with demo content.
+										<code>npm run capture:built-with</code> and <code>npm run capture:admin</code> take
+										the marketing screenshots.
+									</li>
+								</ul>
+							</div>
 						</div>
 					</section>
 					<section id="testing" class="docs-section">
@@ -1141,8 +1307,9 @@ npm run deploy`
 							NebulaKit follows Test-Driven Development. Write failing tests first, then
 							implementation, then refactor.
 						</p>
-						<pre><code
-								># Run all tests
+						<CodeBlock
+							language="sh"
+							code={`# Run all tests
 	npm run test
 
 	# Run tests in watch mode
@@ -1155,8 +1322,8 @@ npm run deploy`
 	npm run test:e2e
 
 	# Run all tests (unit + E2E)
-	npm run test:all</code
-							></pre>
+	npm run test:all`}
+						/>
 						<p>
 							Coverage guidance in repository docs is mixed: several files reference 90 percent,
 							while AI assistant workflow instructions enforce 95 percent as a stricter floor. For
@@ -1165,8 +1332,9 @@ npm run deploy`
 					</section>
 					<section id="project-structure" class="docs-section">
 						<h2>Project Structure</h2>
-						<pre><code
-								>NebulaKit/
+						<CodeBlock
+							language="text"
+							code={`NebulaKit/
 	├── .github/              # Copilot and workflow instructions
 	├── src/
 	│   ├── lib/
@@ -1186,8 +1354,13 @@ npm run deploy`
 	├── tests/                  # unit/integration/e2e tests
 	├── migrations/             # Immutable D1 migration files
 	├── docs/                   # Extended project docs
-	└── wrangler.toml           # Cloudflare bindings/config</code
-							></pre>
+	└── wrangler.toml           # Cloudflare bindings/config`}
+						/>
+						<p>
+							<code>/media/&lt;key&gt;</code> streams uploaded files from the R2 bucket, with byte
+							ranges so video plays on iOS. <code>/privacy</code> and <code>/terms</code> ship as template
+							text. Replace both with your own before you launch.
+						</p>
 					</section>
 				</div>
 
@@ -1215,16 +1388,17 @@ npm run deploy`
 							Migrations are ordered SQL files under <code>migrations/</code> and tracked by D1. Never
 							edit or delete existing migration files once committed to main.
 						</p>
-						<pre><code
-								># Apply pending migrations to local D1
+						<CodeBlock
+							language="sh"
+							code={`# Apply pending migrations to local D1
 	npm run db:migrate:local
 
 	# Apply pending migrations to remote D1
 	npm run db:migrate
 
 	# List migration status
-	npm run db:migrate:list</code
-							></pre>
+	npm run db:migrate:list`}
+						/>
 						<p>
 							When schema changes are needed, create a new file with the next sequence number (for
 							example,
@@ -1271,12 +1445,13 @@ npm run deploy`
 							<code>/admin/scheduled-jobs</code> lists each job with its last run, status and next
 							expected run, and has a <strong>Run now</strong> button for the owner.
 						</p>
-						<pre><code
-								>{`cd cron-worker
+						<CodeBlock
+							language="sh"
+							code={`cd cron-worker
 	# set TARGET_URL in wrangler.toml to your site's origin
 	bunx wrangler deploy
-	bunx wrangler secret put CRON_SECRET   # same value as on the Pages project`}</code
-							></pre>
+	bunx wrangler secret put CRON_SECRET   # same value as on the Pages project`}
+						/>
 						<p>
 							It needs migration <code>0019_scheduled_job_runs.sql</code>. Adding a job and the
 							details are in <code>docs/SCHEDULED_JOBS.md</code>.
@@ -1398,7 +1573,7 @@ npm run deploy`
 							default. Responses include an <code>x-markdown-tokens</code> estimate so an agent can budget
 							context before reading.
 						</p>
-						<pre><code>curl -H 'Accept: text/markdown' {site.url}/</code></pre>
+						<CodeBlock language="sh" code={`curl -H 'Accept: text/markdown' ${site.url}/`} />
 
 						<h3>In-browser tools (WebMCP)</h3>
 						<p>
@@ -1581,6 +1756,32 @@ npm run deploy`
 							<code>docs/AUDIT_LOG.md</code>.
 						</p>
 					</section>
+					<section id="admin-time-zone" class="docs-section">
+						<h2>Admin Time Zone</h2>
+						<p>
+							Every date and time in the admin area, and the days and hours on the Dashboard charts,
+							are shown in one zone. By default (<code>auto</code>) that is the browser's own zone,
+							read with
+							<code>Intl.DateTimeFormat().resolvedOptions().timeZone</code> without asking, and
+							handed to the server in a <code>tz</code> cookie so server rendering matches. Each
+							user can set their own zone on their <a href="/profile#time-zone">profile</a>, which
+							wins over everything else. The owner can pin a fixed IANA zone on the
+							<a href="/admin">admin dashboard</a>; that beats the browser. With neither, the zone
+							is UTC. The zone is named in the sidebar and on the Dashboard header.
+						</p>
+						<p>
+							Counters are stored per UTC hour and per UTC day, so the Stats page re-buckets what it
+							can and says so: the 24-hour chart keeps UTC hours labelled in your zone, longer
+							windows are rebuilt from the hourly totals into days of your zone, and the breakdown
+							tables and the platform usage meter stay on UTC days. Apply migration <code>0030</code
+							>
+							and
+							<code>0031</code>
+							with
+							<code>bun run db:migrate:local</code>. Public pages are not affected. Details:
+							<code>docs/ADMIN_TIMEZONE.md</code>.
+						</p>
+					</section>
 					<section id="sign-in-tracking" class="docs-section">
 						<h2>Sign-in Tracking</h2>
 						<p>
@@ -1647,9 +1848,10 @@ npm run deploy`
 									The owner always sees Stats. Any other admin needs the <code>can_view_stats</code> flag,
 									which defaults to off so existing admins do not gain access on upgrade:
 								</p>
-								<pre><code
-										>UPDATE users SET can_view_stats = 1 WHERE email = 'someone@example.com';</code
-									></pre>
+								<CodeBlock
+									language="sql"
+									code={`UPDATE users SET can_view_stats = 1 WHERE email = 'someone@example.com';`}
+								/>
 								<p>
 									The permission is re-read from the database on every request, so revoking it takes
 									effect without waiting for a sign-out.
@@ -1662,10 +1864,11 @@ npm run deploy`
 									<code>CRON_SECRET</code> and have any scheduler POST to the retention endpoint; rows
 									older than 400 days are removed.
 								</p>
-								<pre><code
-										>curl -X POST https://your-app/api/cron/prune-view-stats \
-	  -H "Authorization: Bearer $CRON_SECRET"</code
-									></pre>
+								<CodeBlock
+									language="sh"
+									code={`curl -X POST https://your-app/api/cron/prune-view-stats \\
+	  -H "Authorization: Bearer $CRON_SECRET"`}
+								/>
 							</div>
 							<div class="callout-card">
 								<h3>Platform Usage Meter</h3>
@@ -1688,10 +1891,11 @@ npm run deploy`
 									<code>/admin/analytics</code>; it is shown once, and only its hash is stored. The
 									dashboard then sends it as a bearer token:
 								</p>
-								<pre><code
-										>curl https://your-app/api/stats/summary?window=7 \
-	  -H "Authorization: Bearer nks_…"</code
-									></pre>
+								<CodeBlock
+									language="sh"
+									code={`curl https://your-app/api/stats/summary?window=7 \\
+	  -H "Authorization: Bearer nks_…"`}
+								/>
 								<p>
 									The response is read-only and aggregate-only — exactly what <code
 										>/admin/stats</code
@@ -2019,8 +2223,12 @@ npm run deploy`
 	.docs-section > p,
 	.docs-section > ul,
 	.docs-section > ol,
-	.docs-section > pre {
+	.docs-section > :global(.code) {
 		max-width: var(--layout-prose-max-width);
+	}
+
+	.docs-section :global(.code) {
+		margin-bottom: var(--spacing-md);
 	}
 
 	.docs-section code {
