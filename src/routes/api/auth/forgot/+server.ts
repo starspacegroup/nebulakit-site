@@ -25,7 +25,9 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 
 	// Every request counts, not only failures: each one can send a message.
 	const kv = platform.env.KV;
-	const ip = clientAddress(request);
+	// Its own counters, apart from sign-in: a visitor locked out of sign-in is exactly
+	// who needs this form, and asking for links must not lock them out further.
+	const ip = `reset:${clientAddress(request)}`;
 	const bucket = `reset:${email}`;
 	if (await isThrottled(kv, ip, bucket)) {
 		throw error(429, 'Too many attempts. Try again in a few minutes.');
