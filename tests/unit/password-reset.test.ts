@@ -225,6 +225,23 @@ describe('forgot and reset endpoints', () => {
 		expect(res.status).toBe(200);
 	});
 
+	it('sign-in failures cannot be aimed at the reset counters by choosing an email', async () => {
+		const forgot = await import('../../src/routes/api/auth/forgot/+server');
+		const reset = await import('../../src/routes/api/auth/reset/+server');
+		// The sign-in form takes any string as an "email". These would land on the very
+		// keys the reset page and the forgot form use, if those shared a namespace.
+		for (let i = 0; i < MAX_ATTEMPTS; i++) {
+			await recordFailure(kv, '1.1.1.1', 'reset-token:9.9.9.9');
+			await recordFailure(kv, '1.1.1.1', 'reset:a@x.test');
+		}
+		const token = (await createResetToken(kv, 'u1')) as string;
+		const body = { token, password: 'New-password-2!', confirmPassword: 'New-password-2!' };
+		expect((await call(reset.POST as never, platform, body, '/api/auth/reset')).status).toBe(200);
+		expect(
+			(await call(forgot.POST as never, platform, { email: 'a@x.test' }, '/api/auth/forgot')).status
+		).toBe(200);
+	});
+
 	it('asking for links does not count against sign-in or the reset page', async () => {
 		const forgot = await import('../../src/routes/api/auth/forgot/+server');
 		for (let i = 0; i < MAX_ATTEMPTS; i++) {
