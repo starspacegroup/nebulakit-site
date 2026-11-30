@@ -65,6 +65,17 @@ describe('reset tokens', () => {
 		expect(await consumeResetToken(kv, token as string)).toBeNull();
 	});
 
+	it('keeps one live token per user: a newer link voids the older one', async () => {
+		const { kv } = memoryKv();
+		const first = (await createResetToken(kv, 'u1')) as string;
+		const second = (await createResetToken(kv, 'u1')) as string;
+		expect(await consumeResetToken(kv, first)).toBeNull();
+		expect(await consumeResetToken(kv, second)).toBe('u1');
+		// A different user is untouched.
+		const other = (await createResetToken(kv, 'u2')) as string;
+		expect(await consumeResetToken(kv, other)).toBe('u2');
+	});
+
 	it('refuses malformed or unknown tokens and has no token without KV', async () => {
 		const { kv } = memoryKv();
 		expect(await consumeResetToken(kv, 'nope')).toBeNull();
