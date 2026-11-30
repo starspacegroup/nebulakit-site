@@ -92,6 +92,8 @@ describe('layout widths', () => {
 		'+page.svelte': 'Centred hero copy. Full-width headline and subtitle would be unreadable.',
 		'auth/login/+page.svelte': 'A single sign-in card; a 2K-wide login form is not a login form.',
 		'auth/signup/+page.svelte': 'Same card as the sign-in page.',
+		'auth/forgot/+page.svelte': 'Same card as the sign-in page.',
+		'auth/reset/+page.svelte': 'Same card as the sign-in page.',
 		'badge/+page.svelte': 'Only the header text is capped — the builder and snippets below fill.',
 		'documentation/+page.svelte': 'The quickstart card alone; .docs-container fills the shell.',
 		'profile/+page.svelte': 'One settings card. Stretching it to 2K would strand every label.'
