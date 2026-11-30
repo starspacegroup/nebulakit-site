@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { D1Database, KVNamespace } from '@cloudflare/workers-types';
 import { createSqliteD1 } from '../helpers/sqlite-d1';
 import { hashPassword, verifyPassword } from '../../src/lib/utils/passwords';
+import { isThrottled, MAX_ATTEMPTS, recordFailure } from '../../src/lib/server/login-throttle';
 import {
 	consumeResetToken,
 	createResetToken,
@@ -155,6 +156,25 @@ describe('forgot and reset endpoints', () => {
 		const again = await call(reset.POST as never, platform, body, '/api/auth/reset');
 		expect(again.status).toBe(400);
 		expect(again.body.message).toMatch(/invalid or has expired/);
+	});
+
+	it('lifts a sign-in lockout so the new password works at once', async () => {
+		const reset = await import('../../src/routes/api/auth/reset/+server');
+		await db
+			.prepare("INSERT INTO user_login_aliases (user_id, email) VALUES ('u1','alias@x.test')")
+			.run();
+		for (let i = 0; i < MAX_ATTEMPTS; i++) {
+			await recordFailure(kv, '9.9.9.9', 'a@x.test');
+			await recordFailure(kv, '9.9.9.9', 'alias@x.test');
+		}
+		expect(await isThrottled(kv, '8.8.8.8', 'a@x.test')).toBe(true);
+
+		const token = (await createResetToken(kv, 'u1')) as string;
+		const body = { token, password: 'New-password-2!', confirmPassword: 'New-password-2!' };
+		expect((await call(reset.POST as never, platform, body, '/api/auth/reset')).status).toBe(200);
+
+		expect(await isThrottled(kv, '9.9.9.9', 'a@x.test')).toBe(false);
+		expect(await isThrottled(kv, '8.8.8.8', 'alias@x.test')).toBe(false);
 	});
 
 	it('rejects bad input before spending the token', async () => {
