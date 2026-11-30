@@ -31,17 +31,29 @@
 			<form method="POST" class="contact-form">
 				<label class="field">
 					<span>Name</span>
-					<input type="text" name="name" autocomplete="name" required />
+					<input
+						type="text"
+						name="name"
+						autocomplete="name"
+						value={form?.values?.name ?? ''}
+						required
+					/>
 				</label>
 
 				<label class="field">
 					<span>Email</span>
-					<input type="email" name="email" autocomplete="email" required />
+					<input
+						type="email"
+						name="email"
+						autocomplete="email"
+						value={form?.values?.email ?? ''}
+						required
+					/>
 				</label>
 
 				<label class="field">
 					<span>Message</span>
-					<textarea name="message" rows="6" required></textarea>
+					<textarea name="message" rows="6" value={form?.values?.message ?? ''} required></textarea>
 				</label>
 
 				{#if data.turnstileSiteKey}
