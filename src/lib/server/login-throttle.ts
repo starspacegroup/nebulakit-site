@@ -80,6 +80,24 @@ export async function recordFailure(
 	}
 }
 
+/**
+ * Forget the failures counted against one email, and only that. The caller proved
+ * it controls the mailbox; that says nothing about the client address, so the IP
+ * counter stays. Clearing it would let anyone with an account of their own reset
+ * their guessing budget against other people's.
+ */
+export async function clearEmailFailures(
+	kv: KVNamespace | undefined,
+	email: string
+): Promise<void> {
+	if (!kv) return;
+	try {
+		await kv.delete(keyFor('email', email));
+	} catch {
+		// A stale counter expires on its own.
+	}
+}
+
 /** Forget the failures for a pair that has just authenticated successfully. */
 export async function clearFailures(
 	kv: KVNamespace | undefined,
