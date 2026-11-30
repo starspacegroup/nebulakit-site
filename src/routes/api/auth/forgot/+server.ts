@@ -1,0 +1,68 @@
+import { notice } from '$lib/emails/templates';
+import { sendEmailAfterResponse } from '$lib/server/email';
+import { clientAddress, isThrottled, recordFailure } from '$lib/server/login-throttle';
+import { createResetToken, RESET_TTL_SECONDS } from '$lib/server/password-reset';
+import { site } from '$lib/site.config';
+import { error, json } from '@sveltejs/kit';
+import type { RequestHandler } from './$types';
+
+/** The same answer for every address, so the form cannot be used to find accounts. */
+const REPLY = {
+	success: true,
+	message: 'If that address has an account with a password, a reset link is on its way.'
+};
+
+export const POST: RequestHandler = async ({ platform, request, url }) => {
+	if (!platform?.env?.DB) {
+		throw error(500, 'Database not available');
+	}
+
+	const body = await request.json().catch(() => ({}));
+	const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+	if (!email) {
+		throw error(400, 'Email is required.');
+	}
+
+	// Every request counts, not only failures: each one can send a message.
+	const kv = platform.env.KV;
+	const ip = clientAddress(request);
+	const bucket = `reset:${email}`;
+	if (await isThrottled(kv, ip, bucket)) {
+		throw error(429, 'Too many attempts. Try again in a few minutes.');
+	}
+	await recordFailure(kv, ip, bucket);
+
+	const user = await platform.env.DB.prepare(
+		`SELECT u.id, u.email
+		 FROM users u
+		 LEFT JOIN user_login_aliases ula ON ula.user_id = u.id
+		 WHERE (lower(u.email) = lower(?) OR lower(ula.email) = lower(?))
+		   AND u.password_hash IS NOT NULL
+		 LIMIT 1`
+	)
+		.bind(email, email)
+		.first<{ id: string; email: string }>();
+
+	if (user) {
+		const token = await createResetToken(kv, user.id);
+		if (token) {
+			const minutes = Math.round(RESET_TTL_SECONDS / 60);
+			const rendered = notice({
+				subject: `Reset your ${site.name} password`,
+				heading: 'Reset your password',
+				paragraphs: [
+					`Someone asked to reset the password for your ${site.name} account. Use the button below to choose a new one. The link works once and expires in ${minutes} minutes.`,
+					'If you did not ask for this, ignore this message. Your password stays as it is.'
+				],
+				cta: { label: 'Choose a new password', href: `${url.origin}/auth/reset?token=${token}` }
+			});
+			await sendEmailAfterResponse(platform, {
+				to: email,
+				...rendered,
+				template: 'password-reset'
+			});
+		}
+	}
+
+	return json(REPLY);
+};
