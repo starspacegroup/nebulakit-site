@@ -2,7 +2,8 @@ import {
 	clearEmailFailures,
 	clientAddress,
 	isThrottled,
-	recordFailure
+	recordFailure,
+	RESET_NAMESPACE
 } from '$lib/server/login-throttle';
 import { consumeResetToken } from '$lib/server/password-reset';
 import { hashPassword, validatePassword } from '$lib/utils/passwords';
@@ -37,13 +38,13 @@ export const POST: RequestHandler = async ({ platform, request }) => {
 	// The second counter is per client too: a shared one would let anyone shut the
 	// page for everybody with a few bad tokens.
 	const resetIp = `reset-token:${ip}`;
-	if (await isThrottled(kv, resetIp, resetIp)) {
+	if (await isThrottled(kv, resetIp, resetIp, RESET_NAMESPACE)) {
 		throw error(429, 'Too many attempts. Try again in a few minutes.');
 	}
 
 	const userId = await consumeResetToken(kv, token);
 	if (!userId) {
-		await recordFailure(kv, resetIp, resetIp);
+		await recordFailure(kv, resetIp, resetIp, RESET_NAMESPACE);
 		throw error(400, 'This reset link is invalid or has expired. Ask for a new one.');
 	}
 

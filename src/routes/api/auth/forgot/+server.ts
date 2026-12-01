@@ -1,6 +1,11 @@
 import { notice } from '$lib/emails/templates';
 import { sendEmailAfterResponse } from '$lib/server/email';
-import { clientAddress, isThrottled, recordFailure } from '$lib/server/login-throttle';
+import {
+	clientAddress,
+	isThrottled,
+	recordFailure,
+	RESET_NAMESPACE
+} from '$lib/server/login-throttle';
 import { createResetToken, RESET_TTL_SECONDS } from '$lib/server/password-reset';
 import { site } from '$lib/site.config';
 import { error, json } from '@sveltejs/kit';
@@ -29,10 +34,10 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 	// who needs this form, and asking for links must not lock them out further.
 	const ip = `reset:${clientAddress(request)}`;
 	const bucket = `reset:${email}`;
-	if (await isThrottled(kv, ip, bucket)) {
+	if (await isThrottled(kv, ip, bucket, RESET_NAMESPACE)) {
 		throw error(429, 'Too many attempts. Try again in a few minutes.');
 	}
-	await recordFailure(kv, ip, bucket);
+	await recordFailure(kv, ip, bucket, RESET_NAMESPACE);
 
 	const user = await platform.env.DB.prepare(
 		`SELECT u.id, u.email
