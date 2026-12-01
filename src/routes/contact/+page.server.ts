@@ -14,16 +14,23 @@ export const load: PageServerLoad = async ({ platform }) => {
 
 export const actions: Actions = {
 	default: async ({ request, platform }) => {
-		const db = platform?.env?.DB;
-		if (!db) return fail(500, { error: 'Unable to send your message right now.' });
-
 		const form = await request.formData();
+		// Handed back on every failure so the page does not wipe what the visitor typed.
+		const text = (key: string) => {
+			const value = form.get(key);
+			return typeof value === 'string' ? value : '';
+		};
+		const values = { name: text('name'), email: text('email'), message: text('message') };
+
+		const db = platform?.env?.DB;
+		if (!db) return fail(500, { error: 'Unable to send your message right now.', values });
+
 		const result = validateContactInput({
 			name: form.get('name'),
 			email: form.get('email'),
 			message: form.get('message')
 		});
-		if (!result.ok) return fail(400, { error: result.error });
+		if (!result.ok) return fail(400, { error: result.error, values });
 
 		const secretKey = platform?.env?.TURNSTILE_SECRET_KEY;
 		if (turnstileEnabled(secretKey)) {
@@ -33,7 +40,7 @@ export const actions: Actions = {
 				token: typeof token === 'string' ? token : null,
 				remoteIp: request.headers.get('CF-Connecting-IP')
 			});
-			if (!ok) return fail(400, { error: 'Verification failed. Please try again.' });
+			if (!ok) return fail(400, { error: 'Verification failed. Please try again.', values });
 		}
 
 		await createContactFormSubmission(db, result.value);
