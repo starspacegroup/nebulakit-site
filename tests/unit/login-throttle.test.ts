@@ -5,7 +5,6 @@ import {
 	MAX_ATTEMPTS,
 	RESET_NAMESPACE,
 	clearEmailFailures,
-	clearFailures,
 	clientAddress,
 	isThrottled,
 	recordFailure
@@ -35,8 +34,41 @@ describe('login throttle', () => {
 		// Other address, other email: free.
 		expect(await isThrottled(kv, '2.2.2.2', 'c@x.test')).toBe(false);
 
-		await clearFailures(kv, '1.1.1.1', 'a@x.test');
-		expect(await isThrottled(kv, '1.1.1.1', 'a@x.test')).toBe(false);
+		await clearEmailFailures(kv, 'a@x.test');
+		// Other address, same email: free again. The spent address stays spent.
+		expect(await isThrottled(kv, '2.2.2.2', 'a@x.test')).toBe(false);
+		expect(await isThrottled(kv, '1.1.1.1', 'b@x.test')).toBe(true);
+	});
+
+	it('gives an attacker no way round the lockout', async () => {
+		const kv = memoryKv();
+		// The attacker spends the address on guesses against a victim.
+		for (let i = 0; i < MAX_ATTEMPTS; i++) {
+			await recordFailure(kv, '6.6.6.6', 'victim@x.test');
+		}
+		// A good sign-in to the attacker's own account clears only that account.
+		await clearEmailFailures(kv, 'mine@x.test');
+		expect(await isThrottled(kv, '6.6.6.6', 'victim@x.test')).toBe(true);
+		// Crafted "emails" cannot spell another counter's key.
+		for (const crafted of ['ip:6.6.6.6', 'login_attempts:ip:6.6.6.6', 'reset-token:6.6.6.6']) {
+			await clearEmailFailures(kv, crafted);
+		}
+		expect(await isThrottled(kv, '6.6.6.6', 'other@x.test')).toBe(true);
+		// Case does not make a second budget.
+		expect(await isThrottled(kv, '7.7.7.7', 'VICTIM@X.test')).toBe(true);
+		// Spending the forgot or reset budgets does not open the sign-in one, and the
+		// reverse: sign-in failures do not close the forgot form.
+		for (let i = 0; i < MAX_ATTEMPTS; i++) {
+			await recordFailure(kv, 'reset:5.5.5.5', 'reset:v@x.test', FORGOT_NAMESPACE);
+			await recordFailure(kv, 'reset-token:5.5.5.5', 'reset-token:5.5.5.5', RESET_NAMESPACE);
+		}
+		expect(await isThrottled(kv, '5.5.5.5', 'v@x.test')).toBe(false);
+		expect(await isThrottled(kv, 'reset:6.6.6.6', 'reset:victim@x.test', FORGOT_NAMESPACE)).toBe(
+			false
+		);
+		// A good reset clears the sign-in email count, never the forgot or reset ones.
+		await clearEmailFailures(kv, 'reset:v@x.test');
+		expect(await isThrottled(kv, 'reset:5.5.5.5', 'reset:v@x.test', FORGOT_NAMESPACE)).toBe(true);
 	});
 
 	it('clears only the email count, and keeps sign-in, forgot and reset apart', async () => {
@@ -59,7 +91,7 @@ describe('login throttle', () => {
 	it('fails open without KV, or when KV throws', async () => {
 		expect(await isThrottled(undefined, 'ip', 'e')).toBe(false);
 		await expect(recordFailure(undefined, 'ip', 'e')).resolves.toBeUndefined();
-		await expect(clearFailures(undefined, 'ip', 'e')).resolves.toBeUndefined();
+		await expect(clearEmailFailures(undefined, 'e')).resolves.toBeUndefined();
 		const broken = {
 			get: async () => {
 				throw new Error('down');
@@ -73,7 +105,7 @@ describe('login throttle', () => {
 		} as unknown as KVNamespace;
 		expect(await isThrottled(broken, 'ip', 'e')).toBe(false);
 		await expect(recordFailure(broken, 'ip', 'e')).resolves.toBeUndefined();
-		await expect(clearFailures(broken, 'ip', 'e')).resolves.toBeUndefined();
+		await expect(clearEmailFailures(broken, 'e')).resolves.toBeUndefined();
 	});
 
 	it('reads the client address from Cloudflare headers', () => {
