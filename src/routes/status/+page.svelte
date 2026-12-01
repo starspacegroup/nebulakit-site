@@ -230,6 +230,10 @@
 	.lede {
 		margin: 0 0 1.25rem;
 	}
+	/* A link inside running text must not rely on colour alone. */
+	.foot a {
+		text-decoration: underline;
+	}
 	h2 {
 		margin: 0 0 0.5rem;
 		font-size: 1.15rem;
