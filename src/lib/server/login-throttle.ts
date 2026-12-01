@@ -30,6 +30,7 @@ export const WINDOW_SECONDS = 15 * 60;
  */
 export const LOGIN_NAMESPACE = 'login_attempts';
 export const RESET_NAMESPACE = 'reset_attempts';
+export const FORGOT_NAMESPACE = 'forgot_attempts';
 
 function keyFor(namespace: string, scope: string, value: string): string {
 	return `${namespace}:${scope}:${value.toLowerCase()}`;
