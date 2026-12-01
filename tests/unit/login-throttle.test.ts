@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { KVNamespace } from '@cloudflare/workers-types';
 import {
+	FORGOT_NAMESPACE,
 	MAX_ATTEMPTS,
+	RESET_NAMESPACE,
+	clearEmailFailures,
 	clearFailures,
 	clientAddress,
 	isThrottled,
@@ -34,6 +37,23 @@ describe('login throttle', () => {
 
 		await clearFailures(kv, '1.1.1.1', 'a@x.test');
 		expect(await isThrottled(kv, '1.1.1.1', 'a@x.test')).toBe(false);
+	});
+
+	it('clears only the email count, and keeps sign-in, forgot and reset apart', async () => {
+		const kv = memoryKv();
+		for (let i = 0; i < MAX_ATTEMPTS; i++) {
+			await recordFailure(kv, '1.1.1.1', 'a@x.test');
+			await recordFailure(kv, '3.3.3.3', 'b@x.test', FORGOT_NAMESPACE);
+		}
+		// Forgot's counters do not reach the sign-in form, nor reset's.
+		expect(await isThrottled(kv, '3.3.3.3', 'b@x.test')).toBe(false);
+		expect(await isThrottled(kv, '3.3.3.3', 'b@x.test', RESET_NAMESPACE)).toBe(false);
+		expect(await isThrottled(kv, '3.3.3.3', 'b@x.test', FORGOT_NAMESPACE)).toBe(true);
+
+		await clearEmailFailures(kv, 'a@x.test');
+		// The address still carries its failures; the account is free from another address.
+		expect(await isThrottled(kv, '1.1.1.1', 'a@x.test')).toBe(true);
+		expect(await isThrottled(kv, '2.2.2.2', 'a@x.test')).toBe(false);
 	});
 
 	it('fails open without KV, or when KV throws', async () => {

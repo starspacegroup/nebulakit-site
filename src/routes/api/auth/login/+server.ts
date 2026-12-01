@@ -1,5 +1,5 @@
 import {
-	clearFailures,
+	clearEmailFailures,
 	clientAddress,
 	isThrottled,
 	recordFailure
@@ -80,7 +80,8 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 		});
 		throw error(401, 'Invalid email or password.');
 	}
-	await clearFailures(kv, ip, email);
+	// Only this account's count: the address may be guessing at other accounts too.
+	await clearEmailFailures(kv, email);
 
 	const isOwner = await resolveOwnerStatus(platform, user);
 	const sessionUser = createSessionUser({
