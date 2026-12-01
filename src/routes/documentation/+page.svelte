@@ -689,7 +689,9 @@ npm run deploy`
 							<li>Complete <code>/setup</code> before expecting sign-in or AI features to work.</li>
 							<li>
 								Sign in through <code>/auth/login</code> or create an account through
-								<code>/auth/signup</code>.
+								<code>/auth/signup</code>. If you forget your password, choose "Forgot your
+								password?" on the sign-in page: it emails a one-hour link to
+								<code>/auth/reset</code> and needs email sending configured.
 							</li>
 							<li>
 								Open the command palette with Ctrl/Cmd + K to move between major routes quickly. On
