@@ -1,5 +1,5 @@
 import {
-	clearFailures,
+	clearEmailFailures,
 	clientAddress,
 	isThrottled,
 	recordFailure
@@ -34,14 +34,16 @@ export const POST: RequestHandler = async ({ platform, request }) => {
 	const kv = platform.env.KV;
 	const ip = clientAddress(request);
 	// Its own counters: a visitor locked out of sign-in is exactly who needs this page.
-	const resetIp = `reset:${ip}`;
-	if (await isThrottled(kv, resetIp, 'reset-token')) {
+	// The second counter is per client too: a shared one would let anyone shut the
+	// page for everybody with a few bad tokens.
+	const resetIp = `reset-token:${ip}`;
+	if (await isThrottled(kv, resetIp, resetIp)) {
 		throw error(429, 'Too many attempts. Try again in a few minutes.');
 	}
 
 	const userId = await consumeResetToken(kv, token);
 	if (!userId) {
-		await recordFailure(kv, resetIp, 'reset-token');
+		await recordFailure(kv, resetIp, resetIp);
 		throw error(400, 'This reset link is invalid or has expired. Ask for a new one.');
 	}
 
@@ -63,7 +65,7 @@ export const POST: RequestHandler = async ({ platform, request }) => {
 		.bind(userId, userId)
 		.all<{ email: string }>();
 	for (const row of addresses.results ?? []) {
-		await clearFailures(kv, ip, row.email);
+		await clearEmailFailures(kv, row.email);
 	}
 
 	return json({ success: true, message: 'Password updated. You can sign in now.' });

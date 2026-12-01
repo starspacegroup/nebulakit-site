@@ -65,6 +65,17 @@ describe('reset tokens', () => {
 		expect(await consumeResetToken(kv, token as string)).toBeNull();
 	});
 
+	it('keeps one live token per user: a newer link voids the older one', async () => {
+		const { kv } = memoryKv();
+		const first = (await createResetToken(kv, 'u1')) as string;
+		const second = (await createResetToken(kv, 'u1')) as string;
+		expect(await consumeResetToken(kv, first)).toBeNull();
+		expect(await consumeResetToken(kv, second)).toBe('u1');
+		// A different user is untouched.
+		const other = (await createResetToken(kv, 'u2')) as string;
+		expect(await consumeResetToken(kv, other)).toBe('u2');
+	});
+
 	it('refuses malformed or unknown tokens and has no token without KV', async () => {
 		const { kv } = memoryKv();
 		expect(await consumeResetToken(kv, 'nope')).toBeNull();
@@ -173,8 +184,54 @@ describe('forgot and reset endpoints', () => {
 		const body = { token, password: 'New-password-2!', confirmPassword: 'New-password-2!' };
 		expect((await call(reset.POST as never, platform, body, '/api/auth/reset')).status).toBe(200);
 
-		expect(await isThrottled(kv, '9.9.9.9', 'a@x.test')).toBe(false);
+		expect(await isThrottled(kv, '8.8.8.8', 'a@x.test')).toBe(false);
 		expect(await isThrottled(kv, '8.8.8.8', 'alias@x.test')).toBe(false);
+	});
+
+	it('does not refill the client address budget: a reset is no way round the lockout', async () => {
+		const reset = await import('../../src/routes/api/auth/reset/+server');
+		// An attacker burns the sign-in budget for their address guessing at someone else.
+		for (let i = 0; i < MAX_ATTEMPTS; i++) await recordFailure(kv, '9.9.9.9', 'victim@x.test');
+		expect(await isThrottled(kv, '9.9.9.9', 'victim@x.test')).toBe(true);
+
+		// Then resets their own account (they own that mailbox).
+		const token = (await createResetToken(kv, 'u1')) as string;
+		const body = { token, password: 'New-password-2!', confirmPassword: 'New-password-2!' };
+		expect((await call(reset.POST as never, platform, body, '/api/auth/reset')).status).toBe(200);
+
+		// The address stays locked out of sign-in.
+		expect(await isThrottled(kv, '9.9.9.9', 'other@x.test')).toBe(true);
+	});
+
+	it('bad reset tokens from one client do not close the page for another', async () => {
+		const reset = await import('../../src/routes/api/auth/reset/+server');
+		const bad = {
+			token: 'a'.repeat(64),
+			password: 'New-password-2!',
+			confirmPassword: 'New-password-2!'
+		};
+		for (let i = 0; i < MAX_ATTEMPTS + 1; i++) {
+			await call(reset.POST as never, platform, bad, '/api/auth/reset');
+		}
+		const token = (await createResetToken(kv, 'u1')) as string;
+		const res = await reset.POST({
+			platform,
+			request: new Request('https://nebulakit.test/api/auth/reset', {
+				method: 'POST',
+				body: JSON.stringify({ ...bad, token }),
+				headers: { 'cf-connecting-ip': '7.7.7.7' }
+			})
+		} as never);
+		expect(res.status).toBe(200);
+	});
+
+	it('asking for links does not count against sign-in or the reset page', async () => {
+		const forgot = await import('../../src/routes/api/auth/forgot/+server');
+		for (let i = 0; i < MAX_ATTEMPTS; i++) {
+			await call(forgot.POST as never, platform, { email: 'a@x.test' }, '/api/auth/forgot');
+		}
+		expect(await isThrottled(kv, '9.9.9.9', 'a@x.test')).toBe(false);
+		expect(await isThrottled(kv, 'reset-token:9.9.9.9', 'reset-token:9.9.9.9')).toBe(false);
 	});
 
 	it('rejects bad input before spending the token', async () => {

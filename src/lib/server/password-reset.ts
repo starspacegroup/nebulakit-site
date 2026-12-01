@@ -17,6 +17,8 @@ import type { KVNamespace } from '@cloudflare/workers-types';
 export const RESET_TTL_SECONDS = 60 * 60;
 
 const PREFIX = 'pwreset:';
+/** Points from a user to the key of their one live token. */
+const USER_PREFIX = 'pwreset-user:';
 
 function toHex(bytes: Uint8Array): string {
 	return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -34,7 +36,14 @@ export async function createResetToken(
 ): Promise<string | null> {
 	if (!kv) return null;
 	const token = toHex(crypto.getRandomValues(new Uint8Array(32)));
-	await kv.put(PREFIX + (await digest(token)), userId, { expirationTtl: RESET_TTL_SECONDS });
+	const key = PREFIX + (await digest(token));
+	// One live link per user: a new request voids the older one, so a link that
+	// leaked from an old mailbox stops working the moment the owner asks again.
+	const pointer = USER_PREFIX + userId;
+	const previous = await kv.get(pointer);
+	if (previous) await kv.delete(previous);
+	await kv.put(key, userId, { expirationTtl: RESET_TTL_SECONDS });
+	await kv.put(pointer, key, { expirationTtl: RESET_TTL_SECONDS });
 	return token;
 }
 
@@ -48,5 +57,6 @@ export async function consumeResetToken(
 	const userId = await kv.get(key);
 	if (!userId) return null;
 	await kv.delete(key);
+	await kv.delete(USER_PREFIX + userId);
 	return userId;
 }
