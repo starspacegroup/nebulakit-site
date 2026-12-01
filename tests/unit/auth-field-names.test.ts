@@ -84,6 +84,8 @@ describe('Credential field identifiers are site-unique', () => {
 	const CREDENTIAL_ROUTES = [
 		'src/routes/auth/login/+page.svelte',
 		'src/routes/auth/signup/+page.svelte',
+		'src/routes/auth/forgot/+page.svelte',
+		'src/routes/auth/reset/+page.svelte',
 		'src/routes/profile/+page.svelte',
 		'src/routes/setup/+page.svelte',
 		'src/routes/admin/ai-keys/+page.svelte',

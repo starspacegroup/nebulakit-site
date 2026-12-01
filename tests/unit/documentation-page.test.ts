@@ -11,6 +11,14 @@ describe('Documentation Page', () => {
 		).toBeInTheDocument();
 	});
 
+	it('tells a user who forgot a password how to get back in', () => {
+		render(Page);
+		const section = document.getElementById('how-to-use') as HTMLElement;
+		const text = (section.textContent ?? '').replace(/\s+/g, ' ');
+		expect(text).toMatch(/Forgot your password\?/);
+		expect(text).toContain('/auth/reset');
+	});
+
 	describe('Use NebulaKit with an AI', () => {
 		beforeEach(() => {
 			render(Page);

@@ -49,6 +49,16 @@ describe('contact default action', () => {
 		expect(res).toMatchObject({ status: 400 });
 	});
 
+	it('hands the typed values back when input is invalid', async () => {
+		const res = await actions.default(
+			actionEvent({ name: 'Ada', email: 'not-an-email', message: 'hello world' }) as never
+		);
+		expect(res).toMatchObject({
+			status: 400,
+			data: { values: { name: 'Ada', email: 'not-an-email', message: 'hello world' } }
+		});
+	});
+
 	it('creates a submission on valid input', async () => {
 		const res = await actions.default(actionEvent(valid) as never);
 		expect(res).toMatchObject({ success: true });
@@ -64,7 +74,7 @@ describe('contact default action', () => {
 		const res = await actions.default(
 			actionEvent(valid, { DB: {}, TURNSTILE_SECRET_KEY: 'sk' }) as never
 		);
-		expect(res).toMatchObject({ status: 400 });
+		expect(res).toMatchObject({ status: 400, data: { values: valid } });
 		expect(contactMocks.createContactFormSubmission).not.toHaveBeenCalled();
 	});
 

@@ -66,6 +66,10 @@ Sign-in routes:
 - \`POST ${origin}/api/auth/login\` — \`{ "email", "password" }\`. Returns \`200\`
   with a \`Set-Cookie\`, \`400\` if fields are missing, \`401\` on bad credentials.
 - \`POST ${origin}/api/auth/signup\` — create an account.
+- \`POST ${origin}/api/auth/forgot\` — \`{ "email" }\`. Mails a one-hour reset link;
+  always answers \`200\` so it cannot be used to find accounts.
+- \`POST ${origin}/api/auth/reset\` — \`{ "token", "password", "confirmPassword" }\`.
+  Spends the token and signs the account out everywhere.
 - \`GET ${origin}/api/auth/github\`, \`GET ${origin}/api/auth/discord\` — begin an
   OAuth sign-in **with that provider as the identity source**. These are not
   endpoints this site issues tokens from.

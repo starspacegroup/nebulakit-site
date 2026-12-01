@@ -54,7 +54,7 @@ describe('security headers', () => {
 
 	it('_headers gives the unhashed static images a cache lifetime', () => {
 		const file = readFileSync('_headers', 'utf8');
-		for (const path of ['/starspace-mark.png', '/favicon.svg', '/built-with/*']) {
+		for (const path of ['/starspace-mark.png', '/favicon.svg', '/built-with/*', '/admin-shots/*']) {
 			expect(file).toMatch(
 				new RegExp(`\\n${path.replace('*', '\\*')}\\n  Cache-Control: public, max-age=604800\\n`)
 			);

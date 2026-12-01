@@ -177,6 +177,7 @@
 		</form>
 
 		<div class="auth-footer">
+			<p><a href="/auth/forgot">Forgot your password?</a></p>
 			<p>Don't have an account? <a href="/auth/signup">Sign up</a></p>
 		</div>
 	</div>
