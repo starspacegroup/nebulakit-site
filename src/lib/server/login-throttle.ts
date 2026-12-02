@@ -23,8 +23,16 @@ export const MAX_ATTEMPTS = 8;
 /** How long a failing identifier stays counted, in seconds. */
 export const WINDOW_SECONDS = 15 * 60;
 
-function keyFor(scope: string, value: string): string {
-	return `login_attempts:${scope}:${value.toLowerCase()}`;
+/**
+ * Key namespaces. The sign-in form accepts any string as an "email", so a caller
+ * could pick one that spells another counter's key. Each user of this brake keeps
+ * to its own namespace, and no value typed into one can reach another's counters.
+ */
+export const LOGIN_NAMESPACE = 'login_attempts';
+export const RESET_NAMESPACE = 'reset_attempts';
+
+function keyFor(namespace: string, scope: string, value: string): string {
+	return `${namespace}:${scope}:${value.toLowerCase()}`;
 }
 
 /** The client address, as far as Cloudflare will tell us. */
@@ -45,13 +53,14 @@ async function count(kv: KVNamespace, key: string): Promise<number> {
 export async function isThrottled(
 	kv: KVNamespace | undefined,
 	ip: string,
-	email: string
+	email: string,
+	namespace: string = LOGIN_NAMESPACE
 ): Promise<boolean> {
 	if (!kv) return false;
 	try {
 		const [byIp, byEmail] = await Promise.all([
-			count(kv, keyFor('ip', ip)),
-			count(kv, keyFor('email', email))
+			count(kv, keyFor(namespace, 'ip', ip)),
+			count(kv, keyFor(namespace, 'email', email))
 		]);
 		return byIp >= MAX_ATTEMPTS || byEmail >= MAX_ATTEMPTS;
 	} catch {
@@ -63,12 +72,13 @@ export async function isThrottled(
 export async function recordFailure(
 	kv: KVNamespace | undefined,
 	ip: string,
-	email: string
+	email: string,
+	namespace: string = LOGIN_NAMESPACE
 ): Promise<void> {
 	if (!kv) return;
 	try {
 		await Promise.all(
-			[keyFor('ip', ip), keyFor('email', email)].map(async (key) => {
+			[keyFor(namespace, 'ip', ip), keyFor(namespace, 'email', email)].map(async (key) => {
 				const next = (await count(kv, key)) + 1;
 				// The TTL is refreshed on every failure, so sustained guessing keeps the
 				// window shut rather than sliding out from under itself.
@@ -92,7 +102,7 @@ export async function clearEmailFailures(
 ): Promise<void> {
 	if (!kv) return;
 	try {
-		await kv.delete(keyFor('email', email));
+		await kv.delete(keyFor(LOGIN_NAMESPACE, 'email', email));
 	} catch {
 		// A stale counter expires on its own.
 	}
@@ -106,7 +116,10 @@ export async function clearFailures(
 ): Promise<void> {
 	if (!kv) return;
 	try {
-		await Promise.all([kv.delete(keyFor('ip', ip)), kv.delete(keyFor('email', email))]);
+		await Promise.all([
+			kv.delete(keyFor(LOGIN_NAMESPACE, 'ip', ip)),
+			kv.delete(keyFor(LOGIN_NAMESPACE, 'email', email))
+		]);
 	} catch {
 		// Same: a stale counter expires on its own.
 	}
