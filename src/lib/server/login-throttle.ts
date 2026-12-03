@@ -69,6 +69,39 @@ export async function isThrottled(
 	}
 }
 
+/**
+ * Address-only check, for forms where a count against the *target* would let one
+ * person block another (the forgot form: typing a victim's email until their budget
+ * is spent would stop them asking for a link). Only the caller's own address pays.
+ */
+export async function isAddressThrottled(
+	kv: KVNamespace | undefined,
+	ip: string,
+	namespace: string
+): Promise<boolean> {
+	if (!kv) return false;
+	try {
+		return (await count(kv, keyFor(namespace, 'ip', ip))) >= MAX_ATTEMPTS;
+	} catch {
+		return false;
+	}
+}
+
+/** Record one attempt against the caller's address only. */
+export async function recordAddressAttempt(
+	kv: KVNamespace | undefined,
+	ip: string,
+	namespace: string
+): Promise<void> {
+	if (!kv) return;
+	try {
+		const key = keyFor(namespace, 'ip', ip);
+		await kv.put(key, String((await count(kv, key)) + 1), { expirationTtl: WINDOW_SECONDS });
+	} catch {
+		// Best effort.
+	}
+}
+
 /** Record a failed attempt against both identifiers. */
 export async function recordFailure(
 	kv: KVNamespace | undefined,

@@ -2,8 +2,8 @@ import { notice } from '$lib/emails/templates';
 import { sendEmailAfterResponse } from '$lib/server/email';
 import {
 	clientAddress,
-	isThrottled,
-	recordFailure,
+	isAddressThrottled,
+	recordAddressAttempt,
 	FORGOT_NAMESPACE
 } from '$lib/server/login-throttle';
 import { createResetToken, RESET_TTL_SECONDS } from '$lib/server/password-reset';
@@ -32,12 +32,14 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 	const kv = platform.env.KV;
 	// Its own counters, apart from sign-in: a visitor locked out of sign-in is exactly
 	// who needs this form, and asking for links must not lock them out further.
-	const ip = `reset:${clientAddress(request)}`;
-	const bucket = `reset:${email}`;
-	if (await isThrottled(kv, ip, bucket, FORGOT_NAMESPACE)) {
+	// Counted by the caller's address only, never by the email typed: a count against
+	// the email would let anyone type a victim's address until the victim is refused.
+	// (A reset link is single-live per account, so repeat requests do not stack links.)
+	const ip = clientAddress(request);
+	if (await isAddressThrottled(kv, ip, FORGOT_NAMESPACE)) {
 		throw error(429, 'Too many attempts. Try again in a few minutes.');
 	}
-	await recordFailure(kv, ip, bucket, FORGOT_NAMESPACE);
+	await recordAddressAttempt(kv, ip, FORGOT_NAMESPACE);
 
 	const user = await platform.env.DB.prepare(
 		`SELECT u.id, u.email
