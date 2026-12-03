@@ -6,7 +6,9 @@ import {
 	RESET_NAMESPACE,
 	clearEmailFailures,
 	clientAddress,
+	isAddressThrottled,
 	isThrottled,
+	recordAddressAttempt,
 	recordFailure
 } from '../../src/lib/server/login-throttle';
 
@@ -86,6 +88,19 @@ describe('login throttle', () => {
 		// The address still carries its failures; the account is free from another address.
 		expect(await isThrottled(kv, '1.1.1.1', 'a@x.test')).toBe(true);
 		expect(await isThrottled(kv, '2.2.2.2', 'a@x.test')).toBe(false);
+	});
+
+	it('address-only counting cannot be used to block a person', async () => {
+		const kv = memoryKv();
+		// An attacker asks for the victim's link from one address until it runs out.
+		for (let i = 0; i < MAX_ATTEMPTS; i++) {
+			await recordAddressAttempt(kv, '9.9.9.9', FORGOT_NAMESPACE);
+		}
+		expect(await isAddressThrottled(kv, '9.9.9.9', FORGOT_NAMESPACE)).toBe(true);
+		// The victim, from their own address, is not refused: no count sits on the email.
+		expect(await isAddressThrottled(kv, '8.8.8.8', FORGOT_NAMESPACE)).toBe(false);
+		// The budget is apart from sign-in's.
+		expect(await isThrottled(kv, '9.9.9.9', 'victim@x.test')).toBe(false);
 	});
 
 	it('fails open without KV, or when KV throws', async () => {
