@@ -30,6 +30,7 @@ export const WINDOW_SECONDS = 15 * 60;
  */
 export const LOGIN_NAMESPACE = 'login_attempts';
 export const RESET_NAMESPACE = 'reset_attempts';
+export const FORGOT_NAMESPACE = 'forgot_attempts';
 
 function keyFor(namespace: string, scope: string, value: string): string {
 	return `${namespace}:${scope}:${value.toLowerCase()}`;
@@ -108,19 +109,3 @@ export async function clearEmailFailures(
 	}
 }
 
-/** Forget the failures for a pair that has just authenticated successfully. */
-export async function clearFailures(
-	kv: KVNamespace | undefined,
-	ip: string,
-	email: string
-): Promise<void> {
-	if (!kv) return;
-	try {
-		await Promise.all([
-			kv.delete(keyFor(LOGIN_NAMESPACE, 'ip', ip)),
-			kv.delete(keyFor(LOGIN_NAMESPACE, 'email', email))
-		]);
-	} catch {
-		// Same: a stale counter expires on its own.
-	}
-}
