@@ -20,9 +20,12 @@ Then, when the page supplies them:
 | `image`                | `ImageObject`, referenced as the page's primary image           |
 
 Wired today: `/[contentType]` (CollectionPage + ItemList), `/[contentType]/[slug]` (BlogPosting for
-the `blog` type, Article otherwise, tags as keywords), `/shop` (CollectionPage + ItemList) and
-`/shop/[slug]` (ItemPage + Product + Offer). Every other page gets the default graph
-(Organization, WebSite, WebPage). Builder pages (`/p/[slug]`) and auctions are not wired yet.
+the `blog` type, Article otherwise, tags as keywords), `/shop` (CollectionPage + ItemList),
+`/shop/[slug]` (ItemPage + Product + Offer), `/auctions` (CollectionPage + ItemList of the open
+auctions; recently sold ones are not listed) and `/auctions/[slug]` (ItemPage named after the item,
+with a breadcrumb; no Product or Offer, since a live auction's price is not a fixed offer). Every
+other page gets the default graph (Organization, WebSite, WebPage). Builder pages (`/p/[slug]`) are
+not wired yet.
 
 ## Rules
 
