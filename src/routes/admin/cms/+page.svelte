@@ -342,7 +342,7 @@
 	}
 </script>
 
-<SharingMeta title="CMS - Admin" noindex={true} />
+<SharingMeta title="Content - Admin" noindex={true} />
 
 <div class="cms-dashboard">
 	<div class="cms-dashboard-header">
