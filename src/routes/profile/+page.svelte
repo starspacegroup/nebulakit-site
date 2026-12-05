@@ -103,14 +103,14 @@
 
 			if (!response.ok) {
 				const errorData = await response.json().catch(() => ({}));
-				throw new Error(errorData.message || 'Failed to unlink account');
+				throw new Error(errorData.message || 'The account was not disconnected. Try again.');
 			}
 
 			// Update the reactive array to trigger UI update
 			connectedAccounts = connectedAccounts.filter((acc) => acc.provider !== providerId);
-			linkSuccess = `Successfully disconnected ${providerId.charAt(0).toUpperCase() + providerId.slice(1)} account`;
+			linkSuccess = `The ${providerId.charAt(0).toUpperCase() + providerId.slice(1)} account is disconnected.`;
 		} catch (err) {
-			linkError = err instanceof Error ? err.message : 'Failed to unlink account';
+			linkError = err instanceof Error ? err.message : 'The account was not disconnected. Try again.';
 		} finally {
 			unlinkingProvider = null;
 		}
@@ -133,7 +133,7 @@
 
 			const payload = await response.json().catch(() => ({}));
 			if (!response.ok) {
-				throw new Error(payload.message || 'Failed to update password.');
+				throw new Error(payload.message || 'The password was not changed. Try again.');
 			}
 
 			hasPassword = payload.hasPassword ?? true;
@@ -142,7 +142,7 @@
 			confirmNewPassword = '';
 			passwordSuccess = payload.message || 'Password updated.';
 		} catch (err) {
-			passwordError = err instanceof Error ? err.message : 'Failed to update password.';
+			passwordError = err instanceof Error ? err.message : 'The password was not changed. Try again.';
 		} finally {
 			passwordSaving = false;
 		}
@@ -162,7 +162,7 @@
 
 			const payload = await response.json().catch(() => ({}));
 			if (!response.ok) {
-				throw new Error(payload.message || 'Failed to merge account.');
+				throw new Error(payload.message || 'The accounts were not merged. Try again.');
 			}
 
 			connectedAccounts = payload.connectedAccounts || connectedAccounts;
@@ -170,9 +170,9 @@
 			loginEmails = payload.loginEmails || loginEmails;
 			mergeEmail = '';
 			mergePassword = '';
-			mergeSuccess = payload.message || 'Account merged successfully.';
+			mergeSuccess = payload.message || 'The accounts are merged.';
 		} catch (err) {
-			mergeError = err instanceof Error ? err.message : 'Failed to merge account.';
+			mergeError = err instanceof Error ? err.message : 'The accounts were not merged. Try again.';
 		} finally {
 			mergeSaving = false;
 		}

@@ -23,7 +23,7 @@ export const actions: Actions = {
 		const values = { name: text('name'), email: text('email'), message: text('message') };
 
 		const db = platform?.env?.DB;
-		if (!db) return fail(500, { error: 'Unable to send your message right now.', values });
+		if (!db) return fail(500, { error: 'The message was not sent. Try again in a few minutes.', values });
 
 		const result = validateContactInput({
 			name: form.get('name'),
@@ -40,10 +40,10 @@ export const actions: Actions = {
 				token: typeof token === 'string' ? token : null,
 				remoteIp: request.headers.get('CF-Connecting-IP')
 			});
-			if (!ok) return fail(400, { error: 'Verification failed. Please try again.', values });
+			if (!ok) return fail(400, { error: 'The check did not pass. Try again.', values });
 		}
 
 		await createContactFormSubmission(db, result.value);
-		return { success: true, message: 'Your message has been sent successfully.' };
+		return { success: true, message: 'Your message is sent.' };
 	}
 };

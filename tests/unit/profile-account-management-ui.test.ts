@@ -154,7 +154,7 @@ describe('Profile Account Management UI', () => {
 				expect.objectContaining({ method: 'POST' })
 			);
 			expect(screen.getByText('merged@example.com')).toBeInTheDocument();
-			expect(screen.getByText(/account merged successfully/i)).toBeInTheDocument();
+			expect(screen.getByText(/the accounts are merged/i)).toBeInTheDocument();
 		});
 	});
 
