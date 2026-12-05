@@ -62,5 +62,5 @@ export const POST: RequestHandler = async ({ locals, platform, request }) => {
 		locals.user.email
 	);
 
-	return json({ success: true, message: 'Account merged successfully.', ...authState });
+	return json({ success: true, message: 'The accounts are merged.', ...authState });
 };

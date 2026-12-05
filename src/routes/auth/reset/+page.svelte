@@ -31,11 +31,11 @@
 			});
 			const payload = await response.json().catch(() => ({}));
 			if (!response.ok) {
-				throw new Error(payload.message || 'Failed to reset the password.');
+				throw new Error(payload.message || 'The password was not changed. Try again.');
 			}
 			done = true;
 		} catch (err) {
-			error = err instanceof Error ? err.message : 'Failed to reset the password.';
+			error = err instanceof Error ? err.message : 'The password was not changed. Try again.';
 		} finally {
 			isLoading = false;
 		}

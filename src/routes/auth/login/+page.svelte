@@ -22,13 +22,13 @@
 	const passwordField = fieldName('password');
 
 	const errorMessages: Record<string, string> = {
-		oauth_failed: 'Authentication failed. Please try again.',
-		no_code: 'No authorization code received from the provider.',
-		not_configured: 'OAuth is not configured. Please contact support.',
-		token_exchange_failed: 'Failed to exchange authorization code. Please try again.',
-		no_access_token: 'Failed to obtain access token.',
-		user_fetch_failed: 'Failed to fetch user information.',
-		unauthorized: 'You must be logged in to access that page.'
+		oauth_failed: 'The sign-in did not work. Try again.',
+		no_code: 'The provider did not send a sign-in code.',
+		not_configured: 'OAuth is not set up on this site. Contact support.',
+		token_exchange_failed: 'The provider did not accept the sign-in code. Try again.',
+		no_access_token: 'The provider did not send an access token.',
+		user_fetch_failed: 'The provider did not send your account details.',
+		unauthorized: 'To open that page, sign in.'
 	};
 
 	onMount(() => {
@@ -36,7 +36,7 @@
 		rememberNext($page.url.searchParams.get('next'));
 		const errorCode = $page.url.searchParams.get('error');
 		if (errorCode) {
-			error = errorMessages[errorCode] || 'An unexpected error occurred. Please try again.';
+			error = errorMessages[errorCode] || 'An error occurred. Try again.';
 
 			const url = new URL(window.location.href);
 			url.searchParams.delete('error');
@@ -59,12 +59,12 @@
 
 			const payload = await response.json().catch(() => ({}));
 			if (!response.ok) {
-				throw new Error(payload.message || 'Failed to sign in.');
+				throw new Error(payload.message || 'The sign-in did not work. Try again.');
 			}
 
 			window.location.assign(takeNext() || payload.redirectTo || '/');
 		} catch (err) {
-			error = err instanceof Error ? err.message : 'Failed to sign in.';
+			error = err instanceof Error ? err.message : 'The sign-in did not work. Try again.';
 			isLoading = false;
 		}
 	}

@@ -93,9 +93,9 @@
 
 	// Error message mapping
 	const errorMessages: Record<string, string> = {
-		forbidden: 'You do not have permission to access that page.',
-		unauthorized: 'Please log in to access that page.',
-		oauth_failed: 'Authentication failed. Please try again.'
+		forbidden: 'Your account does not have permission to open that page.',
+		unauthorized: 'To open that page, sign in.',
+		oauth_failed: 'The sign-in did not work. Try again.'
 	};
 
 	onMount(() => {

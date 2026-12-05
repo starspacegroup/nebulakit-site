@@ -21,11 +21,11 @@
 			});
 			const payload = await response.json().catch(() => ({}));
 			if (!response.ok) {
-				throw new Error(payload.message || 'Failed to send the reset link.');
+				throw new Error(payload.message || 'The reset link was not sent. Try again.');
 			}
 			sent = payload.message || 'If that address has an account, a reset link is on its way.';
 		} catch (err) {
-			error = err instanceof Error ? err.message : 'Failed to send the reset link.';
+			error = err instanceof Error ? err.message : 'The reset link was not sent. Try again.';
 		} finally {
 			isLoading = false;
 		}
