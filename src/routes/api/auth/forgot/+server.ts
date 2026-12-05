@@ -17,7 +17,20 @@ const REPLY = {
 	message: 'If that address has an account with a password, a reset link is on its way.'
 };
 
+/**
+ * Every answer leaves after at least this long. An address with an account does extra
+ * work (a token write, a message to queue); without a floor the response time tells
+ * a caller which addresses have one.
+ */
+const MIN_RESPONSE_MS = 800;
+
+async function holdUntil(started: number): Promise<void> {
+	const wait = MIN_RESPONSE_MS - (Date.now() - started);
+	if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+}
+
 export const POST: RequestHandler = async ({ platform, request, url }) => {
+	const started = Date.now();
 	if (!platform?.env?.DB) {
 		throw error(500, 'Database not available');
 	}
@@ -53,7 +66,7 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 		.first<{ id: string; email: string }>();
 
 	if (user) {
-		const token = await createResetToken(kv, user.id);
+		const token = await createResetToken(platform.env.DB, user.id);
 		if (token) {
 			const minutes = Math.round(RESET_TTL_SECONDS / 60);
 			const rendered = notice({
@@ -73,5 +86,6 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 		}
 	}
 
+	await holdUntil(started);
 	return json(REPLY);
 };

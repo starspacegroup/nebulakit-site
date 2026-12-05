@@ -42,7 +42,7 @@ export const POST: RequestHandler = async ({ platform, request }) => {
 		throw error(429, 'Too many attempts. Try again in a few minutes.');
 	}
 
-	const userId = await consumeResetToken(kv, token);
+	const userId = await consumeResetToken(platform.env.DB, token);
 	if (!userId) {
 		await recordFailure(kv, resetIp, resetIp, RESET_NAMESPACE);
 		throw error(400, 'This reset link is invalid or has expired. Ask for a new one.');
