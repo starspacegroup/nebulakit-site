@@ -79,7 +79,7 @@ describe('reset-password page', () => {
 		respond(true, { message: 'ok' });
 		const { inputs, form } = await fill('New-password-2!', 'different');
 		await fireEvent.submit(form);
-		expect(screen.getByRole('alert').textContent).toMatch(/do not match/);
+		expect(screen.getByRole('alert').textContent).toMatch(/passwords are not the same/);
 		expect(fetch).not.toHaveBeenCalled();
 
 		await fireEvent.input(inputs[1], { target: { value: 'New-password-2!' } });

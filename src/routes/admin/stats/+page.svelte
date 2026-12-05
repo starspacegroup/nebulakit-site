@@ -390,7 +390,7 @@
 					<article class="card">
 						<h3>Top content</h3>
 						<p class="empty-note card-note">
-							Which CMS items were read, rather than which routes were hit — every item shares one
+							Which content items were read, rather than which routes were hit — every item shares one
 							route, so the table above cannot separate them.
 						</p>
 						<PagedRows items={traffic.topContent} noun="items" let:shown>

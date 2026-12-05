@@ -259,7 +259,7 @@ describe('forgot and reset endpoints', () => {
 		expect((await post({ token })).status).toBe(400);
 		expect(
 			(await post({ token, password: 'New-password-2!', confirmPassword: 'other' })).body.message
-		).toBe('Passwords do not match.');
+		).toBe('The two passwords are not the same.');
 		expect((await post({ token, password: 'a', confirmPassword: 'a' })).status).toBe(400);
 		expect((await call(reset.POST as never, {}, { token }, '/api/auth/reset')).status).toBe(500);
 		// The token survived all of that.

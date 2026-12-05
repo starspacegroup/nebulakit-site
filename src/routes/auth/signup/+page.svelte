@@ -53,7 +53,7 @@
 		isLoading = true;
 
 		if (password !== confirmPassword) {
-			error = 'Passwords do not match';
+			error = 'The two passwords are not the same.';
 			isLoading = false;
 			return;
 		}

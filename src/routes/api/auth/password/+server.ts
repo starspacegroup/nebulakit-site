@@ -21,7 +21,7 @@ export const POST: RequestHandler = async ({ locals, platform, request }) => {
 	}
 
 	if (password !== confirmPassword) {
-		throw error(400, 'Passwords do not match.');
+		throw error(400, 'The two passwords are not the same.');
 	}
 
 	const passwordValidationError = validatePassword(password);

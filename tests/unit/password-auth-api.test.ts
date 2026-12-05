@@ -63,7 +63,7 @@ describe('Password Auth APIs', () => {
 				}),
 				url: new URL('http://localhost/api/auth/signup')
 			} as any)
-		).rejects.toMatchObject({ status: 400, body: { message: 'Passwords do not match.' } });
+		).rejects.toMatchObject({ status: 400, body: { message: 'The two passwords are not the same.' } });
 
 		expect(prepare).not.toHaveBeenCalled();
 	});
@@ -742,7 +742,7 @@ describe('Password Auth APIs', () => {
 					})
 				})
 			} as any)
-		).rejects.toMatchObject({ status: 400, body: { message: 'Passwords do not match.' } });
+		).rejects.toMatchObject({ status: 400, body: { message: 'The two passwords are not the same.' } });
 	});
 
 	it('merges another password account into the current user', async () => {

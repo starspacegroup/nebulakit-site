@@ -19,7 +19,7 @@
 	async function handleSubmit() {
 		error = '';
 		if (password !== confirmPassword) {
-			error = 'Passwords do not match';
+			error = 'The two passwords are not the same.';
 			return;
 		}
 		isLoading = true;

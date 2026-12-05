@@ -6,42 +6,42 @@
 	const errorInfo: Record<number, { title: string; message: string; icon: string }> = {
 		400: {
 			title: 'Bad Request',
-			message: 'Something went wrong with your request. Please check and try again.',
+			message: 'The server could not read your request. Check it and try again.',
 			icon: '⚠️'
 		},
 		401: {
 			title: 'Unauthorized',
-			message: 'You need to be logged in to access this page.',
+			message: 'To open this page, sign in.',
 			icon: '🔐'
 		},
 		403: {
 			title: 'Forbidden',
-			message: "You don't have permission to access this resource.",
+			message: 'Your account does not have permission to open this page.',
 			icon: '🚫'
 		},
 		404: {
 			title: 'Lost in Space',
-			message: "The page you're looking for has drifted into the cosmic void.",
+			message: 'This page does not exist. It can have moved.',
 			icon: '🌌'
 		},
 		500: {
 			title: 'Server Error',
-			message: "Our servers encountered an unexpected anomaly. We're on it!",
+			message: 'The server had an error. Try again in a few minutes.',
 			icon: '💥'
 		},
 		502: {
 			title: 'Bad Gateway',
-			message: "We're having trouble connecting to our services.",
+			message: 'The server could not reach one of its services. Try again in a few minutes.',
 			icon: '🔌'
 		},
 		503: {
 			title: 'Service Unavailable',
-			message: "We're temporarily offline for maintenance. Please try again soon.",
+			message: 'The site is offline for maintenance. Try again in a few minutes.',
 			icon: '🔧'
 		},
 		504: {
 			title: 'Gateway Timeout',
-			message: 'The request took too long to process. Please try again.',
+			message: 'The server did not answer in time. Try again.',
 			icon: '⏱️'
 		}
 	};
@@ -50,7 +50,7 @@
 	$: error = $page.error;
 	$: info = errorInfo[status] || {
 		title: 'Something Went Wrong',
-		message: error?.message || 'An unexpected error occurred.',
+		message: error?.message || 'An unknown error occurred.',
 		icon: '❌'
 	};
 </script>
