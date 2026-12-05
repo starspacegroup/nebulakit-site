@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { D1Database, KVNamespace } from '@cloudflare/workers-types';
 import { createSqliteD1 } from '../helpers/sqlite-d1';
 import { hashPassword, verifyPassword } from '../../src/lib/utils/passwords';
@@ -53,33 +53,63 @@ async function call(
 }
 
 describe('reset tokens', () => {
-	it('stores only a hash, expires, and works once', async () => {
-		const { kv, store } = memoryKv();
-		const token = await createResetToken(kv, 'u1');
-		expect(token).toMatch(/^[0-9a-f]{64}$/);
-		const [key, entry] = [...store.entries()][0];
-		expect(key).not.toContain(token as string);
-		expect(entry.ttl).toBe(RESET_TTL_SECONDS);
+	async function usersDb() {
+		const db = createSqliteD1();
+		await db
+			.prepare("INSERT INTO users (id, email) VALUES ('u1','a@x.test'),('u2','b@x.test')")
+			.run();
+		return db;
+	}
 
-		expect(await consumeResetToken(kv, token as string)).toBe('u1');
-		expect(await consumeResetToken(kv, token as string)).toBeNull();
+	it('stores only a hash, expires, and works once', async () => {
+		const db = await usersDb();
+		const token = (await createResetToken(db, 'u1')) as string;
+		expect(token).toMatch(/^[0-9a-f]{64}$/);
+		const row = await db
+			.prepare('SELECT token_hash, expires_at FROM password_reset_tokens WHERE user_id = ?')
+			.bind('u1')
+			.first<{ token_hash: string; expires_at: number }>();
+		expect(row!.token_hash).not.toContain(token);
+		const left = row!.expires_at - Math.floor(Date.now() / 1000);
+		expect(Math.abs(left - RESET_TTL_SECONDS)).toBeLessThanOrEqual(2);
+
+		expect(await consumeResetToken(db, token)).toBe('u1');
+		expect(await consumeResetToken(db, token)).toBeNull();
+	});
+
+	it('spends a link once even when two requests present it together', async () => {
+		const db = await usersDb();
+		const token = (await createResetToken(db, 'u1')) as string;
+		const results = await Promise.all([consumeResetToken(db, token), consumeResetToken(db, token)]);
+		expect(results.filter((r) => r === 'u1')).toHaveLength(1);
+	});
+
+	it('refuses an expired link', async () => {
+		const db = await usersDb();
+		const token = (await createResetToken(db, 'u1')) as string;
+		await db.prepare('UPDATE password_reset_tokens SET expires_at = 1').run();
+		expect(await consumeResetToken(db, token)).toBeNull();
+		// The next request clears the expired row.
+		await createResetToken(db, 'u2');
+		const left = await db.prepare('SELECT user_id FROM password_reset_tokens').all();
+		expect(left.results).toEqual([{ user_id: 'u2' }]);
 	});
 
 	it('keeps one live token per user: a newer link voids the older one', async () => {
-		const { kv } = memoryKv();
-		const first = (await createResetToken(kv, 'u1')) as string;
-		const second = (await createResetToken(kv, 'u1')) as string;
-		expect(await consumeResetToken(kv, first)).toBeNull();
-		expect(await consumeResetToken(kv, second)).toBe('u1');
+		const db = await usersDb();
+		const first = (await createResetToken(db, 'u1')) as string;
+		const second = (await createResetToken(db, 'u1')) as string;
+		expect(await consumeResetToken(db, first)).toBeNull();
+		expect(await consumeResetToken(db, second)).toBe('u1');
 		// A different user is untouched.
-		const other = (await createResetToken(kv, 'u2')) as string;
-		expect(await consumeResetToken(kv, other)).toBe('u2');
+		const other = (await createResetToken(db, 'u2')) as string;
+		expect(await consumeResetToken(db, other)).toBe('u2');
 	});
 
-	it('refuses malformed or unknown tokens and has no token without KV', async () => {
-		const { kv } = memoryKv();
-		expect(await consumeResetToken(kv, 'nope')).toBeNull();
-		expect(await consumeResetToken(kv, 'a'.repeat(64))).toBeNull();
+	it('refuses malformed or unknown tokens and has no token without a database', async () => {
+		const db = await usersDb();
+		expect(await consumeResetToken(db, 'nope')).toBeNull();
+		expect(await consumeResetToken(db, 'a'.repeat(64))).toBeNull();
 		expect(await consumeResetToken(undefined, 'a'.repeat(64))).toBeNull();
 		expect(await createResetToken(undefined, 'u1')).toBeNull();
 	});
@@ -90,8 +120,21 @@ describe('forgot and reset endpoints', () => {
 	let kv: KVNamespace;
 	let platform: { env: { DB: D1Database; KV: KVNamespace } };
 
+	let waits: number[];
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
 	beforeEach(async () => {
 		sent.length = 0;
+		// The forgot form holds each answer for a fixed time; run the wait at once and note it.
+		waits = [];
+		vi.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => {
+			waits.push(ms ?? 0);
+			fn();
+			return 0;
+		}) as never);
 		db = createSqliteD1();
 		kv = memoryKv().kv;
 		platform = { env: { DB: db, KV: kv } };
@@ -130,6 +173,23 @@ describe('forgot and reset endpoints', () => {
 		expect(sent[0].to).toBe('a@x.test');
 		expect(sent[0].template).toBe('password-reset');
 		expect(sent[0].text).toMatch(/https:\/\/nebulakit\.test\/auth\/reset\?token=[0-9a-f]{64}/);
+	});
+
+	it('holds every answer to the same minimum time, whether or not the address has an account', async () => {
+		const { POST } = await import('../../src/routes/api/auth/forgot/+server');
+		await call(POST as never, platform, { email: 'a@x.test' }, '/api/auth/forgot');
+		const known = waits.splice(0);
+		await call(POST as never, platform, { email: 'who@x.test' }, '/api/auth/forgot');
+		const unknown = waits.splice(0);
+		await call(POST as never, platform, { email: 'oauth@x.test' }, '/api/auth/forgot');
+		const oauthOnly = waits.splice(0);
+
+		for (const w of [known, unknown, oauthOnly]) {
+			expect(w).toHaveLength(1);
+			// The work itself takes a few ms at most, so the hold is close to the whole floor.
+			expect(w[0]).toBeGreaterThan(700);
+			expect(w[0]).toBeLessThanOrEqual(800);
+		}
 	});
 
 	it('validates input, needs a database and throttles repeats', async () => {
@@ -180,7 +240,7 @@ describe('forgot and reset endpoints', () => {
 		}
 		expect(await isThrottled(kv, '8.8.8.8', 'a@x.test')).toBe(true);
 
-		const token = (await createResetToken(kv, 'u1')) as string;
+		const token = (await createResetToken(db, 'u1')) as string;
 		const body = { token, password: 'New-password-2!', confirmPassword: 'New-password-2!' };
 		expect((await call(reset.POST as never, platform, body, '/api/auth/reset')).status).toBe(200);
 
@@ -195,7 +255,7 @@ describe('forgot and reset endpoints', () => {
 		expect(await isThrottled(kv, '9.9.9.9', 'victim@x.test')).toBe(true);
 
 		// Then resets their own account (they own that mailbox).
-		const token = (await createResetToken(kv, 'u1')) as string;
+		const token = (await createResetToken(db, 'u1')) as string;
 		const body = { token, password: 'New-password-2!', confirmPassword: 'New-password-2!' };
 		expect((await call(reset.POST as never, platform, body, '/api/auth/reset')).status).toBe(200);
 
@@ -213,7 +273,7 @@ describe('forgot and reset endpoints', () => {
 		for (let i = 0; i < MAX_ATTEMPTS + 1; i++) {
 			await call(reset.POST as never, platform, bad, '/api/auth/reset');
 		}
-		const token = (await createResetToken(kv, 'u1')) as string;
+		const token = (await createResetToken(db, 'u1')) as string;
 		const res = await reset.POST({
 			platform,
 			request: new Request('https://nebulakit.test/api/auth/reset', {
@@ -234,7 +294,7 @@ describe('forgot and reset endpoints', () => {
 			await recordFailure(kv, '1.1.1.1', 'reset-token:9.9.9.9');
 			await recordFailure(kv, '1.1.1.1', 'reset:a@x.test');
 		}
-		const token = (await createResetToken(kv, 'u1')) as string;
+		const token = (await createResetToken(db, 'u1')) as string;
 		const body = { token, password: 'New-password-2!', confirmPassword: 'New-password-2!' };
 		expect((await call(reset.POST as never, platform, body, '/api/auth/reset')).status).toBe(200);
 		expect(
@@ -253,7 +313,7 @@ describe('forgot and reset endpoints', () => {
 
 	it('rejects bad input before spending the token', async () => {
 		const reset = await import('../../src/routes/api/auth/reset/+server');
-		const token = (await createResetToken(kv, 'u1')) as string;
+		const token = (await createResetToken(db, 'u1')) as string;
 		const post = (b: object) => call(reset.POST as never, platform, b, '/api/auth/reset');
 
 		expect((await post({ token })).status).toBe(400);
@@ -263,7 +323,7 @@ describe('forgot and reset endpoints', () => {
 		expect((await post({ token, password: 'a', confirmPassword: 'a' })).status).toBe(400);
 		expect((await call(reset.POST as never, {}, { token }, '/api/auth/reset')).status).toBe(500);
 		// The token survived all of that.
-		expect(await consumeResetToken(kv, token)).toBe('u1');
+		expect(await consumeResetToken(db, token)).toBe('u1');
 	});
 
 	it('throttles a client that keeps sending bad tokens', async () => {
