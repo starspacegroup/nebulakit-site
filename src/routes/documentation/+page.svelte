@@ -890,7 +890,7 @@ npm run deploy`
 									<code>/w/[token]</code>. Anyone with the link sees what is wanted and buys it with
 									only an email. The owner saves a delivery address once; it is sealed with the
 									site's encryption key and copied only onto the order, so the buyer never sees it
-									and Stripe never receives it. Needs migration <code>0037</code>. Details:
+									and Stripe never receives it. A list of only digital items needs no address, items can be added by pasting a product link, and a list can start from a past order. Agents can buy from a shared list with the <code>buy-a-gift-from-a-wishlist</code> skill. Needs migration <code>0037</code>. Details:
 									<code>docs/WISHLISTS.md</code>.
 								</p>
 							</div>
