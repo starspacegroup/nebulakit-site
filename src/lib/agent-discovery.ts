@@ -80,6 +80,8 @@ export const SITEMAP_EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
 	'[contentType]': 'Enumerated dynamically from the CMS at request time.',
 	p: 'Builder pages — published ones are enumerated dynamically at request time.',
 	cart: "The shopper's own cart and checkout — per-visitor, nothing to index.",
+	w: 'A shared wishlist, reachable only by its secret link — never listed, never crawled (noindex).',
+	wishlists: "The signed-in user's own wishlists — per-user, nothing to index.",
 	feeds:
 		'Machine feeds for Google Merchant Center (/feeds/google-products.xml and .tsv): not pages, noindex, read by a scheduled fetch.',
 	'[family=landingFamily]':
@@ -119,6 +121,8 @@ export const CRAWLER_DISALLOW: readonly string[] = [
 	'/auth/',
 	'/profile',
 	'/cart',
+	'/w/',
+	'/wishlists',
 	'/reset',
 	'/setup',
 	'/media/'

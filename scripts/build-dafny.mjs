@@ -21,6 +21,11 @@ export const MODULES = [
 		source: 'dafny/PaymentCore.dfy',
 		module: 'PaymentCore',
 		out: 'packages/commerce/src/generated/payment-core.js'
+	},
+	{
+		source: 'dafny/GiftCore.dfy',
+		module: 'GiftCore',
+		out: 'packages/commerce/src/generated/gift-core.js'
 	}
 ];
 

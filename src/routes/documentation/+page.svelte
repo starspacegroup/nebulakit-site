@@ -883,6 +883,18 @@ npm run deploy`
 								</p>
 							</div>
 							<div class="callout-card">
+								<h3>Wishlists</h3>
+								<p>
+									A signed-in user keeps lists at <code>/wishlists</code>: save the cart as a list,
+									add a product from its page with a size or colour, and share the list by its link,
+									<code>/w/[token]</code>. Anyone with the link sees what is wanted and buys it with
+									only an email. The owner saves a delivery address once; it is sealed with the
+									site's encryption key and copied only onto the order, so the buyer never sees it
+									and Stripe never receives it. Needs migration <code>0037</code>. Details:
+									<code>docs/WISHLISTS.md</code>.
+								</p>
+							</div>
+							<div class="callout-card">
 								<h3>Regional pricing</h3>
 								<p>
 									<code>/admin/settings/pricing</code> (owner only) lowers prices for shoppers in
