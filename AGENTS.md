@@ -32,6 +32,14 @@
 
 **Reference:** [migrations/README.md](migrations/README.md)
 
+### 3a. Spacing — Scale Only
+
+**Rule:** Every `padding`, `margin`, and `gap` uses a `--spacing-*` token from [src/app.css](src/app.css). No fixed `px` or `rem` lengths.
+
+- `npm run validate:spacing` lists violations; `npm run fix:spacing` snaps them to the nearest token.
+- A line that must stay fixed carries `spacing-ok: <reason>` in a comment.
+- `tests/unit/spacing-guard.test.ts` fails on any violation. `tests/e2e/spacing.test.ts` renders each static page at 360, 768 and 1280 px and fails on sideways scroll, text at the viewport edge, or overlapping text. Add each new static page to its `ROUTES`.
+
 ### 3. CSS Variables — No Hardcoded Colors
 
 **Failure mode:** Hardcoded `#hex`, `rgb()`, or named colors → Breaks theming; accessibility failures.
@@ -103,16 +111,16 @@ Tiles and installed-app icons are **static** — they cannot switch on `prefers-
 
 **Rule:** This template publishes a working agent-discovery layer. **Keep it accurate; never delete it.**
 
-| Surface                                                   | Route                                                                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `/robots.txt` — crawl rules, AI crawlers, Content Signals | [src/routes/robots.txt/](src/routes/robots.txt/+server.ts)                                                    |
-| `/sitemap.xml` — static pages + published CMS content     | [src/routes/sitemap.xml/](src/routes/sitemap.xml/+server.ts)                                                  |
-| `/.well-known/api-catalog` (RFC 9727)                     | [src/routes/\[x+2e\]well-known/api-catalog/](src/routes/[x+2e]well-known/api-catalog/+server.ts)              |
-| `/.well-known/agent-skills/index.json`                    | [src/routes/\[x+2e\]well-known/agent-skills/](src/routes/[x+2e]well-known/agent-skills/index.json/+server.ts) |
-| `/auth.md` — how agents authenticate                      | [src/routes/auth.md/](src/routes/auth.md/+server.ts)                                                          |
-| `/.well-known/security.txt` (RFC 9116) — 404 until `SECURITY_CONTACT` is set | [src/routes/\[x+2e\]well-known/security.txt/](src/routes/[x+2e]well-known/security.txt/+server.ts) |
-| `Accept: text/markdown` + `Link` headers                  | [src/hooks.server.ts](src/hooks.server.ts)                                                                    |
-| WebMCP browser tools                                      | [src/lib/webmcp.ts](src/lib/webmcp.ts)                                                                        |
+| Surface                                                                      | Route                                                                                                         |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `/robots.txt` — crawl rules, AI crawlers, Content Signals                    | [src/routes/robots.txt/](src/routes/robots.txt/+server.ts)                                                    |
+| `/sitemap.xml` — static pages + published CMS content                        | [src/routes/sitemap.xml/](src/routes/sitemap.xml/+server.ts)                                                  |
+| `/.well-known/api-catalog` (RFC 9727)                                        | [src/routes/\[x+2e\]well-known/api-catalog/](src/routes/[x+2e]well-known/api-catalog/+server.ts)              |
+| `/.well-known/agent-skills/index.json`                                       | [src/routes/\[x+2e\]well-known/agent-skills/](src/routes/[x+2e]well-known/agent-skills/index.json/+server.ts) |
+| `/auth.md` — how agents authenticate                                         | [src/routes/auth.md/](src/routes/auth.md/+server.ts)                                                          |
+| `/.well-known/security.txt` (RFC 9116) — 404 until `SECURITY_CONTACT` is set | [src/routes/\[x+2e\]well-known/security.txt/](src/routes/[x+2e]well-known/security.txt/+server.ts)            |
+| `Accept: text/markdown` + `Link` headers                                     | [src/hooks.server.ts](src/hooks.server.ts)                                                                    |
+| WebMCP browser tools                                                         | [src/lib/webmcp.ts](src/lib/webmcp.ts)                                                                        |
 
 **The honesty rule:** only publish discovery metadata for capabilities that actually exist. This template deliberately ships **no** `oauth-authorization-server`, `oauth-protected-resource`, or MCP server card, because it is an OAuth _client_ with no MCP server — advertising them would point agents at endpoints that 404. Add them **when, and only when,** you build the real thing.
 

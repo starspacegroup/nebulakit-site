@@ -890,7 +890,10 @@ npm run deploy`
 									<code>/w/[token]</code>. Anyone with the link sees what is wanted and buys it with
 									only an email. The owner saves a delivery address once; it is sealed with the
 									site's encryption key and copied only onto the order, so the buyer never sees it
-									and Stripe never receives it. A list of only digital items needs no address, items can be added by pasting a product link, and a list can start from a past order. Agents can buy from a shared list with the <code>buy-a-gift-from-a-wishlist</code> skill. Needs migration <code>0037</code>. Details:
+									and Stripe never receives it. A list of only digital items needs no address, items
+									can be added by pasting a product link, and a list can start from a past order.
+									Agents can buy from a shared list with the <code>buy-a-gift-from-a-wishlist</code>
+									skill. Needs migration <code>0037</code>. Details:
 									<code>docs/WISHLISTS.md</code>.
 								</p>
 							</div>
@@ -1278,6 +1281,11 @@ npm run deploy`
 								<ul>
 									<li><code>npm run deploy</code> builds then deploys .svelte-kit/cloudflare.</li>
 									<li><code>npm run validate:contrast</code> checks theme contrast.</li>
+									<li>
+										<code>npm run validate:spacing</code> fails when a padding, margin or gap uses a
+										fixed length instead of a <code>--spacing-*</code> token;
+										<code>npm run fix:spacing</code> snaps them.
+									</li>
 									<li>
 										<code>npm run validate:all</code> runs check + test + contrast validation.
 									</li>
@@ -2076,7 +2084,7 @@ npm run deploy`
 		align-items: center;
 		gap: var(--spacing-xs);
 		min-height: 2.75rem;
-		padding: 0.375rem 0.875rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		color: var(--color-text);
@@ -2250,7 +2258,7 @@ npm run deploy`
 		overflow-wrap: anywhere;
 		font-family: var(--font-mono);
 		font-size: 0.875rem;
-		padding: 0.125rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		background-color: var(--color-surface);
 		border-radius: var(--radius-sm);
 		color: var(--color-text);
@@ -2419,7 +2427,7 @@ npm run deploy`
 	.quickstart-tag {
 		display: inline-flex;
 		align-items: center;
-		padding: 0.2rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		font-size: 0.8rem;
 		font-weight: 600;
 		border-radius: 999px;
@@ -2482,14 +2490,14 @@ npm run deploy`
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0.6rem 0.8rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border-bottom: 1px solid var(--color-border);
 		background-color: var(--color-surface);
 	}
 
 	.window-controls {
 		display: flex;
-		gap: 0.35rem;
+		gap: var(--spacing-xs);
 	}
 
 	.window-dot {
@@ -2532,13 +2540,13 @@ npm run deploy`
 	}
 
 	.quickstart-line--comment {
-		margin-top: 0.15rem;
+		margin-top: var(--spacing-2xs);
 	}
 
 	.quickstart-line--command {
 		display: flex;
 		align-items: baseline;
-		gap: 0.4rem;
+		gap: var(--spacing-sm);
 	}
 
 	.token-comment {
@@ -2547,7 +2555,7 @@ npm run deploy`
 
 	.token-prompt {
 		color: var(--color-success);
-		margin-right: 0.4rem;
+		margin-right: var(--spacing-sm);
 	}
 
 	.token-bin {
