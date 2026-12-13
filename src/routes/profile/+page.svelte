@@ -112,7 +112,8 @@
 			connectedAccounts = connectedAccounts.filter((acc) => acc.provider !== providerId);
 			linkSuccess = `The ${providerId.charAt(0).toUpperCase() + providerId.slice(1)} account is disconnected.`;
 		} catch (err) {
-			linkError = err instanceof Error ? err.message : 'The account was not disconnected. Try again.';
+			linkError =
+				err instanceof Error ? err.message : 'The account was not disconnected. Try again.';
 		} finally {
 			unlinkingProvider = null;
 		}
@@ -144,7 +145,8 @@
 			confirmNewPassword = '';
 			passwordSuccess = payload.message || 'Password updated.';
 		} catch (err) {
-			passwordError = err instanceof Error ? err.message : 'The password was not changed. Try again.';
+			passwordError =
+				err instanceof Error ? err.message : 'The password was not changed. Try again.';
 		} finally {
 			passwordSaving = false;
 		}
@@ -582,7 +584,7 @@
 		height: 1.25rem;
 		color: var(--color-text-secondary);
 		flex-shrink: 0;
-		margin-top: 0.25rem;
+		margin-top: var(--spacing-xs);
 	}
 
 	.detail-content {

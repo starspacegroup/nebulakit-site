@@ -434,7 +434,7 @@
 	.setting-info {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 	}
 
 	.setting-label {

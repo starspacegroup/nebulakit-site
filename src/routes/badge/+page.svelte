@@ -354,7 +354,7 @@
 	.chip {
 		display: inline-flex;
 		align-items: center;
-		padding: 0.45rem 0.85rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		background: var(--color-background);
@@ -463,7 +463,7 @@
 	}
 
 	.copy {
-		padding: 0.35rem 0.85rem;
+		padding: var(--spacing-xs) var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-background);
@@ -569,7 +569,7 @@
 	}
 
 	.terms code {
-		padding: 0.1rem 0.3rem;
+		padding: var(--spacing-2xs) var(--spacing-xs);
 		border-radius: var(--radius-sm);
 		background: var(--color-surface);
 	}

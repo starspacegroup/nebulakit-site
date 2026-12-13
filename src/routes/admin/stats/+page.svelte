@@ -432,8 +432,8 @@
 					<article class="card">
 						<h3>Top content</h3>
 						<p class="empty-note card-note">
-							Which content items were read, rather than which routes were hit — every item shares one
-							route, so the table above cannot separate them.
+							Which content items were read, rather than which routes were hit — every item shares
+							one route, so the table above cannot separate them.
 						</p>
 						<PagedRows items={traffic.topContent} noun="items" let:shown>
 							<table class="stat-table">
@@ -606,7 +606,7 @@
 
 <style>
 	.zone-note {
-		margin: 0.25rem 0 0;
+		margin: var(--spacing-xs) 0 0;
 		font-size: 0.8125rem;
 		color: var(--color-text-secondary);
 	}
@@ -622,7 +622,7 @@
 	}
 
 	.lede {
-		margin: 0.35rem 0 0;
+		margin: var(--spacing-xs) 0 0;
 		color: var(--color-text-secondary);
 	}
 
@@ -651,7 +651,7 @@
 	}
 
 	.panel-note {
-		margin: -0.5rem 0 var(--spacing-md);
+		margin: calc(-1 * var(--spacing-sm)) 0 var(--spacing-md);
 		font-size: 0.8rem;
 		color: var(--color-text-secondary);
 		max-width: 70ch;
@@ -660,12 +660,12 @@
 	/* Window toggle */
 	.window-toggle {
 		display: flex;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 		flex-wrap: wrap;
 	}
 
 	.window-link {
-		padding: 0.2rem 0.6rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm, 6px);
 		font-size: 0.78rem;
@@ -698,7 +698,7 @@
 		padding: var(--spacing-md);
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
+		gap: var(--spacing-xs);
 	}
 
 	.tile-label {
@@ -799,12 +799,12 @@
 		letter-spacing: 0.03em;
 		color: var(--color-text-secondary);
 		font-weight: 600;
-		padding-bottom: 0.35rem;
+		padding-bottom: var(--spacing-xs);
 		border-bottom: 1px solid var(--color-border);
 	}
 
 	.stat-table td {
-		padding: 0.4rem 0.35rem 0.4rem 0;
+		padding: var(--spacing-sm) var(--spacing-xs) var(--spacing-sm) 0;
 		vertical-align: middle;
 		max-width: 0;
 	}
@@ -831,13 +831,13 @@
 	}
 
 	.card-note {
-		margin: -0.25rem 0 var(--spacing-sm);
+		margin: calc(-1 * var(--spacing-xs)) 0 var(--spacing-sm);
 		max-width: 60ch;
 	}
 
 	/* An item deleted since its views were counted. */
 	.cell-hint {
-		margin-left: 0.4rem;
+		margin-left: var(--spacing-sm);
 		font-size: 0.72rem;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
@@ -845,13 +845,13 @@
 	}
 
 	.glyph {
-		margin-right: 0.3rem;
+		margin-right: var(--spacing-xs);
 	}
 
 	.meter {
 		display: block;
 		height: 3px;
-		margin-top: 0.25rem;
+		margin-top: var(--spacing-xs);
 		border-radius: 2px;
 		background: var(--color-border);
 		position: relative;
@@ -870,7 +870,7 @@
 	.chip-row {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.3rem;
+		gap: var(--spacing-xs);
 		margin: 0 0 var(--spacing-sm);
 		padding: 0;
 		list-style: none;
@@ -878,7 +878,7 @@
 
 	.chip {
 		font-size: 0.72rem;
-		padding: 0.15rem 0.5rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		color: var(--color-text-secondary);

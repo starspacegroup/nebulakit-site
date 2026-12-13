@@ -949,7 +949,7 @@
 
 	.tag-chip {
 		display: inline-block;
-		padding: 0.125rem var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
@@ -1090,7 +1090,7 @@
 		display: block;
 		font-size: 0.75rem;
 		color: var(--color-text-secondary);
-		margin-top: 0.125rem;
+		margin-top: var(--spacing-2xs);
 	}
 
 	.td-date {
@@ -1111,7 +1111,7 @@
 
 	.status-badge {
 		display: inline-block;
-		padding: 0.125rem var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
 		font-weight: 500;
@@ -1352,7 +1352,7 @@
 	.form-group input[type='color'] {
 		width: 48px;
 		height: 36px;
-		padding: 2px;
+		padding: var(--spacing-2xs);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-surface);
@@ -1368,7 +1368,7 @@
 		display: block;
 		font-size: 0.75rem;
 		color: var(--color-text-secondary);
-		margin-top: 0.25rem;
+		margin-top: var(--spacing-xs);
 	}
 
 	.required {
@@ -1379,7 +1379,7 @@
 		display: block;
 		font-size: 0.75rem;
 		color: var(--color-danger, #dc3545);
-		margin-top: 0.25rem;
+		margin-top: var(--spacing-xs);
 	}
 
 	.error-banner {
@@ -1456,7 +1456,7 @@
 	}
 
 	.tag-toggle {
-		padding: 0.25rem var(--spacing-sm);
+		padding: var(--spacing-xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-surface);

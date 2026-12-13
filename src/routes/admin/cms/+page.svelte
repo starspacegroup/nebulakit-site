@@ -767,7 +767,7 @@
 		align-items: center;
 		gap: var(--spacing-lg);
 		padding: var(--spacing-lg);
-		padding-right: 3.5rem;
+		padding-right: var(--spacing-2xl);
 		text-decoration: none;
 		color: var(--color-text);
 	}
@@ -895,7 +895,7 @@
 	}
 
 	.btn-xs {
-		padding: 0.125rem var(--spacing-xs);
+		padding: var(--spacing-2xs) var(--spacing-xs);
 		font-size: 0.75rem;
 	}
 
@@ -938,7 +938,7 @@
 		background: none;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 0.125rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		cursor: pointer;
 		color: var(--color-text-secondary);
 		font-size: 0.875rem;
@@ -1077,7 +1077,7 @@
 	.form-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 
 	.form-field span {
@@ -1188,7 +1188,7 @@
 
 	.field-card-actions {
 		display: flex;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 
 	.field-card-body {

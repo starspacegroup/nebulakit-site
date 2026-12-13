@@ -904,8 +904,7 @@
 						rows="1"
 						maxlength={MAX_INPUT_LENGTH}
 						disabled={isVoiceActive}
-						aria-label="Chat message input"
-					></textarea>
+						aria-label="Chat message input"></textarea>
 
 					<!-- Character count (shows when approaching limit) -->
 					{#if showCharCount}
@@ -1103,7 +1102,7 @@
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 2px 6px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		cursor: help;
 	}
 
@@ -1119,7 +1118,7 @@
 
 	.typing-indicator {
 		display: flex;
-		gap: 6px;
+		gap: var(--spacing-sm);
 		padding: var(--spacing-sm);
 	}
 
@@ -1261,7 +1260,7 @@
 	}
 
 	.chat-input.has-send-button {
-		padding-right: 52px;
+		padding-right: var(--spacing-2xl);
 	}
 
 	.chat-input::-webkit-scrollbar {
@@ -1302,7 +1301,7 @@
 		font-size: 0.688rem;
 		color: var(--color-text-secondary);
 		background: var(--color-background);
-		padding: 2px var(--spacing-xs);
+		padding: var(--spacing-2xs) var(--spacing-xs);
 		border-radius: var(--radius-sm);
 		pointer-events: none;
 		transition: color var(--transition-fast);
@@ -1383,7 +1382,7 @@
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 2px 6px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		font-family: var(--font-mono);
 		font-size: 0.688rem;
 		color: var(--color-text);
@@ -1413,7 +1412,7 @@
 		}
 
 		.hint-text kbd {
-			padding: 1px 4px;
+			padding: 1px var(--spacing-xs);
 			font-size: 0.625rem;
 		}
 	}
