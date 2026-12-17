@@ -22,7 +22,7 @@
 	}}
 />
 
-<section class="auctions">
+<section class="auctions page-fill">
 	<header>
 		<h1>Auctions</h1>
 		<a href="/shop">Shop</a>
@@ -69,9 +69,7 @@
 
 <style>
 	.auctions {
-		max-width: 72rem;
-		margin: 0 auto;
-		padding: var(--spacing-lg) var(--spacing-md);
+		padding-block: var(--spacing-lg);
 		color: var(--color-text);
 	}
 	header {

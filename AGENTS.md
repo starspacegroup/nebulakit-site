@@ -171,6 +171,10 @@ const passwordField = fieldName('password');
 
 `tests/e2e/layout-audit.test.ts` loads the public pages at 360, 430, 768 and 1280px and fails on sideways scrolling, text touching the screen edge, neighbouring paragraphs aligned differently, and oversized gaps between blocks on a phone. A new public page goes in its `PAGES` list. Run it with `bunx playwright test tests/e2e/layout-audit.test.ts`. It catches mechanical faults only; still look at a new section on a phone-width screen before calling it done. Page roots in `<main>` (a column flexbox) get full width from the layout, so do not undo that with a fixed `width` on the root.
 
+### 14. Pages Use The Viewport
+
+**Rule:** A page uses the width the screen gives it. Give the page root `class="page-fill"` (width up to `--layout-page-max-width`, side gutter `--layout-gutter`) and spread the content over columns with `.fit-grid` (cards, with `--fit-min` for the narrowest column) or `.split` (a main column and a side column). Never put a `max-width` on a page root. Only running text keeps a measure (`--layout-prose-max-width`), and a single-purpose card (sign in, reset) may stay narrow: list it in `NARROW_ON_PURPOSE` in `tests/unit/layout-width.test.ts` with the reason. The test checks each page's root element, so `.cart` and `.status` count as shells. Look at a new page at 2560px wide as well as at phone width. See [docs/THEME_SYSTEM.md](docs/THEME_SYSTEM.md) "Layout Widths".
+
 ### 13. Code Samples Use CodeBlock
 
 **Rule:** Show code with `CodeBlock` from `$lib/ui` (highlighted, copy button, scrolls inside its card), never a bare `<pre><code>`. Its colours are the `--code-*` tokens in [src/app.css](src/app.css), and each needs 4.5:1 on `--color-surface` in both themes (`npm run validate:contrast` checks them). A "Code" toggle is `CodeDisclosure`. See [docs/UI_KIT.md](docs/UI_KIT.md). `/badge` keeps its own highlight.js blocks.

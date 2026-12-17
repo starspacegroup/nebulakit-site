@@ -27,7 +27,7 @@ ANTHROPIC_API_KEY=… bun run bench:llm -- --anthropic <model-id>`;
 	description="How well local and API language models write code for {site.name}: six graded tasks, every answer run for real, every number from a committed results file."
 />
 
-<section class="bench">
+<section class="bench page-fill">
 	<h1>LLM benchmarks</h1>
 	<p class="lede">
 		How well a language model writes code the way {site.name} is written. Each model gets six tasks. We
@@ -221,9 +221,7 @@ ANTHROPIC_API_KEY=… bun run bench:llm -- --anthropic <model-id>`;
 
 <style>
 	.bench {
-		max-width: 64rem;
-		margin: 0 auto;
-		padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl);
+		padding-block: var(--spacing-lg) var(--spacing-2xl);
 		color: var(--color-text);
 	}
 	h1 {
