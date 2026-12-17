@@ -807,4 +807,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents manual order for CMS items', () => {
+		const text = sectionText('pages-site-api');
+		for (const t of ['sort_order', '0043_content_items_sort_order.sql', '/reorder', 'itemIds']) {
+			expect(text).toContain(t);
+		}
+	});
 });

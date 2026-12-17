@@ -125,20 +125,24 @@ export const DELETE: RequestHandler = async ({ platform, locals, params }) => {
 	}
 
 	try {
-		const existing = await getContentItem(db, params.id);
-		if (!existing) {
-			throw error(404, 'Content item not found');
+		// With history on, keep a snapshot first; with it off this is the plain delete.
+		let deleted: boolean;
+		if (await revisionsEnabled(db)) {
+			const existing = await getContentItem(db, params.id);
+			if (!existing) {
+				throw error(404, 'Content item not found');
+			}
+			deleted = (
+				await deleteContentItemWithHistory(
+					db,
+					existing,
+					() => deleteContentItem(db, params.id),
+					user.id
+				)
+			).deleted;
+		} else {
+			deleted = await deleteContentItem(db, params.id);
 		}
-		const deleted = (await revisionsEnabled(db))
-			? (
-					await deleteContentItemWithHistory(
-						db,
-						existing,
-						() => deleteContentItem(db, params.id),
-						user.id
-					)
-				).deleted
-			: await deleteContentItem(db, params.id);
 		if (!deleted) {
 			throw error(404, 'Content item not found');
 		}
