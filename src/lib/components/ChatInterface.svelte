@@ -611,7 +611,9 @@
 		} catch (err) {
 			console.error('Failed to start voice chat:', err);
 			if (err instanceof Error && err.message.includes('Permission denied')) {
-				void alertDialog('Microphone permission denied. Please allow microphone access to use voice chat.');
+				void alertDialog(
+					'Microphone permission denied. Please allow microphone access to use voice chat.'
+				);
 			} else if (err instanceof Error) {
 				void alertDialog(`Failed to start voice chat: ${err.message}`);
 			}

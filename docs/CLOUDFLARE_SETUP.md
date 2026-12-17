@@ -15,14 +15,14 @@ A wrong _id_ is silent.
 This template used to ship **real** ids. Six projects derived from it inherited
 the same `database_id`, the same KV `id`, and the same KV `preview_id`:
 
-| project             | what it thought it had | what it actually bound |
-| ------------------- | ---------------------- | ---------------------- |
-| NebulaKit           | `nebulakit-site-db`         | `nebulakit-site-db`         |
-| Guides              | `guides-db`            | `nebulakit-site-db`         |
-| Atlas               | `nebulakit-site-db`         | `nebulakit-site-db`         |
-| arizona-nebulakit-site   | `nebulakit-site-db`         | `nebulakit-site-db`         |
-| convey.land/app     | `convey-land-db`       | `nebulakit-site-db`         |
-| convey.land/app-new | `convey-land-db`       | `nebulakit-site-db`         |
+| project                | what it thought it had | what it actually bound |
+| ---------------------- | ---------------------- | ---------------------- |
+| NebulaKit              | `nebulakit-site-db`    | `nebulakit-site-db`    |
+| Guides                 | `guides-db`            | `nebulakit-site-db`    |
+| Atlas                  | `nebulakit-site-db`    | `nebulakit-site-db`    |
+| arizona-nebulakit-site | `nebulakit-site-db`    | `nebulakit-site-db`    |
+| convey.land/app        | `convey-land-db`       | `nebulakit-site-db`    |
+| convey.land/app-new    | `convey-land-db`       | `nebulakit-site-db`    |
 
 The result: one D1 with 28 tables and four projects' migrations interleaved in a
 single `d1_migrations` table, numbering collided (two `0004`s, two `0005`s…).
