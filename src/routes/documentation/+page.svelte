@@ -1453,6 +1453,12 @@ npm run deploy`
 							<code>npm run check:migrations</code> (also a CI step) fails on a bad file name, a duplicate
 							or skipped number, or an edit to a migration already on the base branch.
 						</p>
+						<p>
+							<code>bun run audit:deps</code> prints a <code>bun audit</code> report (a CI step; it
+							exits 0 unless <code>NEBULAKIT_AUDIT_STRICT=true</code>). <code>bun run format:check</code>
+							runs <code>prettier --check</code> over the repository. Dependabot opens weekly grouped
+							updates for bun and GitHub Actions.
+						</p>
 					</section>
 					<section id="deployment" class="docs-section">
 						<h2>Deployment to Cloudflare Pages</h2>

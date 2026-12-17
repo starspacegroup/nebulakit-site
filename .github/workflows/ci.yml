@@ -12,7 +12,7 @@ env:
 jobs:
   test:
     name: Test & Coverage
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # pinned: ubuntu-latest moved to 26.04, where Playwright cannot install chromium (found by Apollo, 2026-11-07)
 
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +44,9 @@ jobs:
       - name: Type check
         run: bun run check
 
+      - name: Dependency audit (report only)
+        run: bun run audit:deps
+
       - name: Run unit tests with coverage
         run: bun run test:coverage
 
@@ -64,7 +67,7 @@ jobs:
 
   e2e:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # pinned: ubuntu-latest moved to 26.04, where Playwright cannot install chromium (found by Apollo, 2026-11-07)
 
     steps:
       - uses: actions/checkout@v4
