@@ -43,7 +43,14 @@ export const site = {
 	/** Attribution shown in the footer. */
 	author: '*Space',
 	/** URL for the footer attribution link. */
-	authorUrl: 'https://starspace.group'
+	authorUrl: 'https://starspace.group',
+	/**
+	 * Work offline: register `src/service-worker.ts`, which precaches the build and serves pages
+	 * network-first with `/offline.html` as the fallback. Off by default. Turning it back off
+	 * unregisters the worker and deletes its caches on the next visit. Never caches `/admin`,
+	 * `/api`, `/auth`, `/setup`, `/cart`, or any private response. See docs/OFFLINE.md.
+	 */
+	offline: false as boolean
 } as const;
 
 /**

@@ -2,6 +2,7 @@
 	"name": "NebulaKit",
 	"short_name": "NebulaKit",
 	"description": "The site for NebulaKit, an independent Cloudflare-native platform for content management, authentication, AI chat, first-party analytics, and agent-ready publishing.",
+	"id": "/",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",
