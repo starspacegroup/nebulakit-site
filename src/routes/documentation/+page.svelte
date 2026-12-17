@@ -1749,6 +1749,14 @@ npm run deploy`
 							host. The Markdown variant of a page is never cached, and <code>/media</code> answers
 							byte ranges so video plays in Safari, and answers a conditional request (weak, listed or <code>*</code> <code>If-None-Match</code>) with a 304 that repeats the cache header. See <code>docs/SECURITY.md</code>.
 						</p>
+						<p>
+							Never call a bare <code>fetch(url)</code> on an address a person wrote. Use
+							<code>safeFetch</code> from <code>src/lib/server/ssrf.ts</code>: it refuses private,
+							loopback, link-local and metadata addresses (including decimal, hex, octal and
+							IPv4-mapped spellings), re-checks every redirect, and always has a timeout. Pass
+							<code>resolve: dohResolve()</code> to also refuse a public name that points at a private
+							address. See <code>docs/SSRF.md</code>.
+						</p>
 					</section>
 					<section id="roles-permissions" class="docs-section">
 						<h2>Roles and Permissions</h2>
