@@ -236,6 +236,10 @@ const passwordField = fieldName('password');
 
 **Reference:** [docs/SECURITY.md](docs/SECURITY.md).
 
+### 15. Links To Server Routes Carry `data-sveltekit-reload`
+
+**Rule:** A link to a server route (a `+server.ts` redirect, an OAuth start, a file download) carries `data-sveltekit-reload`. After hydration the client router matches a plain link against the `[contentType]/[slug]` catch-all, fetches its `__data.json`, gets a 404, and shows Not Found while the server route never runs. A `<form>` post and `window.location.assign()` are not affected. A link under `/api/` does not reach the catch-all, but add the attribute to any other path.
+
 ---
 
 _Every rule exists because something broke. If you find an undocumented failure, document it here._
