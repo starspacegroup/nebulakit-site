@@ -1,3 +1,5 @@
+import { clientAddress } from '$lib/server/login-throttle';
+import { hitLimits, SIGNUP_LIMITS } from '$lib/server/request-limit';
 import { trackSignIn } from '$lib/server/sign-ins';
 import { createAuthSession } from '$lib/utils/db';
 import { hashPassword, validatePassword } from '$lib/utils/passwords';
@@ -31,6 +33,12 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 	const passwordValidationError = validatePassword(password);
 	if (passwordValidationError) {
 		throw error(400, passwordValidationError);
+	}
+
+	// A brake on bulk sign-ups, before the costly hash (src/lib/server/request-limit.ts).
+	const limit = await hitLimits(platform.env.DB, SIGNUP_LIMITS, clientAddress(request));
+	if (!limit.allowed) {
+		throw error(429, 'Too many sign-ups from this address. Try again later.');
 	}
 
 	const existingUser = await platform.env.DB.prepare(
