@@ -70,7 +70,7 @@ Sign-in routes:
   always answers \`200\` so it cannot be used to find accounts.
 - \`POST ${origin}/api/auth/reset\` — \`{ "token", "password", "confirmPassword" }\`.
   Spends the token and signs the account out everywhere.
-- \`GET ${origin}/api/auth/github\`, \`GET ${origin}/api/auth/discord\` — begin an
+- \`GET ${origin}/api/auth/github\`, \`/api/auth/discord\`, \`/api/auth/google\` — begin an
   OAuth sign-in **with that provider as the identity source**. These are not
   endpoints this site issues tokens from.
 - \`POST ${origin}/api/auth/logout\` — clear the session.

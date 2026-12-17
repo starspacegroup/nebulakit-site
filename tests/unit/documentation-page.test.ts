@@ -842,4 +842,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents Google as an opt-in sign-in provider', () => {
+		const text = sectionText('auth-and-setup');
+		for (const t of ['GitHub, Discord or Google', 'docs/GOOGLE_AUTH.md']) {
+			expect(text).toContain(t);
+		}
+	});
 });

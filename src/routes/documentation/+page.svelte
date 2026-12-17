@@ -1800,8 +1800,10 @@ npm run deploy`
 					<section id="auth-and-setup" class="docs-section">
 						<h2>Authentication and Setup Flow</h2>
 						<p>
-							Sign-in is GitHub or Discord OAuth, or email and password, with a setup-first
-							workflow. The cookie holds an opaque session token; only its SHA-256 digest is stored
+							Sign-in is GitHub, Discord or Google OAuth, or email and password, with a setup-first
+							workflow. Google is opt-in: add its client id and secret on the Auth Keys admin (see
+							<code>docs/GOOGLE_AUTH.md</code>), and it signs people in like the other two,
+							without bootstrapping ownership. The cookie holds an opaque session token; only its SHA-256 digest is stored
 							in D1, so a leaked table gives no usable cookie. Set <code>SESSION_SECRET</code> (it
 							signs the OAuth state cookie) and <code>SETUP_SECRET</code> (the bootstrap password
 							for <code>/setup</code>) as Worker secrets. The main routes are <code>/setup</code>,

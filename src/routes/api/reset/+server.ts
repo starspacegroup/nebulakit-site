@@ -25,6 +25,7 @@ export const POST: RequestHandler = async ({ platform, cookies, locals }) => {
 		// Delete setup-related KV keys
 		const keysToDelete = [
 			'auth_config:github',
+			'auth_config:google',
 			'github_owner_id',
 			'github_owner_username',
 			'admin_first_login_completed'
