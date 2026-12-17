@@ -1880,6 +1880,16 @@ npm run deploy`
 							<code>resolve: dohResolve()</code> to also refuse a public name that points at a private
 							address. See <code>docs/SSRF.md</code>.
 						</p>
+						<div class="callout-card">
+							<h3>Outbound calls have a deadline</h3>
+							<p>
+								Server code calls other services through <code>fetchWithTimeout</code>
+								(<code>src/lib/server/outbound.ts</code>, 8 seconds by default), including the GitHub and
+								Discord sign-in callbacks and the OpenAI calls. A slow upstream fails fast into the caller's
+								error path instead of hanging the request. A unit test (<code>outbound-guard.test.ts</code>)
+								fails on a bare <code>fetch(</code> in server code.
+							</p>
+						</div>
 					</section>
 					<section id="roles-permissions" class="docs-section">
 						<h2>Roles and Permissions</h2>

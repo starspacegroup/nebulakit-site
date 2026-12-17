@@ -835,4 +835,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents the outbound deadline', () => {
+		const text = sectionText('security-hardening');
+		for (const t of ['fetchWithTimeout', 'src/lib/server/outbound.ts', 'outbound-guard.test.ts']) {
+			expect(text).toContain(t);
+		}
+	});
 });
