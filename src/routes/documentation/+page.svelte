@@ -1610,6 +1610,16 @@ npm run deploy`
 								<code>docs/STAGING.md</code>.
 							</p>
 						</div>
+						<div class="callout-card">
+							<h3>Public page edge cache</h3>
+							<p>
+								Off by default. Set <code>PUBLIC_PAGE_CACHE</code> (for example
+								<code>home:60,content:120:600</code>) to let Cloudflare serve anonymous home, content, shop and
+								page views from the edge. Signed-in requests get <code>private, no-store</code>, and responses
+								that set cookies, error pages and routes with their own <code>Cache-Control</code> are never
+								cached. See <code>docs/PUBLIC_PAGE_CACHE.md</code>.
+							</p>
+						</div>
 					</section>
 					<section id="scheduled-jobs" class="docs-section">
 						<h2>Scheduled Jobs</h2>

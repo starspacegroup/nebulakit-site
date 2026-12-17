@@ -870,4 +870,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents the public page edge cache', () => {
+		const text = sectionText('deployment');
+		for (const t of ['PUBLIC_PAGE_CACHE', 'private, no-store', 'docs/PUBLIC_PAGE_CACHE.md']) {
+			expect(text).toContain(t);
+		}
+	});
 });
