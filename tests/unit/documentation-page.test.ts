@@ -828,4 +828,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents signing in as a user', () => {
+		const text = sectionText('impersonation');
+		for (const t of ['Stop impersonating', '/api/auth/impersonation/stop', 'docs/IMPERSONATION.md']) {
+			expect(text).toContain(t);
+		}
+	});
 });

@@ -64,6 +64,7 @@
 				{ id: 'secrets-at-rest', name: 'Secrets at Rest' },
 				{ id: 'security-hardening', name: 'Security Hardening' },
 				{ id: 'roles-permissions', name: 'Roles and Permissions' },
+				{ id: 'impersonation', name: 'Signing in as a User' },
 				{ id: 'access-gate', name: 'Sign-up and Sign-in Access' },
 				{ id: 'early-access', name: 'Early-access Waitlist' },
 				{ id: 'contact-messages', name: 'Contact Messages' },
@@ -1933,6 +1934,21 @@ npm run deploy`
 								</p>
 							</div>
 						</div>
+					</section>
+					<section id="impersonation" class="docs-section">
+						<h2>Signing in as a User</h2>
+						<p>
+							On <a href="/admin/users">/admin/users</a> an owner, a superadmin, or an admin with
+							<em>Manage users</em> can sign in as someone strictly below their own role to see what they see.
+							Never the owner, a peer, yourself, or from inside another impersonation. The real person is stored
+							server-side in the session and their privileges are re-read from the database on every request:
+							demote them and the impersonation ends on the next click. The borrowed session holds only the
+							areas the actor also holds. A banner with a <strong>Stop impersonating</strong> button stays on
+							screen; start, stop and refused attempts are written to the audit log under the real actor.
+							Endpoints: <code>/api/admin/users/[id]/impersonate</code> and
+							<code>/api/auth/impersonation/stop</code> (POST, JSON only). Details:
+							<code>docs/IMPERSONATION.md</code>.
+						</p>
 					</section>
 					<section id="access-gate" class="docs-section">
 						<h2>Sign-up and Sign-in Access</h2>
