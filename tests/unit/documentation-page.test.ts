@@ -772,4 +772,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents history and recently deleted', () => {
+		const text = sectionText('pages-site-api');
+		for (const t of ['revisions_enabled', '0041_revisions.sql', '/admin/trash', 'prune-audit']) {
+			expect(text).toContain(t);
+		}
+	});
 });

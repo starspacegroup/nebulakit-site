@@ -15,6 +15,12 @@ import {
 	updateContentItem
 } from '$lib/services/cms';
 import { requirePermission } from '$lib/server/auth-guards';
+import {
+	contentSnapshot,
+	deleteContentItemWithHistory,
+	recordContentUpdate
+} from '$lib/server/content-history';
+import { revisionsEnabled } from '$lib/server/revisions';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
@@ -61,6 +67,8 @@ export const PUT: RequestHandler = async ({ platform, locals, params, request, u
 			throw error(404, 'Content item not found');
 		}
 
+		const history = await revisionsEnabled(db);
+		const before = history ? await contentSnapshot(db, existing) : null;
 		const body = await request.json();
 
 		const item = await updateContentItem(
@@ -84,6 +92,7 @@ export const PUT: RequestHandler = async ({ platform, locals, params, request, u
 		if (!item) {
 			throw error(404, 'Content item not found');
 		}
+		if (before) await recordContentUpdate(db, before, existing, item, user.id);
 
 		if (!existing.publishedAt && item.publishedAt && contentType.settings.enableTimestampProof) {
 			const publicUrl = `${url.origin}${getContentTypeRoutePrefix(contentType)}/${item.slug}`;
@@ -100,7 +109,7 @@ export const PUT: RequestHandler = async ({ platform, locals, params, request, u
 };
 
 export const DELETE: RequestHandler = async ({ platform, locals, params }) => {
-	requirePermission(locals, 'cms');
+	const user = requirePermission(locals, 'cms');
 
 	const db = platform?.env?.DB;
 	if (!db) {
@@ -108,7 +117,20 @@ export const DELETE: RequestHandler = async ({ platform, locals, params }) => {
 	}
 
 	try {
-		const deleted = await deleteContentItem(db, params.id);
+		const existing = await getContentItem(db, params.id);
+		if (!existing) {
+			throw error(404, 'Content item not found');
+		}
+		const deleted = (await revisionsEnabled(db))
+			? (
+					await deleteContentItemWithHistory(
+						db,
+						existing,
+						() => deleteContentItem(db, params.id),
+						user.id
+					)
+				).deleted
+			: await deleteContentItem(db, params.id);
 		if (!deleted) {
 			throw error(404, 'Content item not found');
 		}

@@ -1182,6 +1182,20 @@ npm run deploy`
 							migrations
 							<code>0020</code>–<code>0022</code> with <code>bun run db:migrate:local</code>.
 						</p>
+						<div class="callout-card">
+							<h3>History and Recently deleted</h3>
+							<p>
+								Off by default. The owner turns it on at <a href="/admin/trash">/admin/trash</a> (site setting
+								<code>revisions_enabled</code>, table from <code>0041_revisions.sql</code>). From then on every
+								save of a product, CMS item or redirect delete keeps a snapshot, and a deleted record can be
+								put back from <code>/admin/trash</code> under its old id. Restore needs the same permission as
+								the edit (<code>shop</code>, <code>cms</code> or <code>pages</code>) and keeps the publish
+								locks. At most 100 versions are kept per record, and the daily <code>prune-audit</code> job
+								drops anything older than 90 days. The revision routes are under
+								<code>/api/cms/[type]/[id]/revisions</code>; this site has no per-item editor page, so there is
+								no History list in the editor. Details: <code>docs/REVISIONS.md</code>.
+							</p>
+						</div>
 					</section>
 					<section id="llm-benchmarks" class="docs-section">
 						<h2>LLM Benchmarks</h2>
