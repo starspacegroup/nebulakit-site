@@ -779,4 +779,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents contact message email and spam', () => {
+		const text = sectionText('contact-messages');
+		for (const t of ['CONTACT_NOTIFY_EMAIL', '0039_contact_spam.sql', 'Spam']) {
+			expect(text).toContain(t);
+		}
+	});
 });

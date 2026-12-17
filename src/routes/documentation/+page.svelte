@@ -65,6 +65,7 @@
 				{ id: 'roles-permissions', name: 'Roles and Permissions' },
 				{ id: 'access-gate', name: 'Sign-up and Sign-in Access' },
 				{ id: 'early-access', name: 'Early-access Waitlist' },
+				{ id: 'contact-messages', name: 'Contact Messages' },
 				{ id: 'audit-log', name: 'Audit Log' },
 				{ id: 'admin-time-zone', name: 'Admin Time Zone' },
 				{ id: 'sign-in-tracking', name: 'Sign-in Tracking' },
@@ -1869,6 +1870,17 @@ npm run deploy`
 							<code>contact</code> area). Addresses are masked; the CSV (<code>/api/early-access?format=csv</code>)
 							is only served to someone who may reveal PII and has reveal switched on. Apply migration
 							<code>0038_early_access.sql</code>. Details: <code>docs/EARLY_ACCESS.md</code>.
+						</p>
+					</section>
+					<section id="contact-messages" class="docs-section">
+						<h2>Contact Messages</h2>
+						<p>
+							Set <code>CONTACT_NOTIFY_EMAIL</code> and every new contact message is emailed to that address
+							(once only, through the email log; the visitor is in Reply-To). Without it nothing is sent. On
+							<a href="/admin/contact-form-submissions">/admin/contact-form-submissions</a> an admin with the
+							contact area can mark a message as spam: it is resolved, hidden from the inbox, listed under
+							<em>Spam</em>, and can be restored. Both actions are in the audit log. Apply migration
+							<code>0039_contact_spam.sql</code>. Details: <code>docs/CONTACT_MESSAGES.md</code>.
 						</p>
 					</section>
 					<section id="audit-log" class="docs-section">

@@ -2,6 +2,7 @@ import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { createContactFormSubmission } from '$lib/services/contact';
 import { validateContactInput } from '$lib/utils/contact-validation';
+import { sendContactNotice } from '$lib/server/contact-emails';
 import { verifyTurnstile, turnstileEnabled } from '$lib/server/turnstile';
 
 export const load: PageServerLoad = async ({ platform }) => {
@@ -43,7 +44,8 @@ export const actions: Actions = {
 			if (!ok) return fail(400, { error: 'The check did not pass. Try again.', values });
 		}
 
-		await createContactFormSubmission(db, result.value);
+		const submission = await createContactFormSubmission(db, result.value);
+		void sendContactNotice(platform, submission);
 		return { success: true, message: 'Your message is sent.' };
 	}
 };
