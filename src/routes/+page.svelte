@@ -2656,8 +2656,8 @@
 
 	.features {
 		position: relative;
-		padding: var(--spacing-6xl) 0;
-		padding-bottom: calc(var(--spacing-6xl) * 3);
+		padding: var(--spacing-2xl) 0;
+		padding-bottom: calc(var(--spacing-2xl) * 3);
 		background: linear-gradient(
 			180deg,
 			var(--color-background) 0%,
@@ -2735,7 +2735,7 @@
 		grid-template-columns: 1fr;
 		gap: var(--spacing-2xl) var(--spacing-xl);
 		width: 100%;
-		margin: 0 0 var(--spacing-4xl);
+		margin: 0 0 var(--spacing-2xl);
 		position: relative;
 		box-sizing: border-box;
 	}
@@ -2826,7 +2826,7 @@
 		}
 
 		.features {
-			padding-top: var(--spacing-6xl);
+			padding-top: var(--spacing-2xl);
 		}
 	}
 
@@ -2855,8 +2855,8 @@
 	/* Mobile: 1 column (base styles) */
 	@media (max-width: 768px) {
 		.features {
-			padding-top: var(--spacing-3xl);
-			padding-bottom: var(--spacing-3xl);
+			padding-top: var(--spacing-2xl);
+			padding-bottom: var(--spacing-2xl);
 		}
 
 		.features-title {
