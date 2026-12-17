@@ -25,6 +25,9 @@ encryption key. Set them with `bunx wrangler pages secret put NAME`; locally put
 - **OAuth.** Each GitHub or Discord attempt is a one-time row in `oauth_transactions`
   (migration 0013). The browser holds the raw state in a signed cookie, D1 holds its digest,
   and the row is consumed after the provider answers, so a copied cookie cannot be replayed.
+  On https the cookie is `__Host-oauth_state_<provider>` (Secure, `Path=/`, no Domain) and
+  callbacks read only that name, so a sibling subdomain cannot toss in a valid cookie from its
+  own sign-in; plain http (local dev) keeps `oauth_state_<provider>`.
   The link flow is also bound to the signed-in session. Provider access and refresh tokens are
   not stored (migration 0014 clears ones saved earlier). Code: `src/lib/utils/oauth-state.ts`,
   `src/lib/server/oauth-account.ts`, `src/lib/server/oauth-finalization.ts`.
