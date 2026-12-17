@@ -1543,8 +1543,10 @@ npm run deploy`
 									host in
 									<code>site.url</code> to that host (301 for reads, 308 for anything else), except
 									webhook and cron paths. It never redirects on localhost, <code>*.pages.dev</code>,
-									previews or tunnels. Every host that is not the one in <code>site.url</code> is
-									served with <code>X-Robots-Tag: noindex</code>, so a preview never competes with
+									previews or tunnels. A request that reached the Worker over plain HTTP
+									(Cloudflare's <code>cf-visitor</code> or <code>x-forwarded-proto</code>) is sent to
+									the same address on https first, never on localhost. Every host that is not the one
+									in <code>site.url</code> is served with <code>X-Robots-Tag: noindex</code>, so a preview never competes with
 									production in search.
 								</p>
 							</div>
