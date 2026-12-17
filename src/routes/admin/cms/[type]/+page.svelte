@@ -5,6 +5,7 @@
   create/edit modals, and delete confirmation.
 -->
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
 	import { formatDate as formatZonedDate, NO_DATE } from '$lib/utils/timezone';
 	import { invalidateAll } from '$app/navigation';
 	import TaskListField from '$lib/components/TaskListField.svelte';
@@ -393,7 +394,7 @@
 					type="text"
 					bind:value={newTagName}
 					placeholder="New tag name..."
-					on:keydown={(e) => e.key === 'Enter' && createTag()}
+					on:keydown={(e) => e.key === 'Enter' && !isImeComposing(e) && createTag()}
 				/>
 				<button class="btn btn-primary btn-sm" on:click={createTag}>Add</button>
 			</div>

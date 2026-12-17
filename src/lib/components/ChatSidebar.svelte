@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { chatHistoryStore, type Conversation } from '$lib/stores/chatHistory';
+	import { isImeComposing } from '$lib/ui/ime';
 	import { quintOut } from 'svelte/easing';
 	import { fade, fly, slide } from 'svelte/transition';
 
@@ -134,7 +135,7 @@
 							on:click={() => handleSelectConversation(conversation.id)}
 							on:keydown={(e) => {
 								if (e.target !== e.currentTarget) return;
-								if (e.key === 'Enter' || e.key === ' ') {
+								if ((e.key === 'Enter' && !isImeComposing(e)) || e.key === ' ') {
 									e.preventDefault();
 									handleSelectConversation(conversation.id);
 								}
