@@ -16,6 +16,7 @@ const PAGES = [
 	'/modules',
 	'/components',
 	'/badge',
+	'/llm-benchmarks',
 	'/showcase',
 	'/contact',
 	'/privacy',

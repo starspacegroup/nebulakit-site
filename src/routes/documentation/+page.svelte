@@ -34,6 +34,7 @@
 				{ id: 'auctions', name: 'Auctions' },
 				{ id: 'drag-and-drop', name: 'Drag and Drop' },
 				{ id: 'pages-site-api', name: 'Pages and the Site API' },
+				{ id: 'llm-benchmarks', name: 'LLM Benchmarks' },
 				{ id: 'badge', name: 'The Badge' },
 				{ id: 'ai-workflow', name: 'AI Workflow' },
 				{ id: 'commands', name: 'Commands' },
@@ -1171,6 +1172,30 @@ npm run deploy`
 							<code>ORCHESTRATOR_KEY_SHA256</code> connects the Ammoura control room. Apply
 							migrations
 							<code>0020</code>–<code>0022</code> with <code>bun run db:migrate:local</code>.
+						</p>
+					</section>
+					<section id="llm-benchmarks" class="docs-section">
+						<h2>LLM Benchmarks</h2>
+						<p>
+							<a href="/llm-benchmarks">/llm-benchmarks</a> shows how well local and API language
+							models write code the way NebulaKit is written. Each model gets six tasks: an
+							open-redirect guard, a D1 query, a SvelteKit endpoint, a migration, a Svelte 5
+							component and CSS that uses the theme tokens. The grader runs what the model wrote and
+							counts the checks that pass. A model never grades a model.
+						</p>
+						<p>
+							The page renders <code>src/lib/llm-benchmark-results.json</code> and nothing else.
+							<code>bun run bench:llm</code> writes that file. Local models run through Ollama
+							(<code>--ollama qwen3:8b,llama3.2:3b</code>). API models need
+							<code>ANTHROPIC_API_KEY</code> and one billed request per task
+							(<code>--anthropic &lt;model-id&gt;</code>). A run replaces that model's earlier entry and
+							keeps the others. Tasks, prompts and graders are in <code>scripts/llm-bench/</code>.
+						</p>
+						<p>
+							Graded code runs in a child process with no network, no file writes and no further
+							processes. Every grader is tested against a known good answer and known bad ones in
+							<code>tests/unit/llm-bench-graders.test.ts</code>. Comparisons with SvelteKit or Deno
+							Fresh are not built yet.
 						</p>
 					</section>
 					<section id="badge" class="docs-section">

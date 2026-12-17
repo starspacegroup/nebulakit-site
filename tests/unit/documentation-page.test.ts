@@ -729,3 +729,24 @@ describe('Documentation Page: Google listings', () => {
 		);
 	});
 });
+
+describe('Documentation Page: LLM benchmarks', () => {
+	it('documents the page, the runner, the results file and the sandbox', () => {
+		render(Page);
+		const section = screen
+			.getByRole('heading', { name: 'LLM Benchmarks', level: 2 })
+			.closest('section') as HTMLElement;
+		expect(section.id).toBe('llm-benchmarks');
+		expect(section.querySelector('a[href="/llm-benchmarks"]')).toBeTruthy();
+		for (const text of [
+			'bun run bench:llm',
+			'src/lib/llm-benchmark-results.json',
+			'scripts/llm-bench/',
+			'ANTHROPIC_API_KEY',
+			'tests/unit/llm-bench-graders.test.ts'
+		]) {
+			expect(section.textContent, text).toContain(text);
+		}
+		expect(section.textContent).toMatch(/no network, no file writes/);
+	});
+});

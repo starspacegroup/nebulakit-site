@@ -53,6 +53,7 @@ export const SITEMAP_ROUTES: readonly SitemapRoute[] = [
 	{ path: '/shop', changefreq: 'daily', priority: 0.7 },
 	{ path: '/auctions', changefreq: 'hourly', priority: 0.7 },
 	{ path: '/status', changefreq: 'hourly', priority: 0.4 },
+	{ path: '/llm-benchmarks', changefreq: 'weekly', priority: 0.5 },
 	{ path: '/contact', changefreq: 'monthly', priority: 0.5 },
 	{ path: '/privacy', changefreq: 'yearly', priority: 0.3 },
 	{ path: '/terms', changefreq: 'yearly', priority: 0.3 },

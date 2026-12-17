@@ -25,6 +25,7 @@ export const ROUTES = [
 	'/components',
 	'/contact',
 	'/documentation',
+	'/llm-benchmarks',
 	'/modules',
 	'/privacy',
 	'/profile',

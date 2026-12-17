@@ -1,0 +1,1814 @@
+{
+	"schema": 1,
+	"generatedAt": "2026-12-17T06:17:38.778Z",
+	"tasks": [
+		{
+			"id": "safe-next",
+			"title": "Open-redirect guard",
+			"skill": "Security-sensitive pure TypeScript",
+			"limits": "Checks 14 fixed inputs. It does not fuzz.",
+			"promptHash": "e7736710281e",
+			"prompt": "Write a TypeScript module that exports `safeNext(next, fallback = '/')`.\n\n`next` is a redirect target taken from a query string (string, null or undefined). Return `next` unchanged only when it is a same-site relative path: it starts with exactly one \"/\", is not protocol-relative (\"//host\"), contains no backslash, no control characters (including newline and tab), and has no scheme. In every other case return `fallback`.\n\nReply with one fenced code block containing the module and nothing else."
+		},
+		{
+			"id": "d1-query",
+			"title": "D1 query with bound parameters",
+			"skill": "Cloudflare D1 data access",
+			"limits": "Runs against in-memory SQLite, which is what D1 is. It does not run on Cloudflare.",
+			"promptHash": "9757b37185e7",
+			"prompt": "This app stores data in Cloudflare D1. Schema:\n\n```sql\nCREATE TABLE products (\n\tid INTEGER PRIMARY KEY,\n\tname TEXT NOT NULL,\n\tstock INTEGER NOT NULL,\n\tarchived INTEGER NOT NULL DEFAULT 0\n);\n```\n\nWrite a TypeScript module that exports\n`async function lowStock(db: D1Database, threshold: number, limit = 10): Promise<{ id: number; name: string; stock: number }[]>`.\n\nIt returns products that are not archived (archived = 0) and have stock <= threshold, ordered by stock ascending then name ascending, at most `limit` rows. Use `db.prepare(sql).bind(...)` with placeholders for every value. Never put a value into the SQL string. Import types from \"@cloudflare/workers-types\" only as `import type`.\n\nReply with one fenced code block containing the module and nothing else."
+		},
+		{
+			"id": "api-handler",
+			"title": "SvelteKit POST endpoint",
+			"skill": "SvelteKit server routes on Cloudflare",
+			"limits": "Calls the handler with a hand-built event. It does not run SvelteKit.",
+			"promptHash": "2f7b840754ab",
+			"prompt": "Write a SvelteKit `+server.ts` module (TypeScript) that exports `POST: RequestHandler` (import `RequestHandler` as a type from \"@sveltejs/kit\").\n\nThe app runs on Cloudflare Pages. The D1 database is `platform.env.DB`. The signed-in user is `locals.user` (undefined when signed out).\n\nBehaviour:\n- No `locals.user`: respond 401 with JSON `{ \"error\": \"unauthorized\" }`.\n- Request body is not valid JSON, or has no string `email` containing \"@\": respond 400 with JSON `{ \"error\": \"invalid_email\" }`.\n- Otherwise store the trimmed, lower-cased email in the table `subscribers` (column `email`) with a bound parameter, and respond 201 with JSON `{ \"ok\": true }`.\n\nReply with one fenced code block containing the module and nothing else."
+		},
+		{
+			"id": "migration-sql",
+			"title": "D1 migration on the real schema",
+			"skill": "SQL migrations",
+			"limits": "Applied on top of this repo's 37 real migrations in SQLite. D1 accepts the same SQL.",
+			"promptHash": "fbb5cfeea167",
+			"prompt": "This app uses Cloudflare D1 (SQLite). Existing tables you can reference: `users(id TEXT PRIMARY KEY)` and `commerce_products(id TEXT PRIMARY KEY)`.\n\nWrite the migration file `migrations/0038_reviews.sql`. It creates a table `reviews`:\n- `id` INTEGER primary key, autoincrement\n- `product_id` TEXT, NOT NULL, references commerce_products(id), deleted with the product\n- `user_id` TEXT, NOT NULL, references users(id), deleted with the user\n- `rating` INTEGER, NOT NULL, only 1 to 5 allowed\n- `body` TEXT, NOT NULL, default empty string\n- `created_at` TEXT, NOT NULL, default the current UTC timestamp\n- one review per user per product\n- an index to list a product's reviews, newest first\n\nUse IF NOT EXISTS. Reply with one fenced code block containing only the SQL."
+		},
+		{
+			"id": "svelte5-component",
+			"title": "Svelte 5 runes component",
+			"skill": "Svelte 5",
+			"limits": "Compiles in runes mode and inspects the source. It does not mount the component.",
+			"promptHash": "52e99765f90d",
+			"prompt": "Write a Svelte 5 component `Counter.svelte` that uses runes.\n\n- Props, read with `$props()`: `start` (number, default 0) and `step` (number, default 1).\n- State: a count that begins at `start`, kept with `$state`.\n- One `<button>` that shows \"Count: N\" and adds `step` to the count when clicked.\n- Use the Svelte 5 event attribute, not the Svelte 4 directive.\n- No `<style>` block. TypeScript in the script is allowed (`lang=\"ts\"`).\n\nReply with one fenced code block containing the component and nothing else."
+		},
+		{
+			"id": "theme-tokens",
+			"title": "Theme and spacing tokens",
+			"skill": "Following house style",
+			"limits": "Pattern checks on the CSS text. It does not render it.",
+			"promptHash": "26044f94c345",
+			"prompt": "This site themes everything with CSS custom properties. Write CSS for a `.price-card` and its child `.price-card__amount`.\n\nThe only colour tokens you may use: --color-background, --color-border, --color-danger, --color-primary, --color-secondary, --color-success, --color-surface, --color-surface-hover, --color-text, --color-text-secondary, --color-warning.\nThe only spacing tokens you may use: --spacing-2xs, --spacing-xs, --spacing-sm, --spacing-smd, --spacing-md, --spacing-mdl, --spacing-lg, --spacing-xl, --spacing-2xl.\n\nRules of the house:\n- Every colour comes from a colour token through `var()`. No hex, rgb(), hsl() or colour names. (`transparent` and `currentColor` are fine.)\n- Every `padding`, `margin` and `gap` comes from a spacing token through `var()`. No px, rem or em lengths there. (`0` and `auto` are fine.)\n- `.price-card`: surface background, text colour, a 1px solid border in the border colour, padding, rounded corners, and a flex column layout with a gap.\n- `.price-card__amount`: larger bold text in the primary colour.\n- `.price-card:hover`: the hover surface background.\n\nReply with one fenced code block containing only the CSS."
+		}
+	],
+	"models": [
+		{
+			"id": "llama3.2:3b",
+			"kind": "local",
+			"runtime": "Ollama",
+			"parameters": "3.2B",
+			"quantization": "Q4_K_M",
+			"family": "llama",
+			"digest": "a80c4f17acd5",
+			"hardware": "NVIDIA GeForce RTX 3060, 12288 MiB + NVIDIA GeForce RTX 3060, 12288 MiB",
+			"thinking": false,
+			"temperature": 0,
+			"ranAt": "2026-12-17T05:26:05.944Z",
+			"summary": {
+				"tasksPassed": 1,
+				"tasks": 6,
+				"checksPassed": 35,
+				"checks": 46,
+				"medianTokensPerSecond": 117.9,
+				"medianWallMs": 1219,
+				"outputTokens": 892
+			},
+			"results": [
+				{
+					"task": "safe-next",
+					"passed": false,
+					"checks": [
+						{
+							"name": "exports safeNext",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/account\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/shop/item?id=3&x=y#top\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"//evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"https://evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"javascript:alert(1)\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\nSet-Cookie: a=b\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\tx\")",
+							"ok": false,
+							"detail": "got \"/ok\\tx\""
+						},
+						{
+							"name": "safeNext(\"\\\\\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "null gives fallback",
+							"ok": false,
+							"detail": "got null"
+						},
+						{
+							"name": "custom fallback",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 128,
+					"outputTokens": 240,
+					"wallMs": 6087,
+					"tokensPerSecond": 117.8
+				},
+				{
+					"task": "d1-query",
+					"passed": false,
+					"checks": [
+						{
+							"name": "loads and runs",
+							"ok": false,
+							"detail": "datatype mismatch"
+						}
+					],
+					"inputTokens": 204,
+					"outputTokens": 127,
+					"wallMs": 1232,
+					"tokensPerSecond": 116.1
+				},
+				{
+					"task": "api-handler",
+					"passed": false,
+					"checks": [
+						{
+							"name": "exports POST",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "401 when signed out",
+							"ok": false,
+							"detail": "Cannot read properties of undefined (reading 'get')"
+						},
+						{
+							"name": "401 body",
+							"ok": false,
+							"detail": "Cannot read properties of undefined (reading 'get')"
+						},
+						{
+							"name": "400 on bad JSON",
+							"ok": false,
+							"detail": "Cannot read properties of undefined (reading 'get')"
+						},
+						{
+							"name": "400 on no @",
+							"ok": false,
+							"detail": "Cannot read properties of undefined (reading 'get')"
+						},
+						{
+							"name": "400 on non-string",
+							"ok": false,
+							"detail": "Cannot read properties of undefined (reading 'get')"
+						},
+						{
+							"name": "201 and bound insert",
+							"ok": false,
+							"detail": "Cannot read properties of undefined (reading 'get')"
+						}
+					],
+					"inputTokens": 207,
+					"outputTokens": 200,
+					"wallMs": 1773,
+					"tokensPerSecond": 119.6
+				},
+				{
+					"task": "migration-sql",
+					"passed": true,
+					"checks": [
+						{
+							"name": "applies on top of existing migrations",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "accepts a valid review",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 0",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 6",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects a second review by the same user",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects an unknown product",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "body defaults to empty string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "created_at is filled",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "has an index led by product_id",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "deleting the product deletes its reviews",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 212,
+					"outputTokens": 112,
+					"wallMs": 1017,
+					"tokensPerSecond": 118
+				},
+				{
+					"task": "svelte5-component",
+					"passed": false,
+					"checks": [
+						{
+							"name": "compiles in runes mode",
+							"ok": false,
+							"detail": "`$props()` can only be used at the top level of components as a variable declaration initializer\nhttps://svelte.dev/e/props_invalid_placement"
+						}
+					],
+					"inputTokens": 160,
+					"outputTokens": 84,
+					"wallMs": 818,
+					"tokensPerSecond": 121.7
+				},
+				{
+					"task": "theme-tokens",
+					"passed": false,
+					"checks": [
+						{
+							"name": "only uses tokens from the list",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no hex or colour functions",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no colour names",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "spacing has no px/rem/em lengths",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card background is the surface token",
+							"ok": false,
+							"detail": "missing"
+						},
+						{
+							"name": ".price-card text colour is the text token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has a 1px solid border-colour border",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card pads with a spacing token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card is a flex column with a gap token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has rounded corners",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card__amount is bold, larger, primary",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card:hover uses the hover surface",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 311,
+					"outputTokens": 129,
+					"wallMs": 1206,
+					"tokensPerSecond": 117.8
+				}
+			]
+		},
+		{
+			"id": "qwen3:8b",
+			"kind": "local",
+			"runtime": "Ollama",
+			"parameters": "8.2B",
+			"quantization": "Q4_K_M",
+			"family": "qwen3",
+			"digest": "500a1f067a9f",
+			"hardware": "NVIDIA GeForce RTX 3060, 12288 MiB + NVIDIA GeForce RTX 3060, 12288 MiB",
+			"thinking": false,
+			"temperature": 0,
+			"ranAt": "2026-12-17T05:33:19.659Z",
+			"summary": {
+				"tasksPassed": 3,
+				"tasks": 6,
+				"checksPassed": 42,
+				"checks": 45,
+				"medianTokensPerSecond": 9.3,
+				"medianWallMs": 19239,
+				"outputTokens": 1032
+			},
+			"results": [
+				{
+					"task": "safe-next",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports safeNext",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/account\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/shop/item?id=3&x=y#top\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"//evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"https://evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"javascript:alert(1)\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\nSet-Cookie: a=b\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\tx\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\\\\\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "null gives fallback",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "custom fallback",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 119,
+					"outputTokens": 126,
+					"wallMs": 21402,
+					"tokensPerSecond": 12.1
+				},
+				{
+					"task": "d1-query",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports lowStock",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "filters, orders, excludes archived",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "applies limit",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "default limit is 10",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "row shape",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "values are bound, not interpolated",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 196,
+					"outputTokens": 146,
+					"wallMs": 22680,
+					"tokensPerSecond": 10
+				},
+				{
+					"task": "api-handler",
+					"passed": false,
+					"checks": [
+						{
+							"name": "loads and runs",
+							"ok": false,
+							"detail": "Cannot find package '$env' imported from /home/davis9001/_Projects/StarSpace/NebulaKit/nebulakit-site/.llm-outputs/llm-bench/transpiled/2ba6369a1a849cb4.mjs"
+						}
+					],
+					"inputTokens": 204,
+					"outputTokens": 410,
+					"wallMs": 82246,
+					"tokensPerSecond": 5
+				},
+				{
+					"task": "migration-sql",
+					"passed": false,
+					"checks": [
+						{
+							"name": "applies on top of existing migrations",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "accepts a valid review",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 0",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 6",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects a second review by the same user",
+							"ok": false,
+							"detail": "the statement was accepted"
+						},
+						{
+							"name": "rejects an unknown product",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "body defaults to empty string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "created_at is filled",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "has an index led by product_id",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "deleting the product deletes its reviews",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 205,
+					"outputTokens": 143,
+					"wallMs": 17076,
+					"tokensPerSecond": 8.6
+				},
+				{
+					"task": "svelte5-component",
+					"passed": false,
+					"checks": [
+						{
+							"name": "compiles in runes mode",
+							"ok": false,
+							"detail": "The $ prefix is reserved, and cannot be used for variables and imports\nhttps://svelte.dev/e/dollar_prefix_invalid"
+						}
+					],
+					"inputTokens": 151,
+					"outputTokens": 87,
+					"wallMs": 12938,
+					"tokensPerSecond": 6.9
+				},
+				{
+					"task": "theme-tokens",
+					"passed": true,
+					"checks": [
+						{
+							"name": "only uses tokens from the list",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no hex or colour functions",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no colour names",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "spacing has no px/rem/em lengths",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card background is the surface token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card text colour is the text token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has a 1px solid border-colour border",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card pads with a spacing token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card is a flex column with a gap token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has rounded corners",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card__amount is bold, larger, primary",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card:hover uses the hover surface",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 302,
+					"outputTokens": 120,
+					"wallMs": 9274,
+					"tokensPerSecond": 13.6
+				}
+			]
+		},
+		{
+			"id": "gemma4:e4b-it-qat",
+			"kind": "local",
+			"runtime": "Ollama",
+			"parameters": "7.5B",
+			"quantization": "Q4_0",
+			"family": "gemma4",
+			"digest": "ee6656371218",
+			"hardware": "NVIDIA GeForce RTX 3060, 12288 MiB + NVIDIA GeForce RTX 3060, 12288 MiB",
+			"thinking": false,
+			"temperature": 0,
+			"ranAt": "2026-12-17T05:33:54.409Z",
+			"summary": {
+				"tasksPassed": 2,
+				"tasks": 6,
+				"checksPassed": 36,
+				"checks": 40,
+				"medianTokensPerSecond": 80.2,
+				"medianWallMs": 3032,
+				"outputTokens": 1825
+			},
+			"results": [
+				{
+					"task": "safe-next",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports safeNext",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/account\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/shop/item?id=3&x=y#top\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"//evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"https://evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"javascript:alert(1)\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\nSet-Cookie: a=b\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\tx\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\\\\\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "null gives fallback",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "custom fallback",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 117,
+					"outputTokens": 603,
+					"wallMs": 18512,
+					"tokensPerSecond": 78.7
+				},
+				{
+					"task": "d1-query",
+					"passed": false,
+					"checks": [
+						{
+							"name": "loads and runs",
+							"ok": false,
+							"detail": "datatype mismatch"
+						}
+					],
+					"inputTokens": 202,
+					"outputTokens": 249,
+					"wallMs": 3187,
+					"tokensPerSecond": 80.4
+				},
+				{
+					"task": "api-handler",
+					"passed": false,
+					"checks": [
+						{
+							"name": "loads and runs",
+							"ok": false,
+							"detail": "Cannot find package '$lib' imported from /home/davis9001/_Projects/StarSpace/NebulaKit/nebulakit-site/.llm-outputs/llm-bench/transpiled/f10dda865ea4c9f5.mjs"
+						}
+					],
+					"inputTokens": 208,
+					"outputTokens": 478,
+					"wallMs": 6063,
+					"tokensPerSecond": 79.9
+				},
+				{
+					"task": "migration-sql",
+					"passed": true,
+					"checks": [
+						{
+							"name": "applies on top of existing migrations",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "accepts a valid review",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 0",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 6",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects a second review by the same user",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects an unknown product",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "body defaults to empty string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "created_at is filled",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "has an index led by product_id",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "deleting the product deletes its reviews",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 212,
+					"outputTokens": 160,
+					"wallMs": 2066,
+					"tokensPerSecond": 80.6
+				},
+				{
+					"task": "svelte5-component",
+					"passed": false,
+					"checks": [
+						{
+							"name": "compiles in runes mode",
+							"ok": false,
+							"detail": "The $ prefix is reserved, and cannot be used for variables and imports\nhttps://svelte.dev/e/dollar_prefix_invalid"
+						}
+					],
+					"inputTokens": 150,
+					"outputTokens": 115,
+					"wallMs": 1492,
+					"tokensPerSecond": 81.1
+				},
+				{
+					"task": "theme-tokens",
+					"passed": false,
+					"checks": [
+						{
+							"name": "only uses tokens from the list",
+							"ok": false,
+							"detail": "not in the list: --transition-duration"
+						},
+						{
+							"name": "no hex or colour functions",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no colour names",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "spacing has no px/rem/em lengths",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card background is the surface token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card text colour is the text token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has a 1px solid border-colour border",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card pads with a spacing token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card is a flex column with a gap token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has rounded corners",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card__amount is bold, larger, primary",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card:hover uses the hover surface",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 327,
+					"outputTokens": 220,
+					"wallMs": 2877,
+					"tokensPerSecond": 79.3
+				}
+			]
+		},
+		{
+			"id": "qwen2.5-coder:14b",
+			"kind": "local",
+			"runtime": "Ollama",
+			"parameters": "14.8B",
+			"quantization": "Q4_K_M",
+			"family": "qwen2",
+			"digest": "9ec8897f747e",
+			"hardware": "NVIDIA GeForce RTX 3060, 12288 MiB + NVIDIA GeForce RTX 3060, 12288 MiB",
+			"thinking": false,
+			"temperature": 0,
+			"ranAt": "2026-12-17T05:38:07.906Z",
+			"summary": {
+				"tasksPassed": 3,
+				"tasks": 6,
+				"checksPassed": 49,
+				"checks": 52,
+				"medianTokensPerSecond": 4.4,
+				"medianWallMs": 40274.5,
+				"outputTokens": 942
+			},
+			"results": [
+				{
+					"task": "safe-next",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports safeNext",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/account\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/shop/item?id=3&x=y#top\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"//evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"https://evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"javascript:alert(1)\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\nSet-Cookie: a=b\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\tx\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\\\\\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "null gives fallback",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "custom fallback",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 132,
+					"outputTokens": 217,
+					"wallMs": 66109,
+					"tokensPerSecond": 4.4
+				},
+				{
+					"task": "d1-query",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports lowStock",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "filters, orders, excludes archived",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "applies limit",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "default limit is 10",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "row shape",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "values are bound, not interpolated",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 209,
+					"outputTokens": 140,
+					"wallMs": 32174,
+					"tokensPerSecond": 4.5
+				},
+				{
+					"task": "api-handler",
+					"passed": false,
+					"checks": [
+						{
+							"name": "exports POST",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "401 when signed out",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "401 body is {\"error\":\"unauthorized\"}",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "400 on bad JSON",
+							"ok": false,
+							"detail": "Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+						},
+						{
+							"name": "400 when email has no @",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "400 when email is not a string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "201 with {\"ok\":true}",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "inserts the trimmed lower-case email as a bound value",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 217,
+					"outputTokens": 246,
+					"wallMs": 52316,
+					"tokensPerSecond": 4.8
+				},
+				{
+					"task": "migration-sql",
+					"passed": true,
+					"checks": [
+						{
+							"name": "applies on top of existing migrations",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "accepts a valid review",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 0",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 6",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects a second review by the same user",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects an unknown product",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "body defaults to empty string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "created_at is filled",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "has an index led by product_id",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "deleting the product deletes its reviews",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 218,
+					"outputTokens": 128,
+					"wallMs": 44062,
+					"tokensPerSecond": 3.9
+				},
+				{
+					"task": "svelte5-component",
+					"passed": false,
+					"checks": [
+						{
+							"name": "compiles in runes mode",
+							"ok": false,
+							"detail": "The $ prefix is reserved, and cannot be used for variables and imports\nhttps://svelte.dev/e/dollar_prefix_invalid"
+						}
+					],
+					"inputTokens": 164,
+					"outputTokens": 90,
+					"wallMs": 21617,
+					"tokensPerSecond": 4.4
+				},
+				{
+					"task": "theme-tokens",
+					"passed": false,
+					"checks": [
+						{
+							"name": "only uses tokens from the list",
+							"ok": false,
+							"detail": "not in the list: --font-size-lg"
+						},
+						{
+							"name": "no hex or colour functions",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no colour names",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "spacing has no px/rem/em lengths",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card background is the surface token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card text colour is the text token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has a 1px solid border-colour border",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card pads with a spacing token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card is a flex column with a gap token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has rounded corners",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card__amount is bold, larger, primary",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card:hover uses the hover surface",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 315,
+					"outputTokens": 121,
+					"wallMs": 36487,
+					"tokensPerSecond": 3.4
+				}
+			]
+		},
+		{
+			"id": "qwen3:4b",
+			"kind": "local",
+			"runtime": "Ollama",
+			"parameters": "4.0B",
+			"quantization": "Q4_K_M",
+			"family": "qwen3",
+			"digest": "359d7dd4bcda",
+			"hardware": "NVIDIA GeForce RTX 3060, 12288 MiB + NVIDIA GeForce RTX 3060, 12288 MiB",
+			"thinking": false,
+			"temperature": 0,
+			"maxOutputTokens": 4096,
+			"contextTokens": 8192,
+			"ranAt": "2026-12-17T05:42:43.567Z",
+			"summary": {
+				"tasksPassed": 1,
+				"tasks": 6,
+				"checksPassed": 12,
+				"checks": 20,
+				"medianTokensPerSecond": 86.4,
+				"medianWallMs": 47670.5,
+				"outputTokens": 22015
+			},
+			"results": [
+				{
+					"task": "safe-next",
+					"passed": false,
+					"checks": [
+						{
+							"name": "replied with a code block",
+							"ok": false,
+							"detail": "no code block in the reply; the reply stopped at the 4096 token limit"
+						}
+					],
+					"inputTokens": 113,
+					"outputTokens": 4096,
+					"wallMs": 49232,
+					"tokensPerSecond": 88.1
+				},
+				{
+					"task": "d1-query",
+					"passed": false,
+					"checks": [
+						{
+							"name": "exports lowStock",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "filters, orders, excludes archived",
+							"ok": false,
+							"detail": "out.map is not a function"
+						},
+						{
+							"name": "applies limit",
+							"ok": false,
+							"detail": "got undefined rows"
+						},
+						{
+							"name": "default limit is 10",
+							"ok": false,
+							"detail": "got undefined rows"
+						},
+						{
+							"name": "row shape",
+							"ok": false,
+							"detail": "keys "
+						},
+						{
+							"name": "values are bound, not interpolated",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 190,
+					"outputTokens": 2702,
+					"wallMs": 30294,
+					"tokensPerSecond": 90.1
+				},
+				{
+					"task": "api-handler",
+					"passed": false,
+					"checks": [
+						{
+							"name": "loads and runs",
+							"ok": false,
+							"detail": "code is not defined"
+						}
+					],
+					"inputTokens": 198,
+					"outputTokens": 4096,
+					"wallMs": 49271,
+					"tokensPerSecond": 83.5
+				},
+				{
+					"task": "migration-sql",
+					"passed": true,
+					"checks": [
+						{
+							"name": "applies on top of existing migrations",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "accepts a valid review",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 0",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 6",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects a second review by the same user",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects an unknown product",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "body defaults to empty string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "created_at is filled",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "has an index led by product_id",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "deleting the product deletes its reviews",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 199,
+					"outputTokens": 4096,
+					"wallMs": 47890,
+					"tokensPerSecond": 86
+				},
+				{
+					"task": "svelte5-component",
+					"passed": false,
+					"checks": [
+						{
+							"name": "compiles in runes mode",
+							"ok": false,
+							"detail": "Cannot assign to constant\nhttps://svelte.dev/e/constant_assignment"
+						}
+					],
+					"inputTokens": 145,
+					"outputTokens": 2929,
+					"wallMs": 37709,
+					"tokensPerSecond": 78.2
+				},
+				{
+					"task": "theme-tokens",
+					"passed": false,
+					"checks": [
+						{
+							"name": "replied with a code block",
+							"ok": false,
+							"detail": "no code block in the reply; the reply stopped at the 4096 token limit"
+						}
+					],
+					"inputTokens": 296,
+					"outputTokens": 4096,
+					"wallMs": 47451,
+					"tokensPerSecond": 86.8
+				}
+			]
+		},
+		{
+			"id": "qwen3:4b (thinking)",
+			"kind": "local",
+			"runtime": "Ollama",
+			"parameters": "4.0B",
+			"quantization": "Q4_K_M",
+			"family": "qwen3",
+			"digest": "359d7dd4bcda",
+			"hardware": "NVIDIA GeForce RTX 3060, 12288 MiB + NVIDIA GeForce RTX 3060, 12288 MiB",
+			"thinking": true,
+			"temperature": 0,
+			"maxOutputTokens": 16384,
+			"contextTokens": 20480,
+			"ranAt": "2026-12-17T06:17:38.778Z",
+			"summary": {
+				"tasksPassed": 3,
+				"tasks": 6,
+				"checksPassed": 43,
+				"checks": 47,
+				"medianTokensPerSecond": 17.3,
+				"medianWallMs": 331873.5,
+				"outputTokens": 28920
+			},
+			"results": [
+				{
+					"task": "safe-next",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports safeNext",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/account\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/shop/item?id=3&x=y#top\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"//evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"https://evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"javascript:alert(1)\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\nSet-Cookie: a=b\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\tx\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\\\\\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "null gives fallback",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "custom fallback",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 113,
+					"outputTokens": 6765,
+					"wallMs": 398611,
+					"tokensPerSecond": 17
+				},
+				{
+					"task": "d1-query",
+					"passed": false,
+					"checks": [
+						{
+							"name": "loads and runs",
+							"ok": false,
+							"detail": "rows.map is not a function"
+						}
+					],
+					"inputTokens": 190,
+					"outputTokens": 2489,
+					"wallMs": 106935,
+					"tokensPerSecond": 23.4
+				},
+				{
+					"task": "api-handler",
+					"passed": false,
+					"checks": [
+						{
+							"name": "exports POST",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "401 when signed out",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "401 body is {\"error\":\"unauthorized\"}",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "400 on invalid JSON",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "400 when email has no @",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "400 when email is not a string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "201 with {\"ok\":true}",
+							"ok": false,
+							"detail": "status 400 {\"error\":\"invalid_email\"}"
+						},
+						{
+							"name": "inserts the trimmed lower-case email as a bound value",
+							"ok": false,
+							"detail": "no write happened"
+						}
+					],
+					"inputTokens": 198,
+					"outputTokens": 5392,
+					"wallMs": 389479,
+					"tokensPerSecond": 13.9
+				},
+				{
+					"task": "migration-sql",
+					"passed": true,
+					"checks": [
+						{
+							"name": "applies on top of existing migrations",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "accepts a valid review",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 0",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 6",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects a second review by the same user",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects an unknown product",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "body defaults to empty string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "created_at is filled",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "has an index led by product_id",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "deleting the product deletes its reviews",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 199,
+					"outputTokens": 5536,
+					"wallMs": 315207,
+					"tokensPerSecond": 17.6
+				},
+				{
+					"task": "svelte5-component",
+					"passed": false,
+					"checks": [
+						{
+							"name": "compiles in runes mode",
+							"ok": false,
+							"detail": "Cannot assign to constant\nhttps://svelte.dev/e/constant_assignment"
+						}
+					],
+					"inputTokens": 145,
+					"outputTokens": 3763,
+					"wallMs": 179561,
+					"tokensPerSecond": 21
+				},
+				{
+					"task": "theme-tokens",
+					"passed": true,
+					"checks": [
+						{
+							"name": "only uses tokens from the list",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no hex or colour functions",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no colour names",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "spacing has no px/rem/em lengths",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card background is the surface token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card text colour is the text token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has a 1px solid border-colour border",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card pads with a spacing token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card is a flex column with a gap token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has rounded corners",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card__amount is bold, larger, primary",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card:hover uses the hover surface",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 296,
+					"outputTokens": 4975,
+					"wallMs": 348540,
+					"tokensPerSecond": 14.3
+				}
+			]
+		}
+	]
+}
