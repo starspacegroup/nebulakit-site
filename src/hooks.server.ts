@@ -19,6 +19,7 @@ import {
 	isIdentityExempt,
 	mismatchResponse
 } from '$lib/server/database-identity';
+import { checkOrigin, crossSiteResponse, originInputFor } from '$lib/server/origin-guard';
 import { resolveImpersonation } from '$lib/server/impersonation';
 import { withSecurityHeaders } from '$lib/server/security-headers';
 import { trackSessionSeen } from '$lib/server/sign-ins';
@@ -420,12 +421,24 @@ export const databaseIdentityHandler: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
+/**
+ * Refuses a cross-site write that rides on the session cookie (docs/ORIGIN_GUARD.md).
+ * Runs before `authHandler`, so a refused request never reaches a route.
+ *
+ * Exported for direct unit testing (sequence() needs Kit's request store).
+ */
+export const originGuardHandler: Handle = async ({ event, resolve }) => {
+	if (checkOrigin(originInputFor(event)) === 'deny') return crossSiteResponse();
+	return resolve(event);
+};
+
 // Combine all hooks
 export const handle = sequence(
 	securityHeadersHandler,
 	usageHandler,
 	databaseIdentityHandler,
 	canonicalHostHandler,
+	originGuardHandler,
 	redirectsHandler,
 	agentDiscoveryHandler,
 	auditHandler,

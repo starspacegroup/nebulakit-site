@@ -856,4 +856,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents the cross-site write guard', () => {
+		const text = sectionText('origin-guard');
+		for (const t of ['Sec-Fetch-Site', 'Origin: null', 'docs/ORIGIN_GUARD.md']) {
+			expect(text).toContain(t);
+		}
+	});
 });

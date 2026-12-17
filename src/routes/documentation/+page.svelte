@@ -69,6 +69,7 @@
 				{ id: 'early-access', name: 'Early-access Waitlist' },
 				{ id: 'contact-messages', name: 'Contact Messages' },
 				{ id: 'cms-content-loss', name: 'CMS Content-loss Guard' },
+				{ id: 'origin-guard', name: 'Cross-site Write Guard' },
 				{ id: 'audit-log', name: 'Audit Log' },
 				{ id: 'admin-time-zone', name: 'Admin Time Zone' },
 				{ id: 'sign-in-tracking', name: 'Sign-in Tracking' },
@@ -2015,6 +2016,18 @@ npm run deploy`
 							them in the HTML view), and the update API refuses a save that lowers their count with a
 							<code>409</code> that names what would be lost. The editor asks you to confirm; a confirmed save
 							sends <code>allowContentLoss</code> and is audited. Details: <code>docs/CMS_CONTENT_LOSS.md</code>.
+						</p>
+					</section>
+					<section id="origin-guard" class="docs-section">
+						<h2>Cross-site Write Guard</h2>
+						<p>
+							A hook refuses any write (<code>POST</code>, <code>PUT</code>, <code>PATCH</code>,
+							<code>DELETE</code>) that carries the session cookie but does not come from this site: the
+							<code>Origin</code> header must match, else the <code>Referer</code>, else
+							<code>Sec-Fetch-Site</code>, and <code>Origin: null</code> is refused. Webhooks and cron, requests
+							with an <code>Authorization</code> header (site API keys) and requests with no session are
+							exempt. It runs for every route, so a new endpoint cannot forget. SvelteKit's own check covers
+							form posts only; this covers JSON too. Details: <code>docs/ORIGIN_GUARD.md</code>.
 						</p>
 					</section>
 					<section id="audit-log" class="docs-section">
