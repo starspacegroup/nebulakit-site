@@ -1757,6 +1757,12 @@ npm run deploy`
 							so strip it first if it must not be public.
 						</p>
 						<p>
+							The contact form's Turnstile widget is rendered by
+							<code>use:turnstileWidget</code> (<code>src/lib/actions/turnstile.ts</code>), so it also
+							appears when a visitor reaches the form by client-side navigation. Use that action on any
+							new Turnstile form.
+						</p>
+						<p>
 							Never call a bare <code>fetch(url)</code> on an address a person wrote. Use
 							<code>safeFetch</code> from <code>src/lib/server/ssrf.ts</code>: it refuses private,
 							loopback, link-local and metadata addresses (including decimal, hex, octal and

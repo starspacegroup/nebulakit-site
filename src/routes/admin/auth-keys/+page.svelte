@@ -486,12 +486,12 @@
 	}
 
 	.btn-danger {
-		background: #ef4444;
-		color: white;
+		background: var(--color-danger-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-danger:hover {
-		background: #dc2626;
+		background: var(--color-danger-solid-hover);
 	}
 
 	.btn-icon {
@@ -514,7 +514,7 @@
 	}
 
 	.btn-icon.btn-danger:hover:not(:disabled) {
-		background: #fef2f2;
+		background: color-mix(in srgb, var(--color-danger) 8%, var(--color-surface));
 		color: var(--color-danger);
 	}
 

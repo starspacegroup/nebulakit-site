@@ -544,7 +544,7 @@
 	}
 
 	.rte-btn:hover:not(:disabled) {
-		background: var(--color-surface-hover, rgba(128, 128, 128, 0.15));
+		background: var(--color-surface-hover);
 		color: var(--color-text);
 	}
 
@@ -555,12 +555,12 @@
 
 	.rte-active {
 		background: var(--color-primary);
-		color: white;
+		color: var(--color-on-solid);
 	}
 
 	.rte-active:hover:not(:disabled) {
 		background: var(--color-primary);
-		color: white;
+		color: var(--color-on-solid);
 	}
 
 	.rte-b {
@@ -607,7 +607,7 @@
 	}
 
 	.rte-upload-error {
-		color: var(--color-danger, #ef4444);
+		color: var(--color-danger);
 		font-size: 0.8125rem;
 		padding: var(--spacing-sm) var(--spacing-smd);
 		border-bottom: 1px solid var(--color-border);
@@ -771,7 +771,7 @@
 
 	.rte-editor :global(.rte-embed-actions button:hover) {
 		color: var(--color-text);
-		background: var(--color-surface-hover, rgba(128, 128, 128, 0.15));
+		background: var(--color-surface-hover);
 	}
 
 	/* Modals */
@@ -849,7 +849,7 @@
 	}
 
 	.rte-props-error {
-		color: var(--color-danger, #ef4444);
+		color: var(--color-danger);
 		font-size: 0.8125rem;
 		margin-top: var(--spacing-sm);
 	}

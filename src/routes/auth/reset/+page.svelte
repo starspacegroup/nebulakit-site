@@ -167,7 +167,7 @@
 	}
 
 	.error-message {
-		background: rgba(239, 68, 68, 0.1);
+		background: color-mix(in srgb, var(--color-danger) 10%, transparent);
 		border: 1px solid var(--color-error);
 		color: var(--color-error);
 	}
@@ -187,7 +187,7 @@
 		width: 100%;
 		padding: var(--spacing-sm) var(--spacing-md);
 		background: var(--color-primary);
-		color: white;
+		color: var(--color-on-solid);
 		border: none;
 		border-radius: var(--radius-md);
 		font-size: 1rem;

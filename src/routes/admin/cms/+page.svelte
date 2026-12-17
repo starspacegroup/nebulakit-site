@@ -904,8 +904,8 @@
 		align-items: center;
 		padding: var(--spacing-xs) var(--spacing-sm);
 		background: none;
-		color: var(--color-error, #dc2626);
-		border: 1px solid var(--color-error, #dc2626);
+		color: var(--color-error);
+		border: 1px solid var(--color-error);
 		border-radius: var(--radius-md);
 		font-size: 0.8125rem;
 		cursor: pointer;
@@ -913,7 +913,7 @@
 	}
 
 	.btn-danger-outline:hover {
-		background: var(--color-error, #dc2626);
+		background: var(--color-error);
 		color: var(--color-background);
 	}
 
@@ -921,7 +921,7 @@
 		display: inline-flex;
 		align-items: center;
 		padding: var(--spacing-xs) var(--spacing-sm);
-		background: var(--color-error, #dc2626);
+		background: var(--color-error);
 		color: var(--color-background);
 		border: none;
 		border-radius: var(--radius-md);
@@ -956,8 +956,8 @@
 	}
 
 	.btn-icon-danger:hover:not(:disabled) {
-		color: var(--color-error, #dc2626);
-		border-color: var(--color-error, #dc2626);
+		color: var(--color-error);
+		border-color: var(--color-error);
 	}
 
 	/* ─── Modal ─────────────────────────────────────────────────────────────── */
@@ -1061,7 +1061,7 @@
 	.editor-error {
 		margin: var(--spacing-md) var(--spacing-lg) 0;
 		padding: var(--spacing-sm) var(--spacing-md);
-		background: var(--color-error, #dc2626);
+		background: var(--color-error);
 		color: var(--color-background);
 		border-radius: var(--radius-md);
 		font-size: 0.875rem;
@@ -1118,7 +1118,7 @@
 	}
 
 	.required {
-		color: var(--color-error, #dc2626) !important;
+		color: var(--color-error) !important;
 	}
 
 	/* ─── Settings ──────────────────────────────────────────────────────────── */
@@ -1242,7 +1242,7 @@
 		align-items: center;
 		gap: var(--spacing-sm);
 		font-size: 0.8125rem;
-		color: var(--color-error, #dc2626);
+		color: var(--color-error);
 	}
 
 	/* ─── Responsive ────────────────────────────────────────────────────────── */
