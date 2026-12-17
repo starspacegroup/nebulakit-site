@@ -5,6 +5,7 @@
   create/edit modals, and delete confirmation.
 -->
 <script lang="ts">
+	import { confirmDialog } from '$lib/ui';
 	import { isImeComposing } from '$lib/ui/ime';
 	import { formatDate as formatZonedDate, NO_DATE } from '$lib/utils/timezone';
 	import { invalidateAll } from '$app/navigation';

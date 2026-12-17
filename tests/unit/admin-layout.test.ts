@@ -130,6 +130,21 @@ describe('Admin Dashboard Page Server Load', () => {
 			expect(result.setupInfo.adminId).toBeNull();
 		});
 
+		it('returns the sign-up and sign-in access policy for the dashboard form', async () => {
+			const { load } = await import('../../src/routes/admin/+page.server');
+			const open = (await load({ platform: {} } as any)) as {
+				access: { allowSignups: boolean; loginAllowlist: string[]; pinnedByEnvironment: boolean };
+			};
+			expect(open.access.allowSignups).toBe(true);
+			expect(open.access.loginAllowlist).toEqual([]);
+			expect(open.access.pinnedByEnvironment).toBe(false);
+
+			const pinned = (await load({ platform: { env: { ALLOW_SIGNUPS: 'false' } } } as any)) as {
+				access: { allowSignups: boolean; pinnedByEnvironment: boolean };
+			};
+			expect(pinned.access.pinnedByEnvironment).toBe(true);
+		});
+
 		it('should handle KV errors gracefully', async () => {
 			const mockPlatform = {
 				env: {

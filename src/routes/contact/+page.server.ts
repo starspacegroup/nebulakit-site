@@ -24,7 +24,8 @@ export const actions: Actions = {
 		const values = { name: text('name'), email: text('email'), message: text('message') };
 
 		const db = platform?.env?.DB;
-		if (!db) return fail(500, { error: 'The message was not sent. Try again in a few minutes.', values });
+		if (!db)
+			return fail(500, { error: 'The message was not sent. Try again in a few minutes.', values });
 
 		const result = validateContactInput({
 			name: form.get('name'),

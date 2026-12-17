@@ -796,7 +796,12 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 
 	it('documents the subscribers list', () => {
 		const text = sectionText('modules');
-		for (const t of ['/api/subscribe', 'subscribers_enabled', '0042_subscribers.sql', '/unsubscribe/']) {
+		for (const t of [
+			'/api/subscribe',
+			'subscribers_enabled',
+			'0042_subscribers.sql',
+			'/unsubscribe/'
+		]) {
 			expect(text).toContain(t);
 		}
 	});
@@ -817,7 +822,14 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 
 	it('documents the client helpers and offline mode', () => {
 		const text = sectionText('client-helpers');
-		for (const t of ['persisted.ts', 'form-guard.ts', 'url-state.ts', 'polling.ts', 'offline: true', '/offline.html']) {
+		for (const t of [
+			'persisted.ts',
+			'form-guard.ts',
+			'url-state.ts',
+			'polling.ts',
+			'offline: true',
+			'/offline.html'
+		]) {
 			expect(text).toContain(t);
 		}
 	});
@@ -831,7 +843,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 
 	it('documents signing in as a user', () => {
 		const text = sectionText('impersonation');
-		for (const t of ['Stop impersonating', '/api/auth/impersonation/stop', 'docs/IMPERSONATION.md']) {
+		for (const t of [
+			'Stop impersonating',
+			'/api/auth/impersonation/stop',
+			'docs/IMPERSONATION.md'
+		]) {
 			expect(text).toContain(t);
 		}
 	});
