@@ -96,6 +96,21 @@ Worker secrets (`GITHUB_CLIENT_SECRET`, ...) take precedence over KV and are not
 When copying KV between projects, copy `encryption_key:auto` too, or set the source's key as
 `ENCRYPTION_KEY_PREVIOUS`.
 
+## Payments and scheduled jobs
+
+| Secret                                        | Purpose                                                                   | Pinned by                            |
+| --------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------ |
+| `CRON_SECRET`                                 | Bearer secret for `/api/cron/*`. Unset means 503, never an open endpoint. | `tests/unit/scheduler-admin.test.ts` |
+| `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` | Payments. The pair must be from one mode (live or test).                  | `tests/unit/onpage-checkout.test.ts` |
+| `STRIPE_WEBHOOK_SECRET` and `_PREVIOUS`       | Signs webhooks. Unset means the webhook answers 503 and applies nothing.  | `tests/unit/stripe-webhook.test.ts`  |
+
+- Prices and totals come from the server's catalog, never from the request. Only the signed,
+  deduplicated Stripe webhook marks an order paid. Details and traps: `docs/CHECKOUT.md`.
+- Rotating the Stripe webhook secret: put the old value in `STRIPE_WEBHOOK_SECRET_PREVIOUS`, set the
+  new one, deploy, and remove the old one when no event signed with it arrives.
+- Rotating the Stripe API keys: replace the secret and the publishable key together. A mixed pair
+  (a live secret key beside a test publishable key) is refused.
+
 ## Development
 
 The dev server, `vite preview` and the tunnel script bind to `127.0.0.1`. cloudflared connects to
