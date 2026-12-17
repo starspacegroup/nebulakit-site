@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+import { loadAccessConfig } from '$lib/server/access-gate';
 
 export const load: PageServerLoad = async ({ platform }) => {
 	// Fetch OAuth configuration from KV
@@ -26,7 +27,12 @@ export const load: PageServerLoad = async ({ platform }) => {
 		}
 	}
 
+	const access = await loadAccessConfig(platform);
+	const accessPinned =
+		platform?.env?.ALLOW_SIGNUPS !== undefined || platform?.env?.LOGIN_ALLOWLIST !== undefined;
+
 	return {
+		access: { ...access, pinnedByEnvironment: accessPinned },
 		setupInfo: {
 			hasOAuthConfig: !!authConfig,
 			oauthProvider: authConfig?.provider || null,

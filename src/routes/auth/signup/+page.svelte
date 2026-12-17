@@ -30,6 +30,8 @@
 		token_exchange_failed: 'The provider did not accept the sign-in code. Try again.',
 		no_access_token: 'The provider did not send an access token.',
 		user_fetch_failed: 'The provider did not send your account details.',
+		signups_closed: 'New accounts are not being created right now.',
+		login_restricted: 'Sign-in is limited to approved accounts.',
 		unauthorized: 'To open that page, sign in.'
 	};
 

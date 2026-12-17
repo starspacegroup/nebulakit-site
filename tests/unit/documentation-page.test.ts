@@ -750,3 +750,19 @@ describe('Documentation Page: LLM benchmarks', () => {
 		expect(section.textContent).toMatch(/no network, no file writes/);
 	});
 });
+
+describe('Documentation Page: opt-in features ported from the template', () => {
+	const sectionText = (id: string) => {
+		render(Page);
+		const el = document.getElementById(id) as HTMLElement;
+		expect(el, id).toBeTruthy();
+		return (el.textContent ?? '').replace(/\s+/g, ' ');
+	};
+
+	it('documents the sign-up and sign-in access gate', () => {
+		const text = sectionText('access-gate');
+		for (const t of ['ALLOW_SIGNUPS', 'LOGIN_ALLOWLIST', '/api/admin/settings/access']) {
+			expect(text).toContain(t);
+		}
+	});
+});

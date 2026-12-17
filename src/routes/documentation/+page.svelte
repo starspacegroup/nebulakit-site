@@ -63,6 +63,7 @@
 				{ id: 'secrets-at-rest', name: 'Secrets at Rest' },
 				{ id: 'security-hardening', name: 'Security Hardening' },
 				{ id: 'roles-permissions', name: 'Roles and Permissions' },
+				{ id: 'access-gate', name: 'Sign-up and Sign-in Access' },
 				{ id: 'audit-log', name: 'Audit Log' },
 				{ id: 'admin-time-zone', name: 'Admin Time Zone' },
 				{ id: 'sign-in-tracking', name: 'Sign-in Tracking' },
@@ -1831,6 +1832,17 @@ npm run deploy`
 								</p>
 							</div>
 						</div>
+					</section>
+					<section id="access-gate" class="docs-section">
+						<h2>Sign-up and Sign-in Access</h2>
+						<p>
+							Both controls are open by default. On <a href="/admin">/admin</a> the owner can close account
+							creation (<code>ALLOW_SIGNUPS</code>) and set a sign-in allowlist (<code>LOGIN_ALLOWLIST</code>,
+							one email per line). The owner always passes both, and nobody is signed out. The gate runs in the
+							sign-up and sign-in routes and in the GitHub and Discord callbacks. An environment variable of the
+							same name pins the policy and makes the form read-only. The API is
+							<code>/api/admin/settings/access</code>. Details: <code>docs/ACCESS_GATE.md</code>.
+						</p>
 					</section>
 					<section id="audit-log" class="docs-section">
 						<h2>Audit Log</h2>
