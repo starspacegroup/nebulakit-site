@@ -814,4 +814,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents the client helpers and offline mode', () => {
+		const text = sectionText('client-helpers');
+		for (const t of ['persisted.ts', 'form-guard.ts', 'url-state.ts', 'polling.ts', 'offline: true', '/offline.html']) {
+			expect(text).toContain(t);
+		}
+	});
 });
