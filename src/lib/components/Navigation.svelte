@@ -288,6 +288,11 @@
 									</div>
 									<div class="dropdown-divider"></div>
 									<form action="/api/auth/logout" method="POST">
+										<input
+											type="hidden"
+											name="next"
+											value={$page.url.pathname + $page.url.search}
+										/>
 										<button type="submit" class="dropdown-item logout-item">
 											<svg
 												width="16"
@@ -361,6 +366,11 @@
 												</div>
 												<div class="dropdown-divider"></div>
 												<form action="/api/auth/logout" method="POST">
+													<input
+														type="hidden"
+														name="next"
+														value={$page.url.pathname + $page.url.search}
+													/>
 													<button type="submit" class="dropdown-item logout-item">
 														<svg
 															width="16"

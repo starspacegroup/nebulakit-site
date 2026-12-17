@@ -1620,6 +1620,16 @@ npm run deploy`
 								cached. See <code>docs/PUBLIC_PAGE_CACHE.md</code>.
 							</p>
 						</div>
+						<div class="callout-card">
+							<h3>Error page and sign-out</h3>
+							<p>
+								<code>src/error.html</code> is the page visitors see when the app cannot render at all (a
+								failure before the layout runs). It is self-contained, follows light and dark, and never shows
+								the raw error. Signing out returns you to the page you were on: public pages stay put, and
+								pages that need a sign-in go to <code>/auth/login?next=</code> that page, so signing in again
+								brings you back. The target is checked as a path on this site.
+							</p>
+						</div>
 					</section>
 					<section id="scheduled-jobs" class="docs-section">
 						<h2>Scheduled Jobs</h2>

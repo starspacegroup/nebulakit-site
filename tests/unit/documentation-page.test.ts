@@ -877,4 +877,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents the error page and the sign-out return', () => {
+		const text = sectionText('deployment');
+		for (const t of ['src/error.html', '/auth/login?next=']) {
+			expect(text).toContain(t);
+		}
+	});
 });
