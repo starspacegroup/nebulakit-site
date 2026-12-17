@@ -64,6 +64,7 @@
 				{ id: 'security-hardening', name: 'Security Hardening' },
 				{ id: 'roles-permissions', name: 'Roles and Permissions' },
 				{ id: 'access-gate', name: 'Sign-up and Sign-in Access' },
+				{ id: 'early-access', name: 'Early-access Waitlist' },
 				{ id: 'audit-log', name: 'Audit Log' },
 				{ id: 'admin-time-zone', name: 'Admin Time Zone' },
 				{ id: 'sign-in-tracking', name: 'Sign-in Tracking' },
@@ -1842,6 +1843,18 @@ npm run deploy`
 							sign-up and sign-in routes and in the GitHub and Discord callbacks. An environment variable of the
 							same name pins the policy and makes the form read-only. The API is
 							<code>/api/admin/settings/access</code>. Details: <code>docs/ACCESS_GATE.md</code>.
+						</p>
+					</section>
+					<section id="early-access" class="docs-section">
+						<h2>Early-access Waitlist</h2>
+						<p>
+							A form can post an email address to <code>/api/early-access</code> to join a waitlist. This site
+							has no coming-soon holding page, so nothing on it shows the form until you add one. The route is
+							idempotent, has a hidden honeypot field (<code>company</code>), is rate limited, and creates no
+							session. The list is at <a href="/admin/early-access">/admin/early-access</a> (the
+							<code>contact</code> area). Addresses are masked; the CSV (<code>/api/early-access?format=csv</code>)
+							is only served to someone who may reveal PII and has reveal switched on. Apply migration
+							<code>0038_early_access.sql</code>. Details: <code>docs/EARLY_ACCESS.md</code>.
 						</p>
 					</section>
 					<section id="audit-log" class="docs-section">

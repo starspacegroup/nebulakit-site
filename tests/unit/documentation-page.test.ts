@@ -765,4 +765,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents the early-access waitlist', () => {
+		const text = sectionText('early-access');
+		for (const t of ['/api/early-access', '/admin/early-access', '0038_early_access.sql']) {
+			expect(text).toContain(t);
+		}
+	});
 });
