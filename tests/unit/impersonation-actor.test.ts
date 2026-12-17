@@ -122,7 +122,7 @@ describe('resolveImpersonation display login', () => {
 					target({ canViewStats: flag, permissions: held ? ['stats'] : [] })
 				);
 				expect(r?.canViewStats).toBe(flag && held && actorHas);
-				expect(r?.permissions.includes('stats')).toBe(held && actorHas);
+				expect(r?.permissions?.includes('stats')).toBe(held && actorHas);
 			}),
 			{ numRuns: 24 }
 		);
