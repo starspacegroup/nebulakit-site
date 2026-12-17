@@ -151,7 +151,7 @@ npm run deploy`
 	description="NebulaKit documentation: accurate setup, development, testing, and deployment guidance for every user."
 />
 
-<main class="docs-page">
+<div class="docs-page">
 	<div class="docs-container">
 		<header class="docs-header">
 			<p class="eyebrow">Documentation</p>
@@ -2073,7 +2073,7 @@ npm run deploy`
 			</div>
 		</div>
 	</div>
-</main>
+</div>
 
 <style>
 	.docs-page {
