@@ -1663,6 +1663,14 @@ npm run deploy`
 								are valid.
 							</li>
 							<li>
+								The GitHub and Discord <code>redirect_uri</code> is built with
+								<code>publicOrigin()</code> (<code>src/lib/utils/public-origin.ts</code>), not
+								<code>url.origin</code>. Behind a tunnel or proxy the Worker can see plain http for a
+								page the visitor loaded over https, and a <code>redirect_uri</code> that differs from
+								the registered one is refused. An <code>x-forwarded-proto: https</code> header upgrades
+								http to https; nothing downgrades.
+							</li>
+							<li>
 								If migrations fail, run <code>npm run db:migrate:list</code> and check migration numbering.
 							</li>
 							<li>
