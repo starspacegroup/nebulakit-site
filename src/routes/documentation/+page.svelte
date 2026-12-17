@@ -863,6 +863,20 @@ npm run deploy`
 							mobile first from 320px, use CSS variables only, and work by keyboard and screen
 							reader.
 						</p>
+						<div class="callout-card">
+							<h3>Subscribers</h3>
+							<p>
+								The <code>NewsletterSignup</code> module posts to <code>/api/subscribe</code> when you give it
+								<code>endpoint="/api/subscribe"</code>. Off by default: the owner turns it on at
+								<a href="/admin/subscribers">/admin/subscribers</a> (site setting
+								<code>subscribers_enabled</code>, table from <code>0042_subscribers.sql</code>). Signups are
+								rate limited per address, a repeat gets the same answer as a new one, and a honeypot field
+								catches bots. Each new address emails <code>CONTACT_NOTIFY_EMAIL</code> once. The admin list
+								masks names and addresses, and <code>/api/subscribers?format=csv</code> is refused until the
+								owner turns on PII reveal. Everyone can leave at <code>/unsubscribe/&lt;token&gt;</code>:
+								opening the link asks, the button does it. Details: <code>docs/SUBSCRIBERS.md</code>.
+							</p>
+						</div>
 					</section>
 					<section id="shop-payments-email" class="docs-section">
 						<h2>Shop, Payments and Email</h2>

@@ -85,6 +85,8 @@ export const SITEMAP_EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
 	wishlists: "The signed-in user's own wishlists — per-user, nothing to index.",
 	feeds:
 		'Machine feeds for Google Merchant Center (/feeds/google-products.xml and .tsv): not pages, noindex, read by a scheduled fetch.',
+	unsubscribe:
+		'The leave-the-email-list page, reachable only by the secret link in a mail (noindex, no-store).',
 	'[family=landingFamily]':
 		'Landing pages (/who, /where, /what, /when, /why); their paths come from landingSitemapRoutes(LANDING). The site ships no landing content, so these routes 404 and the list is empty.'
 };

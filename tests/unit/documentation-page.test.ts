@@ -793,4 +793,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents the subscribers list', () => {
+		const text = sectionText('modules');
+		for (const t of ['/api/subscribe', 'subscribers_enabled', '0042_subscribers.sql', '/unsubscribe/']) {
+			expect(text).toContain(t);
+		}
+	});
 });
