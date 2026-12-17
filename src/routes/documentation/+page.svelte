@@ -1597,6 +1597,19 @@ npm run deploy`
 								>wrangler pages deploy .svelte-kit/cloudflare</code
 							>.
 						</p>
+						<div class="callout-card">
+							<h3>Staging</h3>
+							<p>
+								Optional and separate from production: copy <code>wrangler.staging.example.toml</code> to
+								<code>wrangler.staging.toml</code> with staging's own Pages project, D1 database and KV
+								namespace, then <code>bun run db:migrate:staging</code>,
+								<code>bun run db:migrate:staging:list</code> to see what is pending,
+								<code>bun run deploy:staging</code> and <code>bun run env:diff</code>. The scripts refuse to
+								run if staging shares any id with production, deploy from a scratch directory so the live
+								config is never read, and read every name and id from the two config files. See
+								<code>docs/STAGING.md</code>.
+							</p>
+						</div>
 					</section>
 					<section id="scheduled-jobs" class="docs-section">
 						<h2>Scheduled Jobs</h2>

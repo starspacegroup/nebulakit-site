@@ -199,6 +199,10 @@ const passwordField = fieldName('password');
   (`originGuardHandler`, `src/lib/server/origin-guard.ts`). Do not add a route-level opt-out. A new
   machine caller (webhook, cron) goes in `ORIGIN_EXEMPT_PREFIXES` and must not read `locals.user`.
   `tests/unit/origin-guard.test.ts` enforces both.
+- Staging is a second Pages project with its own D1 and KV (`docs/STAGING.md`). Never deploy it with
+  `wrangler pages deploy --config`: Pages ignores it and reads the live `wrangler.toml`. Use
+  `bun run deploy:staging`; `scripts/lib/staging.mjs` refuses any staging config that shares an id
+  with production. `wrangler.staging.toml` holds real ids and stays out of git.
 - **Hero decoration animates `transform` and `opacity` only**, and the nebula SVG is softened by one
   `filter: blur()` on `.nebula-waves-svg`, never by per-path SVG filters. A `border-radius` in
   `@keyframes blob-float` repaints two blurred 500x600 elements every frame; and because

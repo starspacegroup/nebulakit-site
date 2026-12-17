@@ -863,4 +863,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents staging', () => {
+		const text = sectionText('deployment');
+		for (const t of ['wrangler.staging.toml', 'deploy:staging', 'db:migrate:staging', 'env:diff']) {
+			expect(text).toContain(t);
+		}
+	});
 });
