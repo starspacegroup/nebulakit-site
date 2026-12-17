@@ -821,4 +821,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents the root layout cache', () => {
+		const text = sectionText('cloudflare-bindings');
+		for (const t of ['layout-chrome.ts', 'five minutes', 'docs/LAYOUT_CHROME.md']) {
+			expect(text).toContain(t);
+		}
+	});
 });

@@ -4,6 +4,7 @@
  * GET  /api/cms/[type] - List items for a content type
  * POST /api/cms/[type] - Create a new item
  */
+import { invalidateLayoutChrome } from '$lib/server/layout-chrome';
 import type { ContentItemFilters } from '$lib/cms/types';
 import { getContentTypeRoutePrefix, validateFields } from '$lib/cms/utils';
 import { runTimestampProofJob } from '$lib/content-proof/proof-job';
@@ -109,6 +110,7 @@ export const POST: RequestHandler = async ({ platform, locals, params, request, 
 			platform?.context?.waitUntil(runTimestampProofJob(db, item, publicUrl));
 		}
 
+		await invalidateLayoutChrome();
 		return json({ item }, { status: 201 });
 	} catch (err: any) {
 		if (err?.status) throw err;

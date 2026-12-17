@@ -1527,6 +1527,16 @@ npm run deploy`
 							(<code>/api/health</code> still answers). Unset, nothing is checked and one loud line is logged
 							per isolate. See <code>docs/DATABASE_IDENTITY.md</code>.
 						</p>
+						<div class="callout-card">
+							<h3>Root layout cache</h3>
+							<p>
+								The command-palette items, the AI-provider flag and the analytics id are shared by every
+								visitor, so the root layout reads them once and keeps the copy for five minutes
+								(<code>src/lib/server/layout-chrome.ts</code>). Admins always see fresh data, and an admin write
+								to content, AI keys or the analytics connection drops the copy at once. The content-type sync
+								runs once per isolate instead of on every page view. Details: <code>docs/LAYOUT_CHROME.md</code>.
+							</p>
+						</div>
 					</section>
 					<section id="database-migrations" class="docs-section">
 						<h2>Database Migrations</h2>

@@ -5,6 +5,7 @@
  * PUT    /api/cms/[type]/[id] - Update an item
  * DELETE /api/cms/[type]/[id] - Delete an item
  */
+import { invalidateLayoutChrome } from '$lib/server/layout-chrome';
 import { describeContentLoss, detectContentLoss } from '$lib/cms/content-loss';
 import { LockedContentError } from '$lib/cms/types';
 import { getContentTypeRoutePrefix } from '$lib/cms/utils';
@@ -107,6 +108,7 @@ export const PUT: RequestHandler = async ({ platform, locals, params, request, u
 			platform?.context?.waitUntil(runTimestampProofJob(db, item, publicUrl));
 		}
 
+		await invalidateLayoutChrome();
 		return json({ item });
 	} catch (err: any) {
 		if (err instanceof LockedContentError) throw error(400, err.message);
@@ -147,6 +149,7 @@ export const DELETE: RequestHandler = async ({ platform, locals, params }) => {
 			throw error(404, 'Content item not found');
 		}
 
+		await invalidateLayoutChrome();
 		return json({ success: true });
 	} catch (err: any) {
 		if (err instanceof LockedContentError) throw error(400, err.message);
