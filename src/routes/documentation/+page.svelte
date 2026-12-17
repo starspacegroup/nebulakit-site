@@ -707,11 +707,12 @@ npm run deploy`
 								menu.
 							</li>
 							<li>
-								Press <kbd>?</kbd> for the list of keyboard shortcuts. <kbd>g</kbd> then <kbd>h</kbd>,
-								<kbd>d</kbd>, <kbd>c</kbd> or <kbd>m</kbd> jumps to Home, Documentation, Components or
-								Modules (<kbd>a</kbd> for Admin); <kbd>Esc</kbd> closes one open layer at a time. Every
-								shortcut lives in one table, <code>src/lib/app-shortcuts.ts</code>. The first Tab on any
-								page reveals a "Skip to main content" link.
+								Press <kbd>?</kbd> for the list of keyboard shortcuts. <kbd>g</kbd> then
+								<kbd>h</kbd>,
+								<kbd>d</kbd>, <kbd>c</kbd> or <kbd>m</kbd> jumps to Home, Documentation, Components
+								or Modules (<kbd>a</kbd> for Admin); <kbd>Esc</kbd> closes one open layer at a time.
+								Every shortcut lives in one table, <code>src/lib/app-shortcuts.ts</code>. The first
+								Tab on any page reveals a "Skip to main content" link.
 							</li>
 							<li>
 								Use <code>/chat</code> for AI interactions, <code>/profile</code> for account
@@ -870,15 +871,19 @@ npm run deploy`
 						<div class="callout-card">
 							<h3>Subscribers</h3>
 							<p>
-								The <code>NewsletterSignup</code> module posts to <code>/api/subscribe</code> when you give it
+								The <code>NewsletterSignup</code> module posts to <code>/api/subscribe</code> when
+								you give it
 								<code>endpoint="/api/subscribe"</code>. Off by default: the owner turns it on at
 								<a href="/admin/subscribers">/admin/subscribers</a> (site setting
-								<code>subscribers_enabled</code>, table from <code>0042_subscribers.sql</code>). Signups are
-								rate limited per address, a repeat gets the same answer as a new one, and a honeypot field
-								catches bots. Each new address emails <code>CONTACT_NOTIFY_EMAIL</code> once. The admin list
-								masks names and addresses, and <code>/api/subscribers?format=csv</code> is refused until the
-								owner turns on PII reveal. Everyone can leave at <code>/unsubscribe/&lt;token&gt;</code>:
-								opening the link asks, the button does it. Details: <code>docs/SUBSCRIBERS.md</code>.
+								<code>subscribers_enabled</code>, table from <code>0042_subscribers.sql</code>).
+								Signups are rate limited per address, a repeat gets the same answer as a new one,
+								and a honeypot field catches bots. Each new address emails
+								<code>CONTACT_NOTIFY_EMAIL</code>
+								once. The admin list masks names and addresses, and
+								<code>/api/subscribers?format=csv</code>
+								is refused until the owner turns on PII reveal. Everyone can leave at
+								<code>/unsubscribe/&lt;token&gt;</code>: opening the link asks, the button does it.
+								Details: <code>docs/SUBSCRIBERS.md</code>.
 							</p>
 						</div>
 					</section>
@@ -1204,15 +1209,17 @@ npm run deploy`
 						<div class="callout-card">
 							<h3>History and Recently deleted</h3>
 							<p>
-								Off by default. The owner turns it on at <a href="/admin/trash">/admin/trash</a> (site setting
-								<code>revisions_enabled</code>, table from <code>0041_revisions.sql</code>). From then on every
-								save of a product, CMS item or redirect delete keeps a snapshot, and a deleted record can be
-								put back from <code>/admin/trash</code> under its old id. Restore needs the same permission as
-								the edit (<code>shop</code>, <code>cms</code> or <code>pages</code>) and keeps the publish
-								locks. At most 100 versions are kept per record, and the daily <code>prune-audit</code> job
-								drops anything older than 90 days. The revision routes are under
-								<code>/api/cms/[type]/[id]/revisions</code>; this site has no per-item editor page, so there is
-								no History list in the editor. Details: <code>docs/REVISIONS.md</code>.
+								Off by default. The owner turns it on at <a href="/admin/trash">/admin/trash</a>
+								(site setting
+								<code>revisions_enabled</code>, table from <code>0041_revisions.sql</code>). From
+								then on every save of a product, CMS item or redirect delete keeps a snapshot, and a
+								deleted record can be put back from <code>/admin/trash</code> under its old id.
+								Restore needs the same permission as the edit (<code>shop</code>, <code>cms</code>
+								or <code>pages</code>) and keeps the publish locks. At most 100 versions are kept
+								per record, and the daily <code>prune-audit</code> job drops anything older than 90
+								days. The revision routes are under
+								<code>/api/cms/[type]/[id]/revisions</code>; this site has no per-item editor page,
+								so there is no History list in the editor. Details: <code>docs/REVISIONS.md</code>.
 							</p>
 						</div>
 						<div class="callout-card">
@@ -1220,30 +1227,33 @@ npm run deploy`
 							<p>
 								Give a content type <code>defaultSort: 'sort_order'</code> and
 								<code>defaultSortDirection: 'asc'</code> in its settings (migration
-								<code>0043_content_items_sort_order.sql</code>) and its items are listed in a hand-set order,
-								with drag handles in <code>/admin/cms/&lt;type&gt;</code> (the keyboard works too). The order is
-								saved by <code>POST /api/cms/&lt;type&gt;/reorder</code> with <code>itemIds</code> in the new
-								order; items you did not move keep their places, and new items go to the end. Other types are
-								unchanged.
+								<code>0043_content_items_sort_order.sql</code>) and its items are listed in a
+								hand-set order, with drag handles in <code>/admin/cms/&lt;type&gt;</code> (the
+								keyboard works too). The order is saved by
+								<code>POST /api/cms/&lt;type&gt;/reorder</code>
+								with <code>itemIds</code> in the new order; items you did not move keep their places,
+								and new items go to the end. Other types are unchanged.
 							</p>
 						</div>
 					</section>
 					<section id="llm-benchmarks" class="docs-section">
 						<h2>LLM Benchmarks</h2>
 						<p>
-							<a href="/llm-benchmarks">/llm-benchmarks</a> shows how well local and API language
-							models write code the way NebulaKit is written. Each model gets six tasks: an
-							open-redirect guard, a D1 query, a SvelteKit endpoint, a migration, a Svelte 5
-							component and CSS that uses the theme tokens. The grader runs what the model wrote and
-							counts the checks that pass. A model never grades a model.
+							<a href="/llm-benchmarks">/llm-benchmarks</a> shows how well local and API language models
+							write code the way NebulaKit is written. Each model gets six tasks: an open-redirect guard,
+							a D1 query, a SvelteKit endpoint, a migration, a Svelte 5 component and CSS that uses the
+							theme tokens. The grader runs what the model wrote and counts the checks that pass. A model
+							never grades a model.
 						</p>
 						<p>
 							The page renders <code>src/lib/llm-benchmark-results.json</code> and nothing else.
-							<code>bun run bench:llm</code> writes that file. Local models run through Ollama
-							(<code>--ollama qwen3:8b,llama3.2:3b</code>). API models need
-							<code>ANTHROPIC_API_KEY</code> and one billed request per task
-							(<code>--anthropic &lt;model-id&gt;</code>). A run replaces that model's earlier entry and
-							keeps the others. Tasks, prompts and graders are in <code>scripts/llm-bench/</code>.
+							<code>bun run bench:llm</code> writes that file. Local models run through Ollama (<code
+								>--ollama qwen3:8b,llama3.2:3b</code
+							>). API models need
+							<code>ANTHROPIC_API_KEY</code> and one billed request per task (<code
+								>--anthropic &lt;model-id&gt;</code
+							>). A run replaces that model's earlier entry and keeps the others. Tasks, prompts and
+							graders are in <code>scripts/llm-bench/</code>.
 						</p>
 						<p>
 							Graded code runs in a child process with no network, no file writes and no further
@@ -1337,41 +1347,45 @@ npm run deploy`
 					<section id="client-helpers" class="docs-section">
 						<h2>Client Helpers and Offline</h2>
 						<p>
-							Small tested helpers for browser state, in <code>src/lib/utils/</code>. None changes a page until
-							the page uses it. Details are in <code>docs/CLIENT_HELPERS.md</code>.
+							Small tested helpers for browser state, in <code>src/lib/utils/</code>. None changes a
+							page until the page uses it. Details are in <code>docs/CLIENT_HELPERS.md</code>.
 						</p>
 						<ul>
 							<li>
-								<code>persisted.ts</code>: a versioned localStorage store with debounced save, flush on page
-								hide, per-field validation, migrations, and a safe fallback for a corrupt store.
+								<code>persisted.ts</code>: a versioned localStorage store with debounced save, flush
+								on page hide, per-field validation, migrations, and a safe fallback for a corrupt
+								store.
 							</li>
 							<li><code>history.ts</code>: undo and redo with batched checkpoints.</li>
 							<li>
-								<code>form-guard.ts</code> and <code>form-draft.ts</code>: one submit at a time, a plain
-								failure notice that keeps what was typed, a dialog before a destructive action, and draft
-								autosave. Used on <code>/admin/redirects</code> and <code>/admin/settings/pricing</code>.
+								<code>form-guard.ts</code> and <code>form-draft.ts</code>: one submit at a time, a
+								plain failure notice that keeps what was typed, a dialog before a destructive
+								action, and draft autosave. Used on <code>/admin/redirects</code> and
+								<code>/admin/settings/pricing</code>.
 							</li>
 							<li>
-								<code>url-state.ts</code>: the address as the one source of truth for filters and page, so Back
-								works. Used on <code>/admin/orders</code>.
+								<code>url-state.ts</code>: the address as the one source of truth for filters and
+								page, so Back works. Used on <code>/admin/orders</code>.
 							</li>
 							<li>
-								<code>polling.ts</code>: polling that pauses in a hidden tab, backs off on errors, and keeps
-								stale data while failing.
+								<code>polling.ts</code>: polling that pauses in a hidden tab, backs off on errors,
+								and keeps stale data while failing.
 							</li>
 							<li>
-								<code>image-prep.ts</code>: strips GPS and camera data from photos before upload, makes
-								thumbnails, and lists the file types that open inline. Nothing on this site calls it yet.
+								<code>image-prep.ts</code>: strips GPS and camera data from photos before upload,
+								makes thumbnails, and lists the file types that open inline. Nothing on this site
+								calls it yet.
 							</li>
 						</ul>
 						<h3 id="offline-mode">Offline mode (off by default)</h3>
 						<p>
-							Set <code>offline: true</code> in <code>src/lib/site.config.ts</code> to register the service
-							worker in <code>src/service-worker.ts</code>. It precaches the build, serves pages network first,
-							and shows <code>/offline.html</code> when there is no network. It never caches
+							Set <code>offline: true</code> in <code>src/lib/site.config.ts</code> to register the
+							service worker in <code>src/service-worker.ts</code>. It precaches the build, serves
+							pages network first, and shows <code>/offline.html</code> when there is no network. It
+							never caches
 							<code>/admin</code>, <code>/api</code>, <code>/auth</code>, <code>/setup</code>,
-							<code>/cart</code>, or private responses. Setting the flag back to false removes the worker and
-							its caches on the next visit. See <code>docs/OFFLINE.md</code>.
+							<code>/cart</code>, or private responses. Setting the flag back to false removes the
+							worker and its caches on the next visit. See <code>docs/OFFLINE.md</code>.
 						</p>
 					</section>
 					<section id="commands" class="docs-section">
@@ -1524,19 +1538,20 @@ npm run deploy`
 						</p>
 						<h3 id="database-identity">Database identity check</h3>
 						<p>
-							Set <code>DATABASE_APP_ID</code> to a stable id for the site and the first request claims the
-							bound D1 for it; a database that belongs to another id is refused with a 503
-							(<code>/api/health</code> still answers). Unset, nothing is checked and one loud line is logged
-							per isolate. See <code>docs/DATABASE_IDENTITY.md</code>.
+							Set <code>DATABASE_APP_ID</code> to a stable id for the site and the first request
+							claims the bound D1 for it; a database that belongs to another id is refused with a
+							503 (<code>/api/health</code> still answers). Unset, nothing is checked and one loud
+							line is logged per isolate. See <code>docs/DATABASE_IDENTITY.md</code>.
 						</p>
 						<div class="callout-card">
 							<h3>Root layout cache</h3>
 							<p>
-								The command-palette items, the AI-provider flag and the analytics id are shared by every
-								visitor, so the root layout reads them once and keeps the copy for five minutes
-								(<code>src/lib/server/layout-chrome.ts</code>). Admins always see fresh data, and an admin write
-								to content, AI keys or the analytics connection drops the copy at once. The content-type sync
-								runs once per isolate instead of on every page view. Details: <code>docs/LAYOUT_CHROME.md</code>.
+								The command-palette items, the AI-provider flag and the analytics id are shared by
+								every visitor, so the root layout reads them once and keeps the copy for five
+								minutes (<code>src/lib/server/layout-chrome.ts</code>). Admins always see fresh
+								data, and an admin write to content, AI keys or the analytics connection drops the
+								copy at once. The content-type sync runs once per isolate instead of on every page
+								view. Details: <code>docs/LAYOUT_CHROME.md</code>.
 							</p>
 						</div>
 					</section>
@@ -1566,11 +1581,14 @@ npm run deploy`
 						</p>
 						<p>
 							<code>bun run audit:deps</code> prints a <code>bun audit</code> report (a CI step; it
-							exits 0 unless <code>NEBULAKIT_AUDIT_STRICT=true</code>). <code>bun run format:check</code>
-							runs <code>prettier --check</code> over the repository. Dependabot opens weekly grouped
-							updates for bun and GitHub Actions. <code>bun run check:branding</code> scans built output
-							for leftover template names, an empty prerender and a relative <code>og:image</code>; it
-							does nothing while <code>site.slug</code> is this site's own. <code>bun run check:pages-size</code> fails when a built file is over 25 MiB, the most Cloudflare Pages accepts for one file. Run it after a build.
+							exits 0 unless <code>NEBULAKIT_AUDIT_STRICT=true</code>).
+							<code>bun run format:check</code>
+							runs <code>prettier --check</code> over the repository. Dependabot opens weekly
+							grouped updates for bun and GitHub Actions. <code>bun run check:branding</code> scans
+							built output for leftover template names, an empty prerender and a relative
+							<code>og:image</code>; it does nothing while <code>site.slug</code> is this site's
+							own. <code>bun run check:pages-size</code> fails when a built file is over 25 MiB, the most
+							Cloudflare Pages accepts for one file. Run it after a build.
 						</p>
 					</section>
 					<section id="deployment" class="docs-section">
@@ -1600,13 +1618,17 @@ npm run deploy`
 						<div class="callout-card">
 							<h3>Staging</h3>
 							<p>
-								Optional and separate from production: copy <code>wrangler.staging.example.toml</code> to
-								<code>wrangler.staging.toml</code> with staging's own Pages project, D1 database and KV
-								namespace, then <code>bun run db:migrate:staging</code>,
+								Optional and separate from production: copy <code
+									>wrangler.staging.example.toml</code
+								>
+								to
+								<code>wrangler.staging.toml</code> with staging's own Pages project, D1 database and
+								KV namespace, then <code>bun run db:migrate:staging</code>,
 								<code>bun run db:migrate:staging:list</code> to see what is pending,
-								<code>bun run deploy:staging</code> and <code>bun run env:diff</code>. The scripts refuse to
-								run if staging shares any id with production, deploy from a scratch directory so the live
-								config is never read, and read every name and id from the two config files. See
+								<code>bun run deploy:staging</code> and <code>bun run env:diff</code>. The scripts
+								refuse to run if staging shares any id with production, deploy from a scratch
+								directory so the live config is never read, and read every name and id from the two
+								config files. See
 								<code>docs/STAGING.md</code>.
 							</p>
 						</div>
@@ -1614,20 +1636,22 @@ npm run deploy`
 							<h3>Public page edge cache</h3>
 							<p>
 								Off by default. Set <code>PUBLIC_PAGE_CACHE</code> (for example
-								<code>home:60,content:120:600</code>) to let Cloudflare serve anonymous home, content, shop and
-								page views from the edge. Signed-in requests get <code>private, no-store</code>, and responses
-								that set cookies, error pages and routes with their own <code>Cache-Control</code> are never
-								cached. See <code>docs/PUBLIC_PAGE_CACHE.md</code>.
+								<code>home:60,content:120:600</code>) to let Cloudflare serve anonymous home,
+								content, shop and page views from the edge. Signed-in requests get
+								<code>private, no-store</code>, and responses that set cookies, error pages and
+								routes with their own <code>Cache-Control</code> are never cached. See
+								<code>docs/PUBLIC_PAGE_CACHE.md</code>.
 							</p>
 						</div>
 						<div class="callout-card">
 							<h3>Error page and sign-out</h3>
 							<p>
-								<code>src/error.html</code> is the page visitors see when the app cannot render at all (a
-								failure before the layout runs). It is self-contained, follows light and dark, and never shows
-								the raw error. Signing out returns you to the page you were on: public pages stay put, and
-								pages that need a sign-in go to <code>/auth/login?next=</code> that page, so signing in again
-								brings you back. The target is checked as a path on this site.
+								<code>src/error.html</code> is the page visitors see when the app cannot render at
+								all (a failure before the layout runs). It is self-contained, follows light and
+								dark, and never shows the raw error. Signing out returns you to the page you were
+								on: public pages stay put, and pages that need a sign-in go to
+								<code>/auth/login?next=</code> that page, so signing in again brings you back. The target
+								is checked as a path on this site.
 							</p>
 						</div>
 					</section>
@@ -1690,10 +1714,10 @@ npm run deploy`
 									<code>site.url</code> to that host (301 for reads, 308 for anything else), except
 									webhook and cron paths. It never redirects on localhost, <code>*.pages.dev</code>,
 									previews or tunnels. A request that reached the Worker over plain HTTP
-									(Cloudflare's <code>cf-visitor</code> or <code>x-forwarded-proto</code>) is sent to
-									the same address on https first, never on localhost. Every host that is not the one
-									in <code>site.url</code> is served with <code>X-Robots-Tag: noindex</code>, so a preview never competes with
-									production in search.
+									(Cloudflare's <code>cf-visitor</code> or <code>x-forwarded-proto</code>) is sent
+									to the same address on https first, never on localhost. Every host that is not the
+									one in <code>site.url</code> is served with <code>X-Robots-Tag: noindex</code>, so
+									a preview never competes with production in search.
 								</p>
 							</div>
 							<div class="callout-card">
@@ -1725,11 +1749,12 @@ npm run deploy`
 						<div class="callout-card">
 							<h3>Lighthouse without Google's quota</h3>
 							<p>
-								<code>scripts/lighthouse-report.mjs</code> runs Lighthouse on the live pages and sends the
-								scores to <code>POST /api/lighthouse/report</code> (bearer <code>CRON_SECRET</code>), shown at
+								<code>scripts/lighthouse-report.mjs</code> runs Lighthouse on the live pages and
+								sends the scores to <code>POST /api/lighthouse/report</code> (bearer
+								<code>CRON_SECRET</code>), shown at
 								<code>/admin/lighthouse</code> without Google's PageSpeed quota. Run it by hand with
-								<code>bun run lighthouse:report https://your.site</code>. This site has no GitHub Actions
-								workflow for it, so nothing in CI needs a new secret. See
+								<code>bun run lighthouse:report https://your.site</code>. This site has no GitHub
+								Actions workflow for it, so nothing in CI needs a new secret. See
 								<code>docs/LIGHTHOUSE_MONITORING.md</code>.
 							</p>
 						</div>
@@ -1824,9 +1849,9 @@ npm run deploy`
 							<li>
 								The GitHub and Discord <code>redirect_uri</code> is built with
 								<code>publicOrigin()</code> (<code>src/lib/utils/public-origin.ts</code>), not
-								<code>url.origin</code>. Behind a tunnel or proxy the Worker can see plain http for a
-								page the visitor loaded over https, and a <code>redirect_uri</code> that differs from
-								the registered one is refused. An <code>x-forwarded-proto: https</code> header upgrades
+								<code>url.origin</code>. Behind a tunnel or proxy the Worker can see plain http for
+								a page the visitor loaded over https, and a <code>redirect_uri</code> that differs
+								from the registered one is refused. An <code>x-forwarded-proto: https</code> header upgrades
 								http to https; nothing downgrades.
 							</li>
 							<li>
@@ -1847,11 +1872,13 @@ npm run deploy`
 						<p>
 							Sign-in is GitHub, Discord or Google OAuth, or email and password, with a setup-first
 							workflow. Google is opt-in: add its client id and secret on the Auth Keys admin (see
-							<code>docs/GOOGLE_AUTH.md</code>), and it signs people in like the other two,
-							without bootstrapping ownership. The cookie holds an opaque session token; only its SHA-256 digest is stored
-							in D1, so a leaked table gives no usable cookie. Set <code>SESSION_SECRET</code> (it
-							signs the OAuth state cookie) and <code>SETUP_SECRET</code> (the bootstrap password
-							for <code>/setup</code>) as Worker secrets. The main routes are <code>/setup</code>,
+							<code>docs/GOOGLE_AUTH.md</code>), and it signs people in like the other two, without
+							bootstrapping ownership. The cookie holds an opaque session token; only its SHA-256
+							digest is stored in D1, so a leaked table gives no usable cookie. Set
+							<code>SESSION_SECRET</code>
+							(it signs the OAuth state cookie) and <code>SETUP_SECRET</code> (the bootstrap
+							password for <code>/setup</code>) as Worker secrets. The main routes are
+							<code>/setup</code>,
 							<code>/auth/login</code>, and
 							<code>/reset</code>.
 						</p>
@@ -1900,11 +1927,14 @@ npm run deploy`
 							<code>object</code>
 							embeds, a foreign <code>base</code> and framing by other sites. Static files get the
 							same headers from
-							<code>_headers</code>. Password sign-in is throttled per address and per email. Sign-up is
-							limited to 5 accounts in ten minutes and 20 a day per address, counted before the
-							password is hashed. After signing in, <code>?next=</code> returns you to a same-site path and never to another
-							host. The Markdown variant of a page is never cached, and <code>/media</code> answers
-							byte ranges so video plays in Safari, and answers a conditional request (weak, listed or <code>*</code> <code>If-None-Match</code>) with a 304 that repeats the cache header. See <code>docs/SECURITY.md</code>.
+							<code>_headers</code>. Password sign-in is throttled per address and per email.
+							Sign-up is limited to 5 accounts in ten minutes and 20 a day per address, counted
+							before the password is hashed. After signing in, <code>?next=</code> returns you to a
+							same-site path and never to another host. The Markdown variant of a page is never
+							cached, and <code>/media</code> answers byte ranges so video plays in Safari, and
+							answers a conditional request (weak, listed or <code>*</code>
+							<code>If-None-Match</code>) with a 304 that repeats the cache header. See
+							<code>docs/SECURITY.md</code>.
 						</p>
 						<p>
 							Admin image uploads (<code>/api/admin/upload</code>) are typed by their leading bytes.
@@ -1915,26 +1945,27 @@ npm run deploy`
 						</p>
 						<p>
 							The contact form's Turnstile widget is rendered by
-							<code>use:turnstileWidget</code> (<code>src/lib/actions/turnstile.ts</code>), so it also
-							appears when a visitor reaches the form by client-side navigation. Use that action on any
-							new Turnstile form.
+							<code>use:turnstileWidget</code> (<code>src/lib/actions/turnstile.ts</code>), so it
+							also appears when a visitor reaches the form by client-side navigation. Use that
+							action on any new Turnstile form.
 						</p>
 						<p>
 							Never call a bare <code>fetch(url)</code> on an address a person wrote. Use
 							<code>safeFetch</code> from <code>src/lib/server/ssrf.ts</code>: it refuses private,
 							loopback, link-local and metadata addresses (including decimal, hex, octal and
 							IPv4-mapped spellings), re-checks every redirect, and always has a timeout. Pass
-							<code>resolve: dohResolve()</code> to also refuse a public name that points at a private
-							address. See <code>docs/SSRF.md</code>.
+							<code>resolve: dohResolve()</code> to also refuse a public name that points at a
+							private address. See <code>docs/SSRF.md</code>.
 						</p>
 						<div class="callout-card">
 							<h3>Outbound calls have a deadline</h3>
 							<p>
 								Server code calls other services through <code>fetchWithTimeout</code>
-								(<code>src/lib/server/outbound.ts</code>, 8 seconds by default), including the GitHub and
-								Discord sign-in callbacks and the OpenAI calls. A slow upstream fails fast into the caller's
-								error path instead of hanging the request. A unit test (<code>outbound-guard.test.ts</code>)
-								fails on a bare <code>fetch(</code> in server code.
+								(<code>src/lib/server/outbound.ts</code>, 8 seconds by default), including the
+								GitHub and Discord sign-in callbacks and the OpenAI calls. A slow upstream fails
+								fast into the caller's error path instead of hanging the request. A unit test (<code
+									>outbound-guard.test.ts</code
+								>) fails on a bare <code>fetch(</code> in server code.
 							</p>
 						</div>
 					</section>
@@ -1996,13 +2027,14 @@ npm run deploy`
 						<h2>Signing in as a User</h2>
 						<p>
 							On <a href="/admin/users">/admin/users</a> an owner, a superadmin, or an admin with
-							<em>Manage users</em> can sign in as someone strictly below their own role to see what they see.
-							Never the owner, a peer, yourself, or from inside another impersonation. The real person is stored
-							server-side in the session and their privileges are re-read from the database on every request:
-							demote them and the impersonation ends on the next click. The borrowed session holds only the
-							areas the actor also holds. A banner with a <strong>Stop impersonating</strong> button stays on
-							screen; start, stop and refused attempts are written to the audit log under the real actor.
-							Endpoints: <code>/api/admin/users/[id]/impersonate</code> and
+							<em>Manage users</em> can sign in as someone strictly below their own role to see what
+							they see. Never the owner, a peer, yourself, or from inside another impersonation. The
+							real person is stored server-side in the session and their privileges are re-read from
+							the database on every request: demote them and the impersonation ends on the next
+							click. The borrowed session holds only the areas the actor also holds. A banner with a
+							<strong>Stop impersonating</strong>
+							button stays on screen; start, stop and refused attempts are written to the audit log
+							under the real actor. Endpoints: <code>/api/admin/users/[id]/impersonate</code> and
 							<code>/api/auth/impersonation/stop</code> (POST, JSON only). Details:
 							<code>docs/IMPERSONATION.md</code>.
 						</p>
@@ -2010,33 +2042,41 @@ npm run deploy`
 					<section id="access-gate" class="docs-section">
 						<h2>Sign-up and Sign-in Access</h2>
 						<p>
-							Both controls are open by default. On <a href="/admin">/admin</a> the owner can close account
-							creation (<code>ALLOW_SIGNUPS</code>) and set a sign-in allowlist (<code>LOGIN_ALLOWLIST</code>,
-							one email per line). The owner always passes both, and nobody is signed out. The gate runs in the
-							sign-up and sign-in routes and in the GitHub and Discord callbacks. An environment variable of the
-							same name pins the policy and makes the form read-only. The API is
+							Both controls are open by default. On <a href="/admin">/admin</a> the owner can close
+							account creation (<code>ALLOW_SIGNUPS</code>) and set a sign-in allowlist (<code
+								>LOGIN_ALLOWLIST</code
+							>, one email per line). The owner always passes both, and nobody is signed out. The
+							gate runs in the sign-up and sign-in routes and in the GitHub and Discord callbacks.
+							An environment variable of the same name pins the policy and makes the form read-only.
+							The API is
 							<code>/api/admin/settings/access</code>. Details: <code>docs/ACCESS_GATE.md</code>.
 						</p>
 					</section>
 					<section id="early-access" class="docs-section">
 						<h2>Early-access Waitlist</h2>
 						<p>
-							A form can post an email address to <code>/api/early-access</code> to join a waitlist. This site
-							has no coming-soon holding page, so nothing on it shows the form until you add one. The route is
-							idempotent, has a hidden honeypot field (<code>company</code>), is rate limited, and creates no
-							session. The list is at <a href="/admin/early-access">/admin/early-access</a> (the
-							<code>contact</code> area). Addresses are masked; the CSV (<code>/api/early-access?format=csv</code>)
-							is only served to someone who may reveal PII and has reveal switched on. Apply migration
+							A form can post an email address to <code>/api/early-access</code> to join a waitlist.
+							This site has no coming-soon holding page, so nothing on it shows the form until you
+							add one. The route is idempotent, has a hidden honeypot field (<code>company</code>),
+							is rate limited, and creates no session. The list is at
+							<a href="/admin/early-access">/admin/early-access</a>
+							(the
+							<code>contact</code> area). Addresses are masked; the CSV (<code
+								>/api/early-access?format=csv</code
+							>) is only served to someone who may reveal PII and has reveal switched on. Apply
+							migration
 							<code>0038_early_access.sql</code>. Details: <code>docs/EARLY_ACCESS.md</code>.
 						</p>
 					</section>
 					<section id="contact-messages" class="docs-section">
 						<h2>Contact Messages</h2>
 						<p>
-							Set <code>CONTACT_NOTIFY_EMAIL</code> and every new contact message is emailed to that address
-							(once only, through the email log; the visitor is in Reply-To). Without it nothing is sent. On
-							<a href="/admin/contact-form-submissions">/admin/contact-form-submissions</a> an admin with the
-							contact area can mark a message as spam: it is resolved, hidden from the inbox, listed under
+							Set <code>CONTACT_NOTIFY_EMAIL</code> and every new contact message is emailed to that
+							address (once only, through the email log; the visitor is in Reply-To). Without it
+							nothing is sent. On
+							<a href="/admin/contact-form-submissions">/admin/contact-form-submissions</a> an admin
+							with the contact area can mark a message as spam: it is resolved, hidden from the
+							inbox, listed under
 							<em>Spam</em>, and can be restored. Both actions are in the audit log. Apply migration
 							<code>0039_contact_spam.sql</code>. Details: <code>docs/CONTACT_MESSAGES.md</code>.
 						</p>
@@ -2044,23 +2084,27 @@ npm run deploy`
 					<section id="cms-content-loss" class="docs-section">
 						<h2>CMS Content-loss Guard</h2>
 						<p>
-							The rich-text editor cannot model an inline SVG, a figure or a table; left alone it would flatten
-							them into prose on save and report success. They are now kept verbatim as preserved blocks (edit
-							them in the HTML view), and the update API refuses a save that lowers their count with a
-							<code>409</code> that names what would be lost. The editor asks you to confirm; a confirmed save
-							sends <code>allowContentLoss</code> and is audited. Details: <code>docs/CMS_CONTENT_LOSS.md</code>.
+							The rich-text editor cannot model an inline SVG, a figure or a table; left alone it
+							would flatten them into prose on save and report success. They are now kept verbatim
+							as preserved blocks (edit them in the HTML view), and the update API refuses a save
+							that lowers their count with a
+							<code>409</code> that names what would be lost. The editor asks you to confirm; a
+							confirmed save sends <code>allowContentLoss</code> and is audited. Details:
+							<code>docs/CMS_CONTENT_LOSS.md</code>.
 						</p>
 					</section>
 					<section id="origin-guard" class="docs-section">
 						<h2>Cross-site Write Guard</h2>
 						<p>
 							A hook refuses any write (<code>POST</code>, <code>PUT</code>, <code>PATCH</code>,
-							<code>DELETE</code>) that carries the session cookie but does not come from this site: the
+							<code>DELETE</code>) that carries the session cookie but does not come from this site:
+							the
 							<code>Origin</code> header must match, else the <code>Referer</code>, else
-							<code>Sec-Fetch-Site</code>, and <code>Origin: null</code> is refused. Webhooks and cron, requests
-							with an <code>Authorization</code> header (site API keys) and requests with no session are
-							exempt. It runs for every route, so a new endpoint cannot forget. SvelteKit's own check covers
-							form posts only; this covers JSON too. Details: <code>docs/ORIGIN_GUARD.md</code>.
+							<code>Sec-Fetch-Site</code>, and <code>Origin: null</code> is refused. Webhooks and
+							cron, requests with an <code>Authorization</code> header (site API keys) and requests
+							with no session are exempt. It runs for every route, so a new endpoint cannot forget.
+							SvelteKit's own check covers form posts only; this covers JSON too. Details:
+							<code>docs/ORIGIN_GUARD.md</code>.
 						</p>
 					</section>
 					<section id="audit-log" class="docs-section">
