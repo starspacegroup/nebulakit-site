@@ -786,4 +786,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents the database identity check', () => {
+		const text = sectionText('cloudflare-bindings');
+		for (const t of ['DATABASE_APP_ID', '/api/health', 'docs/DATABASE_IDENTITY.md']) {
+			expect(text).toContain(t);
+		}
+	});
 });

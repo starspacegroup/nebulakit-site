@@ -14,6 +14,11 @@ import {
 import { PERMISSIONS, parsePermissions } from '$lib/access/permissions';
 import { effectiveRole } from '$lib/access/roles';
 import { auditAround } from '$lib/server/audit';
+import {
+	checkDatabaseIdentity,
+	isIdentityExempt,
+	mismatchResponse
+} from '$lib/server/database-identity';
 import { withSecurityHeaders } from '$lib/server/security-headers';
 import { trackSessionSeen } from '$lib/server/sign-ins';
 import { resolveOwnerStatus } from '$lib/utils/auth-identity';
@@ -384,10 +389,29 @@ export const redirectsHandler: Handle = async ({ event, resolve }) => {
 	}
 };
 
+/**
+ * Refuses to serve when the bound D1 belongs to another app (opt-in through
+ * `DATABASE_APP_ID`, open when unset; docs/DATABASE_IDENTITY.md). Inside
+ * usageHandler so a refusal is still counted as an invocation.
+ *
+ * Exported for direct unit testing (sequence() needs Kit's request store).
+ */
+export const databaseIdentityHandler: Handle = async ({ event, resolve }) => {
+	const env = event.platform?.env;
+	if (env?.DATABASE_APP_ID?.trim() && !isIdentityExempt(event.url.pathname)) {
+		const result = await checkDatabaseIdentity(env.DB, env.DATABASE_APP_ID);
+		if (result.status === 'mismatch') return mismatchResponse();
+	} else if (!env?.DATABASE_APP_ID?.trim()) {
+		await checkDatabaseIdentity(env?.DB, undefined);
+	}
+	return resolve(event);
+};
+
 // Combine all hooks
 export const handle = sequence(
 	securityHeadersHandler,
 	usageHandler,
+	databaseIdentityHandler,
 	canonicalHostHandler,
 	redirectsHandler,
 	agentDiscoveryHandler,
