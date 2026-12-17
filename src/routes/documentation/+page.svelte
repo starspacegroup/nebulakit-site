@@ -1459,7 +1459,7 @@ npm run deploy`
 							runs <code>prettier --check</code> over the repository. Dependabot opens weekly grouped
 							updates for bun and GitHub Actions. <code>bun run check:branding</code> scans built output
 							for leftover template names, an empty prerender and a relative <code>og:image</code>; it
-							does nothing while <code>site.slug</code> is this site's own.
+							does nothing while <code>site.slug</code> is this site's own. <code>bun run check:pages-size</code> fails when a built file is over 25 MiB, the most Cloudflare Pages accepts for one file. Run it after a build.
 						</p>
 					</section>
 					<section id="deployment" class="docs-section">

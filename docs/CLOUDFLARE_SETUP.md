@@ -108,6 +108,11 @@ the same file, so they cannot disagree.
 
 ## The guard
 
+Pages refuses a deploy when any single file is over 25 MiB, and says so only at upload.
+`bun run check:pages-size` (`scripts/check-pages-size.mjs`) scans `.svelte-kit/cloudflare`
+after a build and lists every file over the limit. The usual cause is a `.wasm` runtime or
+a video in `static/`: load it from a CDN or R2 instead. Run it after a build.
+
 `scripts/check-bindings.mjs` runs automatically before `dev`, `build`,
 `db:migrate` and `db:migrate:list`. It fails the command — it does not warn —
 on any of:
