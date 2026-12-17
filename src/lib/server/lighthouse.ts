@@ -21,6 +21,7 @@
 
 import type { D1Database } from '@cloudflare/workers-types';
 import { SITEMAP_ROUTES } from '$lib/agent-discovery';
+import { fetchWithTimeout } from '$lib/server/outbound';
 import { site } from '$lib/site.config';
 
 /** PSI's public endpoint. Works without a key at a low rate limit. */
@@ -176,7 +177,10 @@ export async function auditPath(
 	options: { apiKey?: string; origin?: string; fetcher?: typeof fetch } = {}
 ): Promise<LighthouseAudit> {
 	const origin = (options.origin ?? site.url).replace(/\/$/, '');
-	const fetcher = options.fetcher ?? fetch;
+	// PSI takes a while per page (it runs a real browser), so the bound is generous.
+	const fetcher =
+		options.fetcher ??
+		((input: RequestInfo | URL) => fetchWithTimeout(input, {}, { timeoutMs: 60_000 }));
 	const fetchedAt = new Date().toISOString();
 	const base = { path, strategy, fetchedAt };
 
@@ -272,6 +276,25 @@ export async function saveAudit(db: D1Database, audit: LighthouseAudit): Promise
 	];
 
 	await db.batch(statements);
+}
+
+/**
+ * A Lighthouse run done somewhere else (`scripts/lighthouse-report.mjs`, run by a person or a scheduler) and sent to the site, so no Google quota or key is involved. `report` is the
+ * Lighthouse JSON for one page; it is checked and reduced to what the page shows. Returns the audit,
+ * or the reason it was refused.
+ */
+export function auditFromReport(body: unknown): { audit: LighthouseAudit } | { problem: string } {
+	const { path, strategy, report } = (body ?? {}) as Record<string, unknown>;
+	if (typeof path !== 'string' || !auditablePaths().includes(path))
+		return { problem: 'path is not one of the audited pages' };
+	if (!isStrategy(strategy)) return { problem: 'strategy must be mobile or desktop' };
+	if (!report || typeof report !== 'object')
+		return { problem: 'report must be the Lighthouse JSON' };
+	const parsed = parsePsiResponse({ lighthouseResult: report });
+	const scores = [parsed.performance, parsed.accessibility, parsed.bestPractices, parsed.seo];
+	if (parsed.error || scores.every((s) => s === null))
+		return { problem: 'report has no Lighthouse categories' };
+	return { audit: { path, strategy, fetchedAt: new Date().toISOString(), ...parsed } };
 }
 
 /**

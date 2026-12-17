@@ -9,6 +9,7 @@
 		"check:migrations": "node scripts/check-migrations.mjs",
 		"check:pages-size": "node scripts/check-pages-size.mjs",
 		"check:branding": "node scripts/check-branding.mjs",
+		"lighthouse:report": "node scripts/lighthouse-report.mjs",
 		"audit:deps": "node scripts/audit-deps.mjs",
 		"format:check": "prettier --check .",
 		"setup:cf": "node scripts/setup-cf.mjs",

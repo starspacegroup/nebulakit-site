@@ -1688,6 +1688,17 @@ npm run deploy`
 								</p>
 							</div>
 						</div>
+						<div class="callout-card">
+							<h3>Lighthouse without Google's quota</h3>
+							<p>
+								<code>scripts/lighthouse-report.mjs</code> runs Lighthouse on the live pages and sends the
+								scores to <code>POST /api/lighthouse/report</code> (bearer <code>CRON_SECRET</code>), shown at
+								<code>/admin/lighthouse</code> without Google's PageSpeed quota. Run it by hand with
+								<code>bun run lighthouse:report https://your.site</code>. This site has no GitHub Actions
+								workflow for it, so nothing in CI needs a new secret. See
+								<code>docs/LIGHTHOUSE_MONITORING.md</code>.
+							</p>
+						</div>
 					</section>
 					<section id="agent-readiness" class="docs-section">
 						<h2>Agent Readiness</h2>

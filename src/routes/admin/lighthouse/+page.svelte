@@ -161,7 +161,9 @@
 	{#if worstFirst.length === 0}
 		<p class="empty">
 			No audit stored yet. Press <strong>Run now</strong>, or schedule
-			<code>POST /api/cron/lighthouse</code> with your <code>CRON_SECRET</code>.
+			<code>POST /api/cron/lighthouse</code> with your <code>CRON_SECRET</code>. Or run
+			<code>bun run lighthouse:report https://your.site</code>: it runs Lighthouse itself and sends
+			the scores to <code>POST /api/lighthouse/report</code>, with no Google quota.
 		</p>
 	{:else}
 		<table class="audits">

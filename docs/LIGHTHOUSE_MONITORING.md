@@ -86,6 +86,22 @@ production, so it goes through a PR a person or an agent opens. Third-party
 findings, such as Cloudflare's injected analytics beacon, are not fixable from
 this repo, and the brief says so.
 
+## Without Google: send a report yourself
+
+PSI's keyless quota is shared by the whole internet and is often used up (HTTP 429). The other way in
+is to run Lighthouse yourself and send the result to the site:
+
+- `scripts/lighthouse-report.mjs` (`bun run lighthouse:report https://your.site [mobile|desktop]`)
+  asks the site for its page list (`GET /api/lighthouse/report`, the same derived list as the sweep),
+  runs `lighthouse@12` on each page, reduces the report to what the admin page shows, and posts it
+  (`POST /api/lighthouse/report`). The bearer is `CRON_SECRET`; an unset secret is a 503, never an
+  open endpoint. The route is not under `/api/cron` because it is not a scheduled job of the app.
+- The posted report is checked (known path, known strategy, real Lighthouse categories) and stored
+  like a PSI result.
+- This site has no GitHub Actions workflow for it: that would need `SITE_URL` and `CRON_SECRET`
+  stored in the repository. The template ships one (`.github/workflows/lighthouse.yml`, off until
+  those exist); add it here if you want the daily run.
+
 ## What is stored
 
 Two tables (`migrations/0018_lighthouse_audits.sql`):

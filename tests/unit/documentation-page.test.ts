@@ -849,4 +849,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents the Lighthouse report endpoint', () => {
+		const text = sectionText('seo-and-hosts');
+		for (const t of ['/api/lighthouse/report', 'bun run lighthouse:report', 'CRON_SECRET']) {
+			expect(text).toContain(t);
+		}
+	});
 });
