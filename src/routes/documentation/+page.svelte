@@ -1750,6 +1750,13 @@ npm run deploy`
 							byte ranges so video plays in Safari, and answers a conditional request (weak, listed or <code>*</code> <code>If-None-Match</code>) with a 304 that repeats the cache header. See <code>docs/SECURITY.md</code>.
 						</p>
 						<p>
+							Admin image uploads (<code>/api/admin/upload</code>) are typed by their leading bytes.
+							Only real PNG, JPEG, GIF and WebP files are stored, and a file whose declared type
+							disagrees with its bytes is refused. Anything else in the bucket is served as a
+							download and never inline. Metadata inside an image (EXIF, GPS) is stored as uploaded,
+							so strip it first if it must not be public.
+						</p>
+						<p>
 							Never call a bare <code>fetch(url)</code> on an address a person wrote. Use
 							<code>safeFetch</code> from <code>src/lib/server/ssrf.ts</code>: it refuses private,
 							loopback, link-local and metadata addresses (including decimal, hex, octal and
