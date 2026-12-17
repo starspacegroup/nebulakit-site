@@ -70,7 +70,11 @@ describe('public auction page', () => {
 			auction: Record<string, unknown>;
 			bids: unknown[];
 		};
-		const text = JSON.stringify(data);
+		// Ids are random UUIDs and timestamps are clock-driven; either can contain digits like
+		// '7777' or '9000' by chance, so mask them and look only at what the page says.
+		const text = JSON.stringify(data)
+			.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<id>')
+			.replace(/\d{4}-\d{2}-\d{2}[T ][\d:.]+Z?/g, '<time>');
 		expect(text).not.toContain('amy@x.test');
 		expect(text).not.toContain('7777');
 		expect(text).not.toContain('77.77');
