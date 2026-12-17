@@ -10,6 +10,8 @@
  * Options:
  *   --ollama a,b       local models served by Ollama (default host http://127.0.0.1:11434)
  *   --anthropic a,b    API models; needs ANTHROPIC_API_KEY. Each task is one billed request.
+ *   --claude-code a,b  Claude Code in print mode, no tools (e.g. sonnet,haiku); uses the signed-in
+ *                      account's plan usage. Temperature and thinking are the CLI's defaults.
  *   --tasks id,id      run a subset
  *   --think            let a thinking model think; stored as "<model> (thinking)" with a 16384 token budget
  *   --hardware "text"  what the local models ran on (default read from nvidia-smi)
@@ -22,6 +24,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
 	askAnthropic,
+	askClaudeCode,
 	askOllama,
 	extractCode,
 	hasFence,
@@ -54,6 +57,7 @@ const host = process.env.OLLAMA_HOST?.startsWith('http')
 const tasks = opt('tasks') ? TASKS.filter((t) => list(opt('tasks')).includes(t.id)) : TASKS;
 const ollamaModels = list(opt('ollama'));
 const apiModels = list(opt('anthropic'));
+const claudeModels = list(opt('claude-code'));
 const think = flag('think');
 // A thinking model spends output tokens on its reasoning, so it gets a larger budget.
 const maxTokens = think ? 16384 : 4096;
@@ -121,7 +125,7 @@ async function runModel({ id, kind, ask, meta, maxTokens }) {
 		let { checks } = await grade(task, path);
 		if (!hasFence(answer.reply) && !checks.every((c) => c.ok)) {
 			// Say why the file did not load, instead of reporting a syntax error in prose.
-			const cut = answer.outputTokens >= maxTokens ? `; the reply stopped at the ${maxTokens} token limit` : '';
+			const cut = maxTokens && answer.outputTokens >= maxTokens ? `; the reply stopped at the ${maxTokens} token limit` : '';
 			checks = [{ name: 'replied with a code block', ok: false, detail: `no code block in the reply${cut}` }];
 		}
 		const passed = checks.length > 0 && checks.every((c) => c.ok);
@@ -148,9 +152,11 @@ async function runModel({ id, kind, ask, meta, maxTokens }) {
 	};
 }
 
-const plan = [...ollamaModels.map((m) => `local   ${m}`), ...apiModels.map((m) => `api     ${m}`)];
+const plan = [...ollamaModels.map((m) => `local   ${m}`), ...apiModels.map((m) => `api     ${m}`),
+	...claudeModels.map((m) => `claude  ${m}`)
+];
 if (!plan.length) {
-	console.error('Nothing to run. Pass --ollama and/or --anthropic. See the header of this file.');
+	console.error('Nothing to run. Pass --ollama, --anthropic and/or --claude-code. See the header of this file.');
 	process.exit(2);
 }
 console.log(`Tasks: ${tasks.map((t) => t.id).join(', ')}\n${plan.join('\n')}`);
@@ -198,6 +204,24 @@ if (apiModels.length) {
 		});
 		data.models = [...data.models.filter((m) => m.id !== model), entry];
 	}
+}
+
+for (const alias of claudeModels) {
+	console.log(`\n${alias} (Claude Code)`);
+	let resolved = null;
+	const entry = await runModel({
+		id: alias,
+		kind: 'cli',
+		maxTokens: null,
+		ask: async (prompt) => {
+			const a = await askClaudeCode({ model: alias, prompt });
+			resolved = a.resolvedModel ?? resolved;
+			return a;
+		},
+		meta: { runtime: 'Claude Code (print mode, no tools)', hardware: null, thinking: null, temperature: null }
+	});
+	entry.id = resolved ?? alias;
+	data.models = [...data.models.filter((m) => m.id !== entry.id), entry];
 }
 
 data.generatedAt = new Date().toISOString();

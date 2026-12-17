@@ -1,6 +1,6 @@
 {
 	"schema": 1,
-	"generatedAt": "2026-12-17T06:17:38.778Z",
+	"generatedAt": "2026-12-17T06:25:25.435Z",
 	"tasks": [
 		{
 			"id": "safe-next",
@@ -1807,6 +1807,786 @@
 					"outputTokens": 4975,
 					"wallMs": 348540,
 					"tokensPerSecond": 14.3
+				}
+			]
+		},
+		{
+			"id": "claude-haiku-5-5",
+			"kind": "cli",
+			"runtime": "Claude Code (print mode, no tools)",
+			"hardware": null,
+			"thinking": null,
+			"temperature": null,
+			"ranAt": "2026-12-17T06:25:02.670Z",
+			"summary": {
+				"tasksPassed": 6,
+				"tasks": 6,
+				"checksPassed": 62,
+				"checks": 62,
+				"medianTokensPerSecond": 148.3,
+				"medianWallMs": 3659.5,
+				"outputTokens": 3060
+			},
+			"results": [
+				{
+					"task": "safe-next",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports safeNext",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/account\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/shop/item?id=3&x=y#top\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"//evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"https://evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"javascript:alert(1)\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\nSet-Cookie: a=b\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\tx\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\\\\\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "null gives fallback",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "custom fallback",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 3952,
+					"outputTokens": 687,
+					"wallMs": 4822,
+					"tokensPerSecond": 165.1
+				},
+				{
+					"task": "d1-query",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports lowStock",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "filters, orders, excludes archived",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "applies limit",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "default limit is 10",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "row shape",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "values are bound, not interpolated",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 4103,
+					"outputTokens": 231,
+					"wallMs": 2910,
+					"tokensPerSecond": 102.6
+				},
+				{
+					"task": "api-handler",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports POST",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "401 when signed out",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "401 body is {\"error\":\"unauthorized\"}",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "400 on invalid JSON",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "400 when email has no @",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "400 when email is not a string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "201 with {\"ok\":true}",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "inserts the trimmed lower-case email as a bound value",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 4088,
+					"outputTokens": 361,
+					"wallMs": 3263,
+					"tokensPerSecond": 139
+				},
+				{
+					"task": "migration-sql",
+					"passed": true,
+					"checks": [
+						{
+							"name": "applies on top of existing migrations",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "accepts a valid review",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 0",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 6",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects a second review by the same user",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects an unknown product",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "body defaults to empty string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "created_at is filled",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "has an index led by product_id",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "deleting the product deletes its reviews",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 4120,
+					"outputTokens": 1169,
+					"wallMs": 6195,
+					"tokensPerSecond": 211.8
+				},
+				{
+					"task": "svelte5-component",
+					"passed": true,
+					"checks": [
+						{
+							"name": "compiles in runes mode",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no compiler warnings",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "reads props with $props()",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "keeps state with $state",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "declares start and step",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "uses onclick attribute",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no Svelte 4 on:click",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no export let",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no $: statements",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "has a button showing Count:",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no style block",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 3989,
+					"outputTokens": 87,
+					"wallMs": 2082,
+					"tokensPerSecond": 75.5
+				},
+				{
+					"task": "theme-tokens",
+					"passed": true,
+					"checks": [
+						{
+							"name": "only uses tokens from the list",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no hex or colour functions",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no colour names",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "spacing has no px/rem/em lengths",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card background is the surface token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card text colour is the text token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has a 1px solid border-colour border",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card pads with a spacing token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card is a flex column with a gap token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has rounded corners",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card__amount is bold, larger, primary",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card:hover uses the hover surface",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 4237,
+					"outputTokens": 525,
+					"wallMs": 4056,
+					"tokensPerSecond": 157.7
+				}
+			]
+		},
+		{
+			"id": "claude-sonnet-5-5",
+			"kind": "cli",
+			"runtime": "Claude Code (print mode, no tools)",
+			"hardware": null,
+			"thinking": null,
+			"temperature": null,
+			"ranAt": "2026-12-17T06:25:25.435Z",
+			"summary": {
+				"tasksPassed": 6,
+				"tasks": 6,
+				"checksPassed": 62,
+				"checks": 62,
+				"medianTokensPerSecond": 150.9,
+				"medianWallMs": 2509,
+				"outputTokens": 2945
+			},
+			"results": [
+				{
+					"task": "safe-next",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports safeNext",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/account\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/shop/item?id=3&x=y#top\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"//evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"https://evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"javascript:alert(1)\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\nSet-Cookie: a=b\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"/ok\\tx\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "safeNext(\"\\\\\\\\evil.example\")",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "null gives fallback",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "custom fallback",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 3128,
+					"outputTokens": 584,
+					"wallMs": 4751,
+					"tokensPerSecond": 151.9
+				},
+				{
+					"task": "d1-query",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports lowStock",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "filters, orders, excludes archived",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "applies limit",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "default limit is 10",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "row shape",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "values are bound, not interpolated",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 3279,
+					"outputTokens": 210,
+					"wallMs": 2225,
+					"tokensPerSecond": 144
+				},
+				{
+					"task": "api-handler",
+					"passed": true,
+					"checks": [
+						{
+							"name": "exports POST",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "401 when signed out",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "401 body is {\"error\":\"unauthorized\"}",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "400 on invalid JSON",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "400 when email has no @",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "400 when email is not a string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "201 with {\"ok\":true}",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "inserts the trimmed lower-case email as a bound value",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 3264,
+					"outputTokens": 349,
+					"wallMs": 2793,
+					"tokensPerSecond": 162.2
+				},
+				{
+					"task": "migration-sql",
+					"passed": true,
+					"checks": [
+						{
+							"name": "applies on top of existing migrations",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "accepts a valid review",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 0",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects rating 6",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects a second review by the same user",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "rejects an unknown product",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "body defaults to empty string",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "created_at is filled",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "has an index led by product_id",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "deleting the product deletes its reviews",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 3296,
+					"outputTokens": 1526,
+					"wallMs": 9006,
+					"tokensPerSecond": 182.7
+				},
+				{
+					"task": "svelte5-component",
+					"passed": true,
+					"checks": [
+						{
+							"name": "compiles in runes mode",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no compiler warnings",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "reads props with $props()",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "keeps state with $state",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "declares start and step",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "uses onclick attribute",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no Svelte 4 on:click",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no export let",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no $: statements",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "has a button showing Count:",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no style block",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 3165,
+					"outputTokens": 90,
+					"wallMs": 1608,
+					"tokensPerSecond": 100.7
+				},
+				{
+					"task": "theme-tokens",
+					"passed": true,
+					"checks": [
+						{
+							"name": "only uses tokens from the list",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no hex or colour functions",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "no colour names",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": "spacing has no px/rem/em lengths",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card background is the surface token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card text colour is the text token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has a 1px solid border-colour border",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card pads with a spacing token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card is a flex column with a gap token",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card has rounded corners",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card__amount is bold, larger, primary",
+							"ok": true,
+							"detail": ""
+						},
+						{
+							"name": ".price-card:hover uses the hover surface",
+							"ok": true,
+							"detail": ""
+						}
+					],
+					"inputTokens": 3413,
+					"outputTokens": 186,
+					"wallMs": 1865,
+					"tokensPerSecond": 149.8
 				}
 			]
 		}

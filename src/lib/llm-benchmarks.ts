@@ -22,15 +22,15 @@ export type BenchTaskResult = {
 
 export type BenchModel = {
 	id: string;
-	kind: 'local' | 'api';
+	kind: 'local' | 'api' | 'cli';
 	runtime: string;
 	parameters?: string | null;
 	quantization?: string | null;
 	family?: string | null;
 	digest?: string | null;
 	hardware: string | null;
-	thinking: boolean;
-	temperature: number;
+	thinking: boolean | null;
+	temperature: number | null;
 	maxOutputTokens?: number;
 	contextTokens?: number | null;
 	ranAt: string;
@@ -92,10 +92,11 @@ export function taskCell(model: BenchModel, taskId: string): Cell {
 	};
 }
 
-/** "3.2B · Q4_K_M", or "API" when there is nothing to say about the weights. */
+/** "3.2B · Q4_K_M", or the service name when there is nothing to say about the weights. */
 export function describeWeights(model: BenchModel): string {
 	const parts = [model.parameters, model.quantization].filter(Boolean) as string[];
-	return parts.length ? parts.join(' · ') : model.kind === 'api' ? 'API' : 'unknown';
+	if (parts.length) return parts.join(' · ');
+	return model.kind === 'api' ? 'API' : model.kind === 'cli' ? 'Claude Code' : 'unknown';
 }
 
 export function formatSpeed(tokensPerSecond: number | null | undefined): string {
@@ -113,3 +114,9 @@ export function formatDay(iso: string | null | undefined): string {
 	if (Number.isNaN(date.getTime())) return 'unknown';
 	return date.toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 }
+
+export const WHERE: Record<BenchModel['kind'], string> = {
+	local: 'Local',
+	api: 'API',
+	cli: 'Claude Code'
+};

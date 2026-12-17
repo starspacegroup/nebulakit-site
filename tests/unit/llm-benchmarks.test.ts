@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import {
+	WHERE,
 	describeWeights,
 	formatDay,
 	formatSeconds,
@@ -85,6 +86,8 @@ describe('formatting', () => {
 		expect(describeWeights(model('m', 0, 0, 1, { parameters: '3B' }))).toBe('3B');
 		expect(describeWeights(model('m', 0, 0, 1))).toBe('unknown');
 		expect(describeWeights(model('m', 0, 0, 1, { kind: 'api' }))).toBe('API');
+		expect(describeWeights(model('m', 0, 0, 1, { kind: 'cli' }))).toBe('Claude Code');
+		expect(WHERE).toEqual({ local: 'Local', api: 'API', cli: 'Claude Code' });
 	});
 
 	it('formats speed, time and dates, and says n/a rather than invent a number', () => {

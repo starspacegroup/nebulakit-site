@@ -8,6 +8,7 @@ import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import ts from 'typescript';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -140,6 +141,64 @@ export async function askOllama({
 		// Decode speed as Ollama reports it: output tokens over generation time only.
 		tokensPerSecond: evalNs > 0 && j.eval_count ? +(j.eval_count / (evalNs / 1e9)).toFixed(1) : null
 	};
+}
+
+/**
+ * Claude Code in print mode, as a plain model: no tools, no user settings or hooks, no MCP
+ * servers, no saved session, and a working directory with no CLAUDE.md above it. Uses the
+ * signed-in Claude Code account, so it spends that plan's usage rather than API credit.
+ * Temperature and thinking are the CLI's own; neither can be set from here.
+ */
+export function askClaudeCode({ model, prompt, timeoutMs = 600000 }) {
+	const cwd = join(tmpdir(), 'llm-bench-cwd');
+	mkdirSync(cwd, { recursive: true });
+	const started = performance.now();
+	return new Promise((resolve, reject) => {
+		const child = spawn(
+			'claude',
+			[
+				'-p',
+				'--model', model,
+				'--tools', '',
+				'--setting-sources', '',
+				'--disable-slash-commands',
+				'--strict-mcp-config',
+				'--no-session-persistence',
+				'--output-format', 'json'
+			],
+			{ cwd, stdio: ['pipe', 'pipe', 'pipe'] }
+		);
+		let out = '';
+		let err = '';
+		const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs);
+		child.stdout.on('data', (d) => (out += d));
+		child.stderr.on('data', (d) => (err += d));
+		child.on('error', reject);
+		child.on('close', () => {
+			clearTimeout(timer);
+			let j;
+			try {
+				j = JSON.parse(out);
+			} catch {
+				return reject(new Error(`claude printed no JSON: ${(out || err).slice(0, 200)}`));
+			}
+			if (j.is_error) return reject(new Error(`claude: ${String(j.result ?? j.api_error).slice(0, 200)}`));
+			const usage = j.usage ?? {};
+			const output = usage.output_tokens ?? null;
+			const apiMs = j.duration_api_ms || performance.now() - started;
+			resolve({
+				reply: j.result ?? '',
+				resolvedModel: Object.keys(j.modelUsage ?? {})[0] ?? null,
+				// Everything the model was sent: Claude Code's own system prompt plus the task.
+				inputTokens: (usage.input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0),
+				outputTokens: output,
+				wallMs: Math.round(performance.now() - started),
+				// Output tokens over API time, so it includes the network, as for the API.
+				tokensPerSecond: output ? +(output / (apiMs / 1000)).toFixed(1) : null
+			});
+		});
+		child.stdin.end(prompt);
+	});
 }
 
 /** Anthropic Messages API. Needs ANTHROPIC_API_KEY. Temperature 0. */
