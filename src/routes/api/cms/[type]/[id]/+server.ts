@@ -5,6 +5,7 @@
  * PUT    /api/cms/[type]/[id] - Update an item
  * DELETE /api/cms/[type]/[id] - Delete an item
  */
+import { describeContentLoss, detectContentLoss } from '$lib/cms/content-loss';
 import { LockedContentError } from '$lib/cms/types';
 import { getContentTypeRoutePrefix } from '$lib/cms/utils';
 import { runTimestampProofJob } from '$lib/content-proof/proof-job';
@@ -70,6 +71,13 @@ export const PUT: RequestHandler = async ({ platform, locals, params, request, u
 		const history = await revisionsEnabled(db);
 		const before = history ? await contentSnapshot(db, existing) : null;
 		const body = await request.json();
+
+		// The editor can flatten an svg, figure or table into prose and still report
+		// success. Refuse a save that loses one unless the caller confirms it.
+		if (body.fields && body.allowContentLoss !== true) {
+			const losses = detectContentLoss(existing.fields, body.fields, contentType.fields);
+			if (losses.length > 0) throw error(409, describeContentLoss(losses));
+		}
 
 		const item = await updateContentItem(
 			db,

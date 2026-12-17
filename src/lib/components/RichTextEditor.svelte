@@ -9,6 +9,7 @@
 	import { isImeComposing } from '$lib/ui/ime';
 	import { embedManifest } from '$lib/cms/embeds/manifest';
 	import { SvelteEmbed } from '$lib/cms/richtext-embed-extension';
+	import { PreservedBlock } from '$lib/cms/richtext-preserved-block-extension';
 	import { extractImageFiles, uploadImage } from '$lib/cms/richtext-utils';
 	import { Editor } from '@tiptap/core';
 	import Image from '@tiptap/extension-image';
@@ -131,6 +132,7 @@
 				}),
 				Image,
 				Placeholder.configure({ placeholder }),
+				PreservedBlock,
 				SvelteEmbed.configure({ onEditProps: openPropsEditor })
 			],
 			content: value || '',
@@ -635,6 +637,15 @@
 		color: var(--color-text);
 		font-size: 0.9375rem;
 		line-height: 1.7;
+	}
+
+	/* Markup the editor cannot model (svg, figure, table) is kept verbatim; edit it in the HTML view. */
+	.rte-editor :global(.rte-preserved-block) {
+		margin: 0 0 var(--spacing-md);
+		padding: var(--spacing-sm);
+		border: 1px dashed var(--color-border);
+		border-radius: var(--radius-md);
+		overflow-x: auto;
 	}
 
 	.rte-editor :global(.ProseMirror p) {

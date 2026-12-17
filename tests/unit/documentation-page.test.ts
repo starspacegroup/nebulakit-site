@@ -800,4 +800,11 @@ describe('Documentation Page: opt-in features ported from the template', () => {
 			expect(text).toContain(t);
 		}
 	});
+
+	it('documents the CMS content-loss guard', () => {
+		const text = sectionText('cms-content-loss');
+		for (const t of ['allowContentLoss', '409', 'docs/CMS_CONTENT_LOSS.md']) {
+			expect(text).toContain(t);
+		}
+	});
 });

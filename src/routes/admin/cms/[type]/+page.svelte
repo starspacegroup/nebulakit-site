@@ -206,7 +206,7 @@
 		}
 	}
 
-	async function handleUpdate() {
+	async function handleUpdate(allowContentLoss = false) {
 		errors = {};
 
 		if (!formTitle.trim()) {
@@ -232,6 +232,7 @@
 			if (contentType.settings?.hasTags) {
 				body.tagIds = formTagIds;
 			}
+			if (allowContentLoss) body.allowContentLoss = true;
 
 			const res = await fetch(`/api/cms/${contentType.slug}/${editingItem.id}`, {
 				method: 'PUT',
@@ -240,7 +241,19 @@
 			});
 
 			if (!res.ok) {
-				const errData = await res.json();
+				const errData = await res.json().catch(() => ({}));
+				// 409 is the content-loss guard: nothing was written. Saving anyway is a choice.
+				if (res.status === 409 && !allowContentLoss) {
+					isLoading = false;
+					const proceed = await confirmDialog({
+						title: 'This save would remove content',
+						description: errData.message,
+						confirmLabel: 'Save anyway',
+						tone: 'danger'
+					});
+					if (proceed) await handleUpdate(true);
+					return;
+				}
 				errors.general = errData.message || 'Failed to update item';
 				return;
 			}
@@ -818,7 +831,7 @@
 						{isLoading ? 'Creating...' : 'Create'}
 					</button>
 				{:else}
-					<button class="btn btn-primary" on:click={handleUpdate} disabled={isLoading}>
+					<button class="btn btn-primary" on:click={() => handleUpdate()} disabled={isLoading}>
 						{isLoading ? 'Saving...' : 'Save Changes'}
 					</button>
 				{/if}

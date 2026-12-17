@@ -66,6 +66,7 @@
 				{ id: 'access-gate', name: 'Sign-up and Sign-in Access' },
 				{ id: 'early-access', name: 'Early-access Waitlist' },
 				{ id: 'contact-messages', name: 'Contact Messages' },
+				{ id: 'cms-content-loss', name: 'CMS Content-loss Guard' },
 				{ id: 'audit-log', name: 'Audit Log' },
 				{ id: 'admin-time-zone', name: 'Admin Time Zone' },
 				{ id: 'sign-in-tracking', name: 'Sign-in Tracking' },
@@ -1902,6 +1903,16 @@ npm run deploy`
 							contact area can mark a message as spam: it is resolved, hidden from the inbox, listed under
 							<em>Spam</em>, and can be restored. Both actions are in the audit log. Apply migration
 							<code>0039_contact_spam.sql</code>. Details: <code>docs/CONTACT_MESSAGES.md</code>.
+						</p>
+					</section>
+					<section id="cms-content-loss" class="docs-section">
+						<h2>CMS Content-loss Guard</h2>
+						<p>
+							The rich-text editor cannot model an inline SVG, a figure or a table; left alone it would flatten
+							them into prose on save and report success. They are now kept verbatim as preserved blocks (edit
+							them in the HTML view), and the update API refuses a save that lowers their count with a
+							<code>409</code> that names what would be lost. The editor asks you to confirm; a confirmed save
+							sends <code>allowContentLoss</code> and is audited. Details: <code>docs/CMS_CONTENT_LOSS.md</code>.
 						</p>
 					</section>
 					<section id="audit-log" class="docs-section">
