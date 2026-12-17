@@ -7,6 +7,7 @@
 		"seed:demo": "node scripts/seed-demo.mjs",
 		"check:bindings": "node scripts/check-bindings.mjs",
 		"check:migrations": "node scripts/check-migrations.mjs",
+		"check:branding": "node scripts/check-branding.mjs",
 		"audit:deps": "node scripts/audit-deps.mjs",
 		"format:check": "prettier --check .",
 		"setup:cf": "node scripts/setup-cf.mjs",

@@ -1457,7 +1457,9 @@ npm run deploy`
 							<code>bun run audit:deps</code> prints a <code>bun audit</code> report (a CI step; it
 							exits 0 unless <code>NEBULAKIT_AUDIT_STRICT=true</code>). <code>bun run format:check</code>
 							runs <code>prettier --check</code> over the repository. Dependabot opens weekly grouped
-							updates for bun and GitHub Actions.
+							updates for bun and GitHub Actions. <code>bun run check:branding</code> scans built output
+							for leftover template names, an empty prerender and a relative <code>og:image</code>; it
+							does nothing while <code>site.slug</code> is this site's own.
 						</p>
 					</section>
 					<section id="deployment" class="docs-section">
