@@ -6,7 +6,7 @@ Opt-in. Until the owner turns it on at `/admin/trash`, nothing is recorded and e
 - Code: `src/lib/server/revisions.ts` (store, setting, prune), `product-history.ts`, `content-history.ts`, `redirect-history.ts` (wrappers and restore), `src/lib/revision-diff.ts` (which fields changed).
 - Deletes stay real deletes. The snapshot is the undo record, so no public query needs a `deleted_at` filter.
 - A save that leaves the record unchanged adds no row. A record that predates history gets a baseline row before its first edit.
-- Restore: product (recreated under its old id; a taken slug is refused), CMS item (goes through `updateContentItem`, so publish locks hold; this site's CMS has no rich-text sanitizer, so nothing is sanitized again; a taken slug is refused), redirect (same validation and loop check as a new redirect).
+- Restore: product (recreated under its old id; a taken slug is refused), CMS item (goes through `updateContentItem`, so publish locks hold; rich text is sanitized again with `$lib/cms/sanitize`; a taken slug is refused), redirect (same validation and loop check as a new redirect).
 - Permissions: products `shop`, CMS `cms`, redirects `pages`, checked on list and on restore. Only the owner switches history on or off.
 - Retention: 100 rows per record on write; the daily `prune-audit` job deletes rows older than 90 days (`REVISION_RETENTION_DAYS`).
 - Content type slug is checked on the CMS revision routes, so a revision id cannot write into another type.

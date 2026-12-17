@@ -131,7 +131,9 @@ manifest entry appears in the insert menu automatically.
 
 `CmsContent` renders the non-embed parts of stored content with `{@html}`, and
 **the kit currently ships no HTML sanitizer on the write path**. Richtext is
-therefore stored and rendered as authored.
+therefore stored and rendered as authored. A sanitizer exists in `src/lib/cms/sanitize.ts`; the
+revision restore and the editor's preserved blocks use it, the ordinary create and update routes do
+not.
 
 That is acceptable only while richtext authoring is restricted to trusted admins,
 which is the template's default. Before you widen authoring to a less-trusted

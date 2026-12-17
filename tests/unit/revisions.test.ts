@@ -328,9 +328,7 @@ describe('content with history', () => {
 		expect(await restoreContentRevision(db, 'nope', null)).toMatchObject({ ok: false });
 	});
 
-	// The site has no rich-text sanitizer in its CMS write path yet (no $lib/cms/sanitize), so a
-	// restore cannot re-sanitize. Un-skip this when it does.
-	it.skip('re-sanitizes a stored snapshot before it goes back', async () => {
+	it('re-sanitizes a stored snapshot before it goes back', async () => {
 		const db = await on();
 		await seedType(db);
 		const item = (await createContentItem(db, {

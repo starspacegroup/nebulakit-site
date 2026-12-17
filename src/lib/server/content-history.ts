@@ -12,6 +12,7 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import type { ContentItemParsed } from '$lib/cms/types';
 import { LockedContentError } from '$lib/cms/types';
+import { sanitizeRichtextFields } from '$lib/cms/sanitize';
 import {
 	getContentItem,
 	getContentTypeById,
@@ -166,11 +167,11 @@ export async function restoreContentRevision(
 	const tagIds = Array.isArray(snap.tagIds)
 		? snap.tagIds.filter((t): t is string => typeof t === 'string')
 		: [];
-	// This site's CMS write path has no rich-text sanitizer (the template's $lib/cms/sanitize does
-	// not exist here), so a restore writes back what the original save wrote. Re-sanitize here
-	// when the site gains one.
-	const fields =
+	// Sanitized again on the way back: a snapshot is stored data, not trusted markup.
+	const contentType = await getContentTypeById(db, String(snap.contentTypeId));
+	const rawFields =
 		snap.fields && typeof snap.fields === 'object' ? (snap.fields as Record<string, unknown>) : {};
+	const fields = contentType ? sanitizeRichtextFields(rawFields, contentType.fields) : rawFields;
 
 	const existing = await getContentItem(db, revision.entityId);
 	try {
