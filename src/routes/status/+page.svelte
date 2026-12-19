@@ -232,6 +232,10 @@
 	.foot a {
 		text-decoration: underline;
 	}
+	/* A link inside running text must not rely on colour alone. */
+	.foot a {
+		text-decoration: underline;
+	}
 	h2 {
 		margin: 0 0 var(--spacing-sm);
 		font-size: 1.15rem;
