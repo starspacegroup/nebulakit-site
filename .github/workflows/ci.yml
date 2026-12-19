@@ -47,6 +47,12 @@ jobs:
       - name: Dependency audit (report only)
         run: bun run audit:deps
 
+      # axe over every $lib/ui element and widget, the svelte-ignore allowlist, the
+      # route-coverage guard and the focus-trap helper. Fast, no browser. The type check
+      # above already fails on any Svelte a11y warning (svelte-check --fail-on-warnings).
+      - name: Accessibility, unit layer
+        run: bun run test:a11y:unit
+
       - name: Run unit tests with coverage
         run: bun run test:coverage
 
@@ -91,7 +97,13 @@ jobs:
         run: bunx playwright install --with-deps
 
       - name: Run E2E tests
-        run: bun run test:e2e
+        run: E2E_SKIP_A11Y=1 bun run test:e2e
+
+      # WCAG 2.2 AA, zero axe violations on every page in both themes at 1280 and 375 px,
+      # plus focus, dialogs, reflow, target size and text spacing. docs/ACCESSIBILITY.md.
+      # Same browser install as above; a separate step so a failure names itself.
+      - name: Accessibility gate (axe, WCAG 2.2 AA)
+        run: bun run test:a11y
 
       - name: Upload test results
         if: always()
