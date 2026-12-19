@@ -2271,6 +2271,12 @@ npm run deploy`
 									> shows. Rotate replaces the token; Revoke cuts the dashboard off on its next read.
 									A site that has never issued one answers 401 to every request.
 								</p>
+								<p>
+									<strong>Add to StarSpace Dashboard</strong> does the issuing and the hand-off in one click:
+									it sends this tab to the dashboard with the site, token, and name in the URL fragment (never
+									the query string, so no server log or Referer sees it). It replaces the current token, and the
+									dashboard asks you to confirm before it connects.
+								</p>
 							</div>
 							<div class="callout-card">
 								<h3>Connecting Google Analytics</h3>
