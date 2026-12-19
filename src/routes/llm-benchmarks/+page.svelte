@@ -78,8 +78,8 @@ ANTHROPIC_API_KEY=… bun run bench:llm -- --anthropic <model-id>`;
 			</table>
 		</div>
 		<p class="note">
-			Speed is the median over the tasks. For local models it is Ollama's decode speed. For API
-			and Claude Code models it is output tokens over API time, so it includes the network.
+			Speed is the median over the tasks. For local models it is Ollama's decode speed. For API and
+			Claude Code models it is output tokens over API time, so it includes the network.
 		</p>
 
 		<h2 id="by-task">By task</h2>
@@ -107,7 +107,7 @@ ANTHROPIC_API_KEY=… bun run bench:llm -- --anthropic <model-id>`;
 									{:else}
 										<span class={cell.state}>
 											<span aria-hidden="true">{cell.state === 'pass' ? '✓' : '✕'}</span>
-											<span class="sr">{cell.state === 'pass' ? 'Passed' : 'Failed'}</span>
+											<span class="sr-only">{cell.state === 'pass' ? 'Passed' : 'Failed'}</span>
 											{cell.checksPassed}/{cell.checks}
 										</span>
 									{/if}
@@ -168,7 +168,8 @@ ANTHROPIC_API_KEY=… bun run bench:llm -- --anthropic <model-id>`;
 			used. A model never grades a model.
 		</li>
 		<li>
-			One attempt per task. Local and API models: temperature 0, 4096 output tokens at most, and a fixed seed where the runtime has one.
+			One attempt per task. Local and API models: temperature 0, 4096 output tokens at most, and a
+			fixed seed where the runtime has one.
 			{#if data.models.some((m) => m.kind === 'local')}
 				Local models run through Ollama with an 8192 token context and thinking off, so their speeds
 				compare. A row marked "(thinking)" ran with thinking on and 16384 output tokens.
@@ -176,9 +177,9 @@ ANTHROPIC_API_KEY=… bun run bench:llm -- --anthropic <model-id>`;
 		</li>
 		{#if data.models.some((m) => m.kind === 'cli')}
 			<li>
-				Claude Code rows run <code>claude -p</code> with no tools, no user settings or hooks and no
-				project instructions. The model still receives Claude Code's own system prompt, and the
-				CLI sets temperature and thinking, so those rows are not settings-matched to the others.
+				Claude Code rows run <code>claude -p</code> with no tools, no user settings or hooks and no project
+				instructions. The model still receives Claude Code's own system prompt, and the CLI sets temperature
+				and thinking, so those rows are not settings-matched to the others.
 			</li>
 		{/if}
 		{#if hardware.length}
@@ -257,6 +258,8 @@ ANTHROPIC_API_KEY=… bun run bench:llm -- --anthropic <model-id>`;
 		background: var(--color-surface);
 	}
 	.scroll {
+		/* Absolutely positioned screen-reader text escapes the clip of a parent that is not positioned. */
+		position: relative;
 		overflow-x: auto;
 		border: 1px solid var(--color-border);
 		border-radius: 0.5rem;
@@ -300,14 +303,6 @@ ANTHROPIC_API_KEY=… bun run bench:llm -- --anthropic <model-id>`;
 	}
 	.fail {
 		color: var(--color-danger);
-	}
-	.sr {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 	.failures {
 		margin-top: var(--spacing-sm);

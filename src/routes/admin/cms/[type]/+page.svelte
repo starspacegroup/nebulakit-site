@@ -338,7 +338,7 @@
 			case 'published':
 				return 'var(--color-success)';
 			case 'draft':
-				return 'var(--color-warning)';
+				return 'var(--color-warning-text)';
 			case 'archived':
 				return 'var(--color-text-secondary)';
 			default:
@@ -464,7 +464,12 @@
 				bind:value={searchQuery}
 				on:input={handleFilterChange}
 			/>
-			<select class="status-filter" bind:value={statusFilter} on:change={handleFilterChange}>
+			<select
+				class="status-filter"
+				aria-label="Filter by status"
+				bind:value={statusFilter}
+				on:change={handleFilterChange}
+			>
 				<option value="">All statuses</option>
 				<option value="draft">Draft</option>
 				<option value="published">Published</option>
@@ -492,7 +497,7 @@
 				<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
 				<polyline points="14 2 14 8 20 8" />
 			</svg>
-			<h3>No items yet</h3>
+			<h2>No items yet</h2>
 			<p>Create your first {contentType.name.replace(/s$/, '').toLowerCase()} to get started.</p>
 			<button class="btn btn-primary" on:click={openCreateModal}>
 				Create {contentType.name.replace(/s$/, '')}
@@ -1095,7 +1100,7 @@
 		opacity: 0.4;
 	}
 
-	.empty-state h3 {
+	.empty-state h2 {
 		font-size: 1.125rem;
 		font-weight: 600;
 		color: var(--color-text);
@@ -1236,8 +1241,8 @@
 	}
 
 	.pagination-btn.active {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-color: var(--color-primary);
 	}
 
@@ -1261,8 +1266,8 @@
 	}
 
 	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-primary:hover:not(:disabled) {
@@ -1559,8 +1564,8 @@
 	}
 
 	.tag-toggle.selected {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-color: var(--color-primary);
 	}
 

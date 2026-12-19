@@ -186,7 +186,7 @@
 	.submit-button {
 		width: 100%;
 		padding: var(--spacing-sm) var(--spacing-md);
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 		color: var(--color-on-solid);
 		border: none;
 		border-radius: var(--radius-md);
@@ -197,7 +197,7 @@
 	}
 
 	.submit-button:hover:not(:disabled) {
-		background: var(--color-primary-hover);
+		background: var(--color-primary-solid-hover);
 	}
 
 	.submit-button:disabled {

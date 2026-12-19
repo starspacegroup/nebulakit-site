@@ -167,8 +167,8 @@
 		padding: var(--spacing-md) var(--spacing-xl);
 		border: none;
 		border-radius: var(--radius-md);
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		font: inherit;
 		font-weight: 600;
 		cursor: pointer;
@@ -176,6 +176,6 @@
 	}
 
 	.submit-btn:hover {
-		background: var(--color-primary-hover);
+		background: var(--color-primary-solid-hover);
 	}
 </style>

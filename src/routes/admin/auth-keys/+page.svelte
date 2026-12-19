@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/utils/a11y';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import { formatDate as formatZonedDate } from '$lib/utils/timezone';
 	import { fieldName } from '$lib/utils/form-fields';
@@ -209,7 +210,7 @@
 					d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"
 				/>
 			</svg>
-			<h3>No authentication keys configured</h3>
+			<h2>No authentication keys configured</h2>
 			<p>Add your first authentication key to get started.</p>
 		</div>
 	{:else}
@@ -219,7 +220,7 @@
 					<div class="key-header">
 						<div class="key-info">
 							<div class="key-title-row">
-								<h3>{key.name}</h3>
+								<h2>{key.name}</h2>
 								{#if key.isSetupKey}
 									<span class="setup-badge">Setup Key</span>
 								{/if}
@@ -318,12 +319,8 @@
 </div>
 
 {#if showForm}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeForm}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div class="modal" on:click|stopPropagation>
+	<div class="modal-overlay" use:modal={{ onClose: closeForm }}>
+		<div class="modal">
 			<div class="modal-header">
 				<h2>{editingKey ? 'Edit Key' : 'Add New Key'}</h2>
 				<button class="btn-close" on:click={closeForm} aria-label="Close">
@@ -407,12 +404,8 @@
 {/if}
 
 {#if showDeleteConfirm}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeDeleteConfirm}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div class="modal modal-sm" on:click|stopPropagation>
+	<div class="modal-overlay" use:modal={{ onClose: closeDeleteConfirm }}>
+		<div class="modal modal-sm">
 			<div class="modal-header">
 				<h2>Confirm Deletion</h2>
 			</div>
@@ -467,8 +460,8 @@
 	}
 
 	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-primary:hover {
@@ -557,7 +550,7 @@
 		opacity: 0.5;
 	}
 
-	.empty-state h3 {
+	.empty-state h2 {
 		font-size: 1.25rem;
 		font-weight: 600;
 		color: var(--color-text);
@@ -596,7 +589,7 @@
 		margin-bottom: var(--spacing-xs);
 	}
 
-	.key-info h3 {
+	.key-info h2 {
 		font-size: 1.125rem;
 		font-weight: 600;
 		color: var(--color-text);
@@ -609,8 +602,8 @@
 		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
 		font-weight: 600;
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		text-transform: uppercase;
 		letter-spacing: 0.5px;
 	}

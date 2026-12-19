@@ -52,7 +52,7 @@
 		</p>
 
 		<div class="what-gets-reset">
-			<h3>What will be reset:</h3>
+			<h2>What will be reset:</h2>
 			<ul>
 				<li>GitHub OAuth credentials</li>
 				<li>Admin owner ID</li>
@@ -61,7 +61,7 @@
 		</div>
 
 		<div class="what-stays">
-			<h3>What will NOT be reset:</h3>
+			<h2>What will NOT be reset:</h2>
 			<ul>
 				<li>User accounts in the database</li>
 				<li>AI provider keys</li>
@@ -71,7 +71,7 @@
 		</div>
 
 		<div class="security-note">
-			<h3>🔒 Security Note</h3>
+			<h2>🔒 Security Note</h2>
 			<p>
 				This reset page is currently accessible without authentication. After logging in as the
 				owner, you should disable this route from the Admin panel to prevent unauthorized resets.
@@ -197,7 +197,7 @@
 		line-height: 1.5;
 	}
 
-	h3 {
+	h2 {
 		font-size: 0.9rem;
 		font-weight: 600;
 		margin-bottom: var(--spacing-sm);
@@ -270,7 +270,7 @@
 	}
 
 	.btn-danger {
-		background: var(--color-error);
+		background: var(--color-danger-solid);
 		color: var(--color-on-solid);
 	}
 

@@ -104,7 +104,7 @@
 <div class="admin-layout">
 	<aside class="admin-sidebar">
 		<h2 class="admin-title">Admin Settings</h2>
-		<nav class="admin-nav">
+		<nav class="admin-nav" aria-label="Admin sections">
 			{#each navItems as item}
 				<a
 					href={item.path}
@@ -358,8 +358,8 @@
 	}
 
 	.nav-item.active {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.nav-icon {

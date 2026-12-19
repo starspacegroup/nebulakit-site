@@ -345,7 +345,7 @@
 		background: var(--color-warning);
 	}
 	.lvl-down {
-		background: var(--color-error);
+		background: var(--color-danger-solid);
 	}
 	.bar-legend {
 		display: flex;

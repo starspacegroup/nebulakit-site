@@ -198,7 +198,8 @@
 				     everything it is given — see highlight.ts — and what it is given
 				     is a snippet this site generated. The clipboard still gets
 				     `form.code`, the raw text. -->
-				<pre><code>{@html highlightSnippet(form.code, form.id)}</code></pre>
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+				<pre tabindex="0"><code>{@html highlightSnippet(form.code, form.id)}</code></pre>
 			</article>
 		{/each}
 	</section>
@@ -254,7 +255,8 @@
 				     everything it is given — see highlight.ts — and what it is given
 				     is a snippet this site generated. The clipboard still gets
 				     `form.code`, the raw text. -->
-				<pre><code>{@html highlightSnippet(form.code, form.id)}</code></pre>
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+				<pre tabindex="0"><code>{@html highlightSnippet(form.code, form.id)}</code></pre>
 			</article>
 		{/each}
 	</section>

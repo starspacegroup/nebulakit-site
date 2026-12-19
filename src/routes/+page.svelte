@@ -2931,7 +2931,7 @@
 	}
 
 	.toast-error {
-		background-color: var(--color-error);
+		background-color: var(--color-danger-solid);
 		color: var(--color-background);
 	}
 
@@ -3015,13 +3015,13 @@
 	}
 
 	.cta-primary {
-		background: var(--color-primary);
-		color: white;
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border: 1px solid var(--color-primary);
 	}
 
 	.cta-primary:hover {
-		background: var(--color-primary-hover);
+		background: var(--color-primary-solid-hover);
 		border-color: var(--color-primary-hover);
 		transform: translateY(-2px);
 		box-shadow: var(--shadow-lg);
@@ -3089,7 +3089,7 @@
 
 	.at-tab.is-active {
 		border-color: var(--color-primary);
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 		color: var(--color-on-solid);
 	}
 

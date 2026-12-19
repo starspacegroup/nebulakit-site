@@ -284,7 +284,7 @@
 
 	/* Default active state (fallback) - red */
 	.voice-button.active:not(.listening):not(.processing):not(.speaking) {
-		background: linear-gradient(135deg, var(--color-error), var(--color-danger-solid-hover));
+		background: linear-gradient(135deg, var(--color-danger-solid), var(--color-danger-solid-hover));
 		color: var(--color-on-solid);
 		animation: pulse-ring-red 2s ease-in-out infinite;
 	}

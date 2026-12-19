@@ -362,7 +362,7 @@
 	}
 
 	.delete-button:hover {
-		background: var(--color-error);
+		background: var(--color-danger-solid);
 		color: var(--color-on-solid);
 	}
 

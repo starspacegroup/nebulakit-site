@@ -325,9 +325,6 @@
 		flex-direction: column;
 		gap: var(--spacing-smd);
 	}
-	.list li.archived {
-		opacity: 0.8;
-	}
 	.ok {
 		color: var(--color-success);
 	}

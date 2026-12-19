@@ -2,6 +2,7 @@
 
 <script lang="ts">
 	import { isImeComposing } from '$lib/ui/ime';
+	import { modal } from '$lib/utils/a11y';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { site } from '$lib/site.config';
@@ -361,13 +362,6 @@
 		}
 	}
 
-	function handleBackdropClick(e: MouseEvent) {
-		if (e.target === e.currentTarget) {
-			endPreview();
-			show = false;
-		}
-	}
-
 	function handleBackdropWheel(e: WheelEvent) {
 		if (commandsContainer) {
 			e.preventDefault();
@@ -386,15 +380,9 @@
 {#if show}
 	<div
 		class="backdrop"
-		on:click={handleBackdropClick}
+		use:modal={{ onClose: closeCommandPalette }}
 		on:wheel|nonpassive={handleBackdropWheel}
 		role="presentation"
-		on:keydown={(e) => {
-			if (e.key === 'Escape') {
-				e.preventDefault();
-				closeCommandPalette();
-			}
-		}}
 	>
 		<div class="palette" role="dialog" aria-label="Command palette">
 			<div class="search-box">
