@@ -28,9 +28,10 @@ describe('Documentation Page', () => {
 				.getByRole('heading', { name: /^Use NebulaKit with an AI$/i })
 				.closest('section') as HTMLElement;
 
-		it('is the first section on the page', () => {
+		it('comes right after Start Here', () => {
 			const sections = Array.from(document.querySelectorAll('section.docs-section'));
-			expect(sections[0].id).toBe('use-with-ai');
+			expect(sections[1].id).toBe('use-with-ai');
+			expect(sections[0].id).toBe('start-here');
 		});
 
 		it('covers building with a coding agent, running a live site and reading the site', () => {
@@ -653,10 +654,10 @@ describe('Documentation Page', () => {
 			expect(section?.textContent).toContain('https://docs.mcp.cloudflare.com/mcp');
 		});
 
-		it('comes right after Start Here and is in the navigation', () => {
+		it('comes after Start Here and Use with an AI and is in the navigation', () => {
 			render(Page);
 			const ids = Array.from(document.querySelectorAll('section.docs-section')).map((s) => s.id);
-			expect(ids.indexOf('cloudflare-setup')).toBe(ids.indexOf('start-here') + 1);
+			expect(ids.indexOf('cloudflare-setup')).toBe(ids.indexOf('use-with-ai') + 1);
 			const nav = screen.getByRole('navigation', { name: /documentation navigation/i });
 			expect(within(nav).getByRole('link', { name: /set up cloudflare/i })).toHaveAttribute(
 				'href',
