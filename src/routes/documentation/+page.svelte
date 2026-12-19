@@ -502,7 +502,8 @@ npm run deploy`
 							it for you: create the database, check a binding, read the logs of a failed deploy.
 							You sign in once in the browser, and no key goes into the repository. In Claude Code:
 						</p>
-						<pre><code
+						<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+						<pre tabindex="0"><code
 								>claude mcp add --transport http cloudflare-api https://mcp.cloudflare.com/mcp
 	claude mcp add --transport http cloudflare-docs https://docs.mcp.cloudflare.com/mcp</code
 							></pre>
@@ -1477,8 +1478,23 @@ npm run deploy`
 	npm run test:e2e
 
 	# Run all tests (unit + E2E)
-	npm run test:all`}
+	npm run test:all
+
+	# Accessibility: axe over every page in a browser, and the browserless unit layer
+	bun run test:a11y
+	bun run test:a11y:unit`}
 						/>
+						<p>
+							The accessibility gate targets WCAG 2.2 Level AA. <code>bun run test:a11y</code> runs
+							axe-core over every route in light and dark themes at 1280 and 375 px wide, plus open
+							dialogs, menus, toasts and form errors, and checks focus, target size, reflow, and text
+							spacing. A new page is covered automatically; one that cannot be visited needs a reason
+							in <code>tests/a11y/routes.ts</code>. Automated checks find only part of WCAG, so the
+							gate comes with a written manual checklist (keyboard, screen reader, zoom, forced
+							colours, reduced motion). See <code>docs/ACCESSIBILITY.md</code>. The public
+							<code>/accessibility</code> page states the target and tells visitors how to report a
+							barrier.
+						</p>
 						<p>
 							Coverage guidance in repository docs is mixed: several files reference 90 percent,
 							while AI assistant workflow instructions enforce 95 percent as a stricter floor. For
@@ -2717,8 +2733,8 @@ npm run deploy`
 		align-items: center;
 		gap: var(--spacing-sm);
 		padding: var(--spacing-sm) var(--spacing-lg);
-		background-color: var(--color-primary);
-		color: var(--color-background) !important;
+		background-color: var(--color-primary-solid);
+		color: var(--color-on-solid) !important;
 		border-radius: var(--radius-md);
 		font-size: 1rem;
 		font-weight: 600;
@@ -2729,7 +2745,7 @@ npm run deploy`
 	}
 
 	.template-button:hover {
-		background-color: var(--color-primary-hover);
+		background-color: var(--color-primary-solid-hover);
 		transform: translateY(-1px);
 	}
 
@@ -2790,9 +2806,9 @@ npm run deploy`
 	}
 
 	.quickstart-tag--recommended {
-		background-color: var(--color-primary);
+		background-color: var(--color-primary-solid);
 		border-color: var(--color-primary);
-		color: var(--color-background);
+		color: var(--color-on-solid);
 	}
 
 	.quickstart-switcher {
@@ -2827,8 +2843,8 @@ npm run deploy`
 	}
 
 	.switch-button.active {
-		background-color: var(--color-primary);
-		color: var(--color-background);
+		background-color: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		box-shadow: var(--shadow-sm);
 	}
 

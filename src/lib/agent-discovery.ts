@@ -57,6 +57,7 @@ export const SITEMAP_ROUTES: readonly SitemapRoute[] = [
 	{ path: '/contact', changefreq: 'monthly', priority: 0.5 },
 	{ path: '/privacy', changefreq: 'yearly', priority: 0.3 },
 	{ path: '/terms', changefreq: 'yearly', priority: 0.3 },
+	{ path: '/accessibility', changefreq: 'yearly', priority: 0.3 },
 	// Landing pages (docs/SEO_LANDING_PAGES.md). Empty: this site publishes none yet.
 	...landingSitemapRoutes(LANDING)
 ];

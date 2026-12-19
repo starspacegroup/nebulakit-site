@@ -179,6 +179,10 @@ const passwordField = fieldName('password');
 
 **Rule:** Show code with `CodeBlock` from `$lib/ui` (highlighted, copy button, scrolls inside its card), never a bare `<pre><code>`. Its colours are the `--code-*` tokens in [src/app.css](src/app.css), and each needs 4.5:1 on `--color-surface` in both themes (`npm run validate:contrast` checks them). A "Code" toggle is `CodeDisclosure`. See [docs/UI_KIT.md](docs/UI_KIT.md). `/badge` keeps its own highlight.js blocks.
 
+### 16. Accessibility Is Gated (WCAG 2.2 AA)
+
+**Rule:** The target is WCAG 2.2 Level AA. A new page is audited automatically: every route is audited, sampled, or excluded with a reason in `tests/a11y/routes.ts`. `bun run test:a11y` (axe, light and dark, 1280 and 375 px, plus open dialogs, menus and form errors) allows zero violations, and `bun run check` fails on any Svelte a11y warning. A waiver goes in `tests/a11y/allowlist.ts` (one rule, one selector, a reason) or `tests/a11y/svelte-ignores.ts`, never a blanket disable. Add a new dialog, menu or form state to `tests/e2e/accessibility-states.test.ts`. Automation finds only part of WCAG: run the manual checklist. See [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
+
 ---
 
 ## Architecture Notes
