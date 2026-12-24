@@ -22,7 +22,11 @@ import {
 import { checkOrigin, crossSiteResponse, originInputFor } from '$lib/server/origin-guard';
 import { resolveImpersonation } from '$lib/server/impersonation';
 import { withSecurityHeaders } from '$lib/server/security-headers';
-import { cacheHeadersFor, parsePublicCacheSetting } from '$lib/server/public-cache';
+import {
+	cacheHeadersFor,
+	htmlRevalidation,
+	parsePublicCacheSetting
+} from '$lib/server/public-cache';
 import { trackSessionSeen } from '$lib/server/sign-ins';
 import { resolveOwnerStatus } from '$lib/utils/auth-identity';
 import { getAuthSession } from '$lib/utils/db';
@@ -343,6 +347,30 @@ export const securityHeadersHandler: Handle = async ({ event, resolve }) =>
 	withSecurityHeaders(await resolve(event));
 
 /**
+ * Every HTML response without its own Cache-Control must be revalidated (docs/CACHING.md). Sits
+ * outside publicCacheHandler, so it only fills what is still empty.
+ *
+ * Exported for direct unit testing (sequence() needs Kit's request store).
+ */
+export const htmlRevalidateHandler: Handle = async ({ event, resolve }) => {
+	const response = await resolve(event);
+	if (
+		response.headers.has('cache-control') ||
+		!(response.headers.get('content-type') ?? '').startsWith('text/html')
+	)
+		return response;
+	const value = htmlRevalidation(Boolean(event.locals.user));
+	try {
+		response.headers.set('cache-control', value);
+		return response;
+	} catch {
+		const copy = new Response(response.body, response);
+		copy.headers.set('cache-control', value);
+		return copy;
+	}
+};
+
+/**
  * Edge-cache headers for anonymous public pages (public-cache.ts, docs/PUBLIC_PAGE_CACHE.md). Off
  * unless `PUBLIC_PAGE_CACHE` names a route class. Sits just inside the security headers so it sees the
  * final response, including `Set-Cookie` and the `no-store` the markdown variant carries.
@@ -474,6 +502,7 @@ export const originGuardHandler: Handle = async ({ event, resolve }) => {
 // Combine all hooks
 export const handle = sequence(
 	securityHeadersHandler,
+	htmlRevalidateHandler,
 	publicCacheHandler,
 	usageHandler,
 	databaseIdentityHandler,
