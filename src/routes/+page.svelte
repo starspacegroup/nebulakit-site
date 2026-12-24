@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { asset } from '$lib/asset';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
@@ -157,7 +158,7 @@
 	title={site.name}
 	description={site.description}
 	url={site.url}
-	image="/og-image.png"
+	image={asset('/og-image.png')}
 	imageAlt={`${site.name} — ${site.tagline}`}
 	imageWidth={1200}
 	imageHeight={630}
@@ -1599,7 +1600,7 @@
 				<div class="at-shot">
 					<img
 						class="at-img at-img--light"
-						src="/admin-shots/{shot.slug}-light.webp"
+						src={asset(`/admin-shots/${shot.slug}-light.webp`)}
 						alt="The {shot.label} screen of the NebulaKit admin"
 						width="1440"
 						height="900"
@@ -1608,7 +1609,7 @@
 					/>
 					<img
 						class="at-img at-img--dark"
-						src="/admin-shots/{shot.slug}-dark.webp"
+						src={asset(`/admin-shots/${shot.slug}-dark.webp`)}
 						alt="The {shot.label} screen of the NebulaKit admin"
 						width="1440"
 						height="900"
@@ -1641,7 +1642,7 @@
 						<span class="bw-shot">
 							<img
 								class="bw-img bw-img--light"
-								src="/built-with/{entry.slug}-light.webp"
+								src={asset(`/built-with/${entry.slug}-light.webp`)}
 								alt="The {entry.name} home page"
 								width="1280"
 								height="800"
@@ -1650,7 +1651,7 @@
 							/>
 							<img
 								class="bw-img bw-img--dark"
-								src="/built-with/{entry.slug}-dark.webp"
+								src={asset(`/built-with/${entry.slug}-dark.webp`)}
 								alt="The {entry.name} home page"
 								width="1280"
 								height="800"

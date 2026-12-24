@@ -199,6 +199,7 @@ const passwordField = fieldName('password');
   ([docs/AUDIT_LOG.md](docs/AUDIT_LOG.md)); keep `auditHandler` just before `authHandler` in the
   `sequence()` in `src/hooks.server.ts`. Sign-in tracking is opt-in
   ([docs/SIGN_IN_TRACKING.md](docs/SIGN_IN_TRACKING.md)).
+- Name a `static/` file with `asset()` from `$lib/asset`, never by bare path (`docs/CACHING.md`).
 - Every write that authenticates by the session cookie is refused unless it is same-origin
   (`originGuardHandler`, `src/lib/server/origin-guard.ts`). Do not add a route-level opt-out. A new
   machine caller (webhook, cron) goes in `ORIGIN_EXEMPT_PREFIXES` and must not read `locals.user`.

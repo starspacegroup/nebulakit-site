@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { version } from '$app/environment';
+	import { asset } from '$lib/asset';
 	import { site, projectRepoUrl } from '$lib/site.config';
 	import Logo from './Logo.svelte';
 	import { BADGE_BRAND, BADGE_VARIANTS } from '$lib/badge';
@@ -39,12 +41,12 @@
 					target="_blank"
 					rel="noopener noreferrer"
 				>
-					<img src="/starspace-mark.png" alt="" width="16" height="16" />
+					<img src={asset('/starspace-mark.png')} alt="" width="16" height="16" />
 					<span>Built at</span>
 					<b>*Space</b>
 				</a>
 				<a class="starspace-badge" href="/badge">
-					<img src="/badge-mark.svg" alt="" width="16" height="16" />
+					<img src="/badge-mark.svg?v={version}" alt="" width="16" height="16" />
 					<span>{BADGE_VARIANTS.built}</span>
 					<b>{BADGE_BRAND}</b>
 				</a>

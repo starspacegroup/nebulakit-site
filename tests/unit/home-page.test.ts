@@ -392,8 +392,8 @@ describe('Home Page Built With section', () => {
 		const { builtWith } = await import('../../src/lib/built-with');
 		render(Page);
 		for (const entry of builtWith) {
-			const light = document.querySelector(`img[src="/built-with/${entry.slug}-light.webp"]`);
-			const dark = document.querySelector(`img[src="/built-with/${entry.slug}-dark.webp"]`);
+			const light = document.querySelector(`img[src^="/built-with/${entry.slug}-light.webp?v="]`);
+			const dark = document.querySelector(`img[src^="/built-with/${entry.slug}-dark.webp?v="]`);
 			expect(light, entry.slug).toBeTruthy();
 			expect(dark, entry.slug).toBeTruthy();
 			expect(light?.getAttribute('width')).toBe(dark?.getAttribute('width'));

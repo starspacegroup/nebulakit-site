@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { asset } from '$lib/asset';
 	import { page } from '$app/stores';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import { site } from '$lib/site.config';
@@ -114,7 +115,7 @@
 <SharingMeta
 	title="Badge"
 	{description}
-	image="/og-image.png"
+	image={asset('/og-image.png')}
 	imageAlt={`${site.name} — the badge`}
 	imageWidth={1200}
 	imageHeight={630}

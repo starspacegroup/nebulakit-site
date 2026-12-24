@@ -1,3 +1,4 @@
+import { asset } from '$lib/asset';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import Footer from './Footer.svelte';
@@ -158,7 +159,7 @@ describe('Footer', () => {
 	it('should serve the badge mark locally, not from the undeployed badge endpoint', () => {
 		render(Footer);
 		const mark = document.querySelector('.starspace-badge img');
-		expect(mark).toHaveAttribute('src', '/starspace-mark.png');
+		expect(mark).toHaveAttribute('src', asset('/starspace-mark.png'));
 		// Decorative: the accessible name comes from the badge text beside it.
 		expect(mark).toHaveAttribute('alt', '');
 	});
@@ -167,6 +168,9 @@ describe('Footer', () => {
 		render(Footer);
 		const badge = screen.getByRole('link', { name: /built with nebulakit/i });
 		expect(badge).toHaveAttribute('href', '/badge');
-		expect(badge.querySelector('img')).toHaveAttribute('src', '/badge-mark.svg');
+		expect(badge.querySelector('img')).toHaveAttribute(
+			'src',
+			expect.stringMatching(/^\/badge-mark\.svg\?v=./)
+		);
 	});
 });
