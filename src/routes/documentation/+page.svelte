@@ -1388,6 +1388,14 @@ npm run deploy`
 							<code>/cart</code>, or private responses. Setting the flag back to false removes the
 							worker and its caches on the next visit. See <code>docs/OFFLINE.md</code>.
 						</p>
+						<h3 id="new-versions">New versions</h3>
+						<p>
+							After a deploy, open pages move to the new build by themselves: on the next page
+							change, or on return after 30 seconds away. A page with unsaved work, an upload, an
+							open dialog or playing media is never reloaded; it shows an "Update now" notice
+							instead. Declare state no element shows with <code>holdUpdate</code> from
+							<code>src/lib/updates/guards.ts</code>. See <code>docs/UPDATES.md</code>.
+						</p>
 					</section>
 					<section id="commands" class="docs-section">
 						<h2>Core Commands</h2>
