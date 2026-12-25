@@ -51,6 +51,8 @@ test.describe('Homepage', () => {
 test.describe('Theme System', () => {
 	test('should toggle theme', async ({ page }) => {
 		await page.goto('/');
+		// The button does nothing until the page has hydrated.
+		await page.waitForLoadState('networkidle');
 
 		// Wait for hydration to set initial data-theme
 		await page.waitForFunction(() => document.documentElement.hasAttribute('data-theme'), {
@@ -78,6 +80,8 @@ test.describe('Theme System', () => {
 
 	test('should persist theme preference', async ({ page, context }) => {
 		await page.goto('/');
+		// The button does nothing until the page has hydrated.
+		await page.waitForLoadState('networkidle');
 
 		// Wait for hydration to set initial data-theme
 		await page.waitForFunction(() => document.documentElement.hasAttribute('data-theme'), {
