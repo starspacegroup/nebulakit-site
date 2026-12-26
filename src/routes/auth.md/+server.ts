@@ -116,7 +116,7 @@ additional authority.
 Reach the site owner through
 [${origin}/contact](${origin}/contact), or programmatically via
 \`POST ${origin}/api/contact-form-submissions\` (public; may require a Turnstile
-token). See the \`send-a-contact-message\` skill for the full contract.
+token; rate limited per address). See the \`send-a-contact-message\` skill for the full contract.
 `;
 
 	return new Response(body, {

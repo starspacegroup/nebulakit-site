@@ -61,6 +61,16 @@ export const SUBSCRIBE_LIMITS: RequestLimit[] = [
 ];
 
 /**
+ * A contact message (the /contact form and POST /api/contact-form-submissions, one allowance between
+ * them): 5 in ten minutes and 30 in a day from one address. Each one writes a row and mails the owner,
+ * and Turnstile is optional, so this is the only brake on a deployment without it.
+ */
+export const CONTACT_LIMITS: RequestLimit[] = [
+	{ scope: 'contact:10m', max: 5, windowSeconds: 600 },
+	{ scope: 'contact:day', max: 30, windowSeconds: 86_400 }
+];
+
+/**
  * Chat messages and voice sessions, counted per account (not per address). Every one is billed to the
  * site's own OpenAI key and anyone may sign up, so an unmetered account can spend without bound.
  */

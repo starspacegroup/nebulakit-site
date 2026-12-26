@@ -4,6 +4,8 @@ import { createContactFormSubmission } from '$lib/services/contact';
 import { validateContactInput } from '$lib/utils/contact-validation';
 import { sendContactNotice } from '$lib/server/contact-emails';
 import { verifyTurnstile, turnstileEnabled } from '$lib/server/turnstile';
+import { clientAddress } from '$lib/server/login-throttle';
+import { CONTACT_LIMITS, hitLimits, pruneLimits } from '$lib/server/request-limit';
 
 export const load: PageServerLoad = async ({ platform }) => {
 	// Surface the public Turnstile site key so the widget only renders when
@@ -33,6 +35,12 @@ export const actions: Actions = {
 			message: form.get('message')
 		});
 		if (!result.ok) return fail(400, { error: result.error, values });
+
+		const limit = await hitLimits(db, CONTACT_LIMITS, clientAddress(request));
+		if (!limit.allowed) {
+			return fail(429, { error: 'Too many messages. Try again later.', values });
+		}
+		platform?.context?.waitUntil?.(pruneLimits(db));
 
 		const secretKey = platform?.env?.TURNSTILE_SECRET_KEY;
 		if (turnstileEnabled(secretKey)) {
