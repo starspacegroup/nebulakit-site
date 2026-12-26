@@ -2104,6 +2104,10 @@ npm run deploy`
 					<section id="contact-messages" class="docs-section">
 						<h2>Contact Messages</h2>
 						<p>
+							One visitor address can send 5 messages in ten minutes and 30 in a day, through the
+							form and the API together. After that the site asks them to try again later.
+						</p>
+						<p>
 							Set <code>CONTACT_NOTIFY_EMAIL</code> and every new contact message is emailed to that
 							address (once only, through the email log; the visitor is in Reply-To). Without it
 							nothing is sent. On
