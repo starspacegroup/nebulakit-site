@@ -60,6 +60,30 @@ export const SUBSCRIBE_LIMITS: RequestLimit[] = [
 	{ scope: 'subscribe:day', max: 30, windowSeconds: 86_400 }
 ];
 
+/**
+ * A contact message (the /contact form and POST /api/contact-form-submissions, one allowance between
+ * them): 5 in ten minutes and 30 in a day from one address. Each one writes a row and mails the owner,
+ * and Turnstile is optional, so this is the only brake on a deployment without it.
+ */
+export const CONTACT_LIMITS: RequestLimit[] = [
+	{ scope: 'contact:10m', max: 5, windowSeconds: 600 },
+	{ scope: 'contact:day', max: 30, windowSeconds: 86_400 }
+];
+
+/**
+ * Chat messages and voice sessions, counted per account (not per address). Every one is billed to the
+ * site's own OpenAI key and anyone may sign up, so an unmetered account can spend without bound.
+ */
+export const CHAT_LIMITS: RequestLimit[] = [
+	{ scope: 'chat:10m', max: 30, windowSeconds: 600 },
+	{ scope: 'chat:day', max: 200, windowSeconds: 86_400 }
+];
+
+export const VOICE_LIMITS: RequestLimit[] = [
+	{ scope: 'voice:10m', max: 5, windowSeconds: 600 },
+	{ scope: 'voice:day', max: 20, windowSeconds: 86_400 }
+];
+
 /** The start (unix seconds) of the fixed window that `nowMs` falls in. */
 export function windowStart(nowMs: number, windowSeconds: number): number {
 	const seconds = Math.floor(nowMs / 1000);

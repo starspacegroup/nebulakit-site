@@ -393,5 +393,24 @@ describe('ChatInterface Component', () => {
 				});
 			}).not.toThrow();
 		});
+
+		it('shows the limit message when the server refuses with 429', async () => {
+			const { default: ChatInterface } = await import('$lib/components/ChatInterface.svelte');
+			vi.stubGlobal(
+				'fetch',
+				vi.fn(async () =>
+					Response.json({ message: 'You reached the chat limit.' }, { status: 429 })
+				)
+			);
+			render(ChatInterface);
+
+			await fireEvent.input(screen.getByLabelText(/chat message input/i), {
+				target: { value: 'Hello' }
+			});
+			await fireEvent.click(screen.getByRole('button', { name: /send message/i }));
+
+			expect(await screen.findByText('You reached the chat limit.')).toBeTruthy();
+			vi.unstubAllGlobals();
+		});
 	});
 });

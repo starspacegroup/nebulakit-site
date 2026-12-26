@@ -10,6 +10,8 @@ import { sendContactNotice } from '$lib/server/contact-emails';
 import { verifyTurnstile, turnstileEnabled } from '$lib/server/turnstile';
 import { isPiiRevealed, maskName, maskEmail, PII_REVEAL_COOKIE } from '$lib/server/pii-mask';
 import { requirePermission } from '$lib/server/auth-guards';
+import { clientAddress } from '$lib/server/login-throttle';
+import { CONTACT_LIMITS, hitLimits, pruneLimits } from '$lib/server/request-limit';
 
 /**
  * Admin: list contact submissions as JSON (paginated). Guarded to owner/admin;
@@ -44,6 +46,7 @@ export const GET: RequestHandler = async ({ locals, platform, url, cookies }) =>
 /**
  * Public: create a contact submission. Runs the same validation as the page
  * action and enforces Turnstile when it's configured (optional otherwise).
+ * Rate limited per client address, with one allowance shared with the page.
  */
 export const POST: RequestHandler = async ({ request, platform }) => {
 	const db = platform?.env?.DB;
@@ -52,6 +55,15 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
 	const result = validateContactInput(body);
 	if (!result.ok) throw error(400, result.error);
+
+	const limit = await hitLimits(db, CONTACT_LIMITS, clientAddress(request));
+	if (!limit.allowed) {
+		return json(
+			{ message: 'Too many messages from this connection. Please try again later.' },
+			{ status: 429, headers: { 'Retry-After': String(limit.retryAfter) } }
+		);
+	}
+	platform?.context?.waitUntil?.(pruneLimits(db));
 
 	const secretKey = platform?.env?.TURNSTILE_SECRET_KEY;
 	if (turnstileEnabled(secretKey)) {
