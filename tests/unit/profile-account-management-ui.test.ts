@@ -161,6 +161,86 @@ describe('Profile Account Management UI', () => {
 		});
 	});
 
+	async function renderProfile(user: Record<string, unknown> = {}) {
+		const ProfilePage = (await import('../../src/routes/profile/+page.svelte')).default;
+		render(ProfilePage, {
+			props: {
+				data: {
+					...layoutData,
+					user: {
+						id: 'user-1',
+						login: 'user',
+						email: 'primary@example.com',
+						isOwner: false,
+						isAdmin: false,
+						...user
+					},
+					connectedAccounts: [],
+					configuredProviders: { github: true, discord: false },
+					hasPassword: true,
+					loginEmails: ['primary@example.com']
+				}
+			}
+		});
+	}
+
+	async function confirmDelete() {
+		await fireEvent.input(screen.getByLabelText(/your password/i), {
+			target: { value: 'MyPass123!' }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete account…' }));
+		await fireEvent.input(screen.getByLabelText(/type delete to confirm/i), {
+			target: { value: 'DELETE' }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete forever' }));
+	}
+
+	it('deletes the account after the typed confirmation, and leaves the page', async () => {
+		const fetchMock = vi.fn().mockResolvedValueOnce(new Response('{}', { status: 200 }));
+		vi.stubGlobal('fetch', fetchMock);
+		const assign = vi.spyOn(window.location, 'assign').mockImplementation(() => {});
+		await renderProfile();
+
+		await confirmDelete();
+
+		await waitFor(() => expect(assign).toHaveBeenCalledWith('/'));
+		expect(fetchMock).toHaveBeenCalledWith(
+			'/api/auth/account',
+			expect.objectContaining({
+				method: 'DELETE',
+				body: JSON.stringify({ confirm: 'DELETE', password: 'MyPass123!' })
+			})
+		);
+	});
+
+	it('shows why an account was not deleted', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockResolvedValueOnce(
+				new Response(JSON.stringify({ message: 'That password is not correct.' }), {
+					status: 403
+				})
+			)
+		);
+		await renderProfile();
+
+		await confirmDelete();
+
+		await waitFor(() =>
+			expect(screen.getByText('That password is not correct.')).toBeInTheDocument()
+		);
+	});
+
+	it.each([
+		['the owner', { isOwner: true }],
+		['an impersonator', { impersonator: { id: 'adm', login: 'adm' } }],
+		['a simulated user', { isPretend: true }]
+	])('offers no account deletion to %s', async (_name, user) => {
+		await renderProfile(user);
+
+		expect(screen.queryByRole('button', { name: 'Delete account…' })).not.toBeInTheDocument();
+	});
+
 	it('shows connect options for pretend users in dev simulation even when providers are unconfigured', async () => {
 		const ProfilePage = (await import('../../src/routes/profile/+page.svelte')).default;
 

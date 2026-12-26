@@ -41,7 +41,8 @@ encryption key. Set them with `bunx wrangler pages secret put NAME`; locally put
   that cannot be checked on Workers and is refused (the user resets the password).
 - **Throttle.** `/api/auth/login` and `/api/auth/merge` count failures per address and per email
   in KV (`src/lib/server/login-throttle.ts`), on one shared budget: 8 failures in 15 minutes
-  returns 429. It fails open if KV is missing.
+  returns 429. It fails open if KV is missing. Deleting an account asks for the password under the
+  same budget (`docs/ACCOUNT_DELETION.md`).
 - **`?next=`.** `/auth/login?next=/cart` returns to a same-site path after any sign-in
   (`src/lib/utils/after-login.ts`). `//host`, backslashes, control characters and other origins
   are refused.
