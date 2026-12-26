@@ -39,9 +39,9 @@ encryption key. Set them with `bunx wrangler pages secret put NAME`; locally put
   inherit the target's rights), moves authored content to the target and keeps stats access.
 - **Passwords** use PBKDF2 at 100,000 iterations, the most Workers allows. A stored hash above
   that cannot be checked on Workers and is refused (the user resets the password).
-- **Throttle.** `/api/auth/login` counts failures per address and per email in KV
-  (`src/lib/server/login-throttle.ts`): 8 failures in 15 minutes returns 429. It fails open if
-  KV is missing.
+- **Throttle.** `/api/auth/login` and `/api/auth/merge` count failures per address and per email
+  in KV (`src/lib/server/login-throttle.ts`), on one shared budget: 8 failures in 15 minutes
+  returns 429. It fails open if KV is missing.
 - **`?next=`.** `/auth/login?next=/cart` returns to a same-site path after any sign-in
   (`src/lib/utils/after-login.ts`). `//host`, backslashes, control characters and other origins
   are refused.

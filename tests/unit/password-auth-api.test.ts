@@ -63,7 +63,10 @@ describe('Password Auth APIs', () => {
 				}),
 				url: new URL('http://localhost/api/auth/signup')
 			} as any)
-		).rejects.toMatchObject({ status: 400, body: { message: 'The two passwords are not the same.' } });
+		).rejects.toMatchObject({
+			status: 400,
+			body: { message: 'The two passwords are not the same.' }
+		});
 
 		expect(prepare).not.toHaveBeenCalled();
 	});
@@ -600,17 +603,18 @@ describe('Password Auth APIs', () => {
 	it('sets a password for the authenticated user', async () => {
 		const { POST } = await import('../../src/routes/api/auth/password/+server');
 
-		const runMock = vi.fn().mockResolvedValue({ success: true });
+		const batchMock = vi.fn().mockResolvedValue([]);
 		const mockEvent = {
+			cookies: { get: vi.fn().mockReturnValue('this-device') },
 			locals: {
 				user: { id: 'user-1', email: 'user@example.com' }
 			},
 			platform: {
 				env: {
 					DB: {
+						batch: batchMock,
 						prepare: vi.fn().mockImplementation(() => ({
 							bind: vi.fn().mockReturnValue({
-								run: runMock,
 								first: vi.fn().mockResolvedValue({ password_hash: null })
 							})
 						}))
@@ -631,7 +635,7 @@ describe('Password Auth APIs', () => {
 
 		expect(response.status).toBe(200);
 		expect(payload.success).toBe(true);
-		expect(runMock).toHaveBeenCalled();
+		expect(batchMock).toHaveBeenCalledOnce();
 	});
 
 	it('rejects password updates when the user is not authenticated', async () => {
@@ -742,7 +746,10 @@ describe('Password Auth APIs', () => {
 					})
 				})
 			} as any)
-		).rejects.toMatchObject({ status: 400, body: { message: 'The two passwords are not the same.' } });
+		).rejects.toMatchObject({
+			status: 400,
+			body: { message: 'The two passwords are not the same.' }
+		});
 	});
 
 	it('merges another password account into the current user', async () => {

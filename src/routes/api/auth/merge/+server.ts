@@ -1,3 +1,9 @@
+import {
+	clearEmailFailures,
+	clientAddress,
+	isThrottled,
+	recordFailure
+} from '$lib/server/login-throttle';
 import { mergeAccounts } from '$lib/services/account-merge';
 import { verifyPassword } from '$lib/utils/passwords';
 import { getUserAuthState } from '$lib/utils/user-auth-state';
@@ -31,6 +37,14 @@ export const POST: RequestHandler = async ({ locals, platform, request }) => {
 		throw error(400, 'Email and password are required to merge an account.');
 	}
 
+	// This takes another account's password, so it is a second sign-in form. It
+	// shares sign-in's brake and budget (src/lib/server/login-throttle.ts).
+	const kv = platform.env.KV;
+	const ip = clientAddress(request);
+	if (await isThrottled(kv, ip, email)) {
+		throw error(429, 'Too many attempts. Try again in a few minutes.');
+	}
+
 	const sourceUser = await platform.env.DB.prepare(
 		`SELECT u.id, u.email, u.name, u.github_login, u.github_avatar_url, u.is_admin, u.password_hash
 		 FROM users u
@@ -42,6 +56,7 @@ export const POST: RequestHandler = async ({ locals, platform, request }) => {
 		.first<MergeUserRecord>();
 
 	if (!sourceUser?.password_hash) {
+		await recordFailure(kv, ip, email);
 		throw error(401, 'Invalid email or password.');
 	}
 
@@ -51,8 +66,11 @@ export const POST: RequestHandler = async ({ locals, platform, request }) => {
 
 	const isValidPassword = await verifyPassword(password, sourceUser.password_hash);
 	if (!isValidPassword) {
+		await recordFailure(kv, ip, email);
 		throw error(401, 'Invalid email or password.');
 	}
+	// Only this account's count: the address may be guessing at other accounts too.
+	await clearEmailFailures(kv, email);
 
 	await mergeAccounts(platform.env.DB as any, sourceUser.id, locals.user.id);
 
