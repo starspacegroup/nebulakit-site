@@ -60,6 +60,20 @@ export const SUBSCRIBE_LIMITS: RequestLimit[] = [
 	{ scope: 'subscribe:day', max: 30, windowSeconds: 86_400 }
 ];
 
+/**
+ * Chat messages and voice sessions, counted per account (not per address). Every one is billed to the
+ * site's own OpenAI key and anyone may sign up, so an unmetered account can spend without bound.
+ */
+export const CHAT_LIMITS: RequestLimit[] = [
+	{ scope: 'chat:10m', max: 30, windowSeconds: 600 },
+	{ scope: 'chat:day', max: 200, windowSeconds: 86_400 }
+];
+
+export const VOICE_LIMITS: RequestLimit[] = [
+	{ scope: 'voice:10m', max: 5, windowSeconds: 600 },
+	{ scope: 'voice:day', max: 20, windowSeconds: 86_400 }
+];
+
 /** The start (unix seconds) of the fixed window that `nowMs` falls in. */
 export function windowStart(nowMs: number, windowSeconds: number): number {
 	const seconds = Math.floor(nowMs / 1000);
