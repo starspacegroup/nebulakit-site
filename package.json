@@ -89,7 +89,7 @@
 		"@auth/sveltekit": "^1.5.0",
 		"@tiptap/core": "^2.27.2",
 		"@tiptap/extension-image": "^2.27.2",
-		"@tiptap/extension-link": "^2.27.2",
+		"@tiptap/extension-link": "^3.35.2",
 		"@tiptap/extension-placeholder": "^2.27.2",
 		"@tiptap/pm": "^2.27.2",
 		"@tiptap/starter-kit": "^2.27.2",
