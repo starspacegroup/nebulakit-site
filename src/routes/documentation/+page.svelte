@@ -1960,12 +1960,12 @@ npm run deploy`
 							<code>object</code>
 							embeds, a foreign <code>base</code> and framing by other sites. Static files get the
 							same headers from
-							<code>_headers</code>. Password sign-in is throttled per address and per email.
-							Sign-up is limited to 5 accounts in ten minutes and 20 a day per address, counted
-							before the password is hashed. After signing in, <code>?next=</code> returns you to a
-							same-site path and never to another host. The Markdown variant of a page is never
-							cached, and <code>/media</code> answers byte ranges so video plays in Safari, and
-							answers a conditional request (weak, listed or <code>*</code>
+							<code>_headers</code>. Password sign-in and account merging are throttled per address
+							and per email. Sign-up is limited to 5 accounts in ten minutes and 20 a day per
+							address, counted before the password is hashed. After signing in, <code>?next=</code>
+							returns you to a same-site path and never to another host. The Markdown variant of a page
+							is never cached, and <code>/media</code> answers byte ranges so video plays in Safari,
+							and answers a conditional request (weak, listed or <code>*</code>
 							<code>If-None-Match</code>) with a 304 that repeats the cache header. See
 							<code>docs/SECURITY.md</code>.
 						</p>
