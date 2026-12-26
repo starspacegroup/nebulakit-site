@@ -665,6 +665,10 @@ npm run deploy`
 									</li>
 									<li>Chat route becomes your primary AI surface once a provider is configured.</li>
 									<li>
+										Each account can send 30 chat messages in 10 minutes and 200 in a day, and start
+										5 voice sessions in 10 minutes and 20 in a day.
+									</li>
+									<li>
 										Command palette can expose AI-related navigation when providers are available.
 									</li>
 								</ul>
@@ -1501,13 +1505,12 @@ npm run deploy`
 						<p>
 							The accessibility gate targets WCAG 2.2 Level AA. <code>bun run test:a11y</code> runs
 							axe-core over every route in light and dark themes at 1280 and 375 px wide, plus open
-							dialogs, menus, toasts and form errors, and checks focus, target size, reflow, and text
-							spacing. A new page is covered automatically; one that cannot be visited needs a reason
-							in <code>tests/a11y/routes.ts</code>. Automated checks find only part of WCAG, so the
-							gate comes with a written manual checklist (keyboard, screen reader, zoom, forced
-							colours, reduced motion). See <code>docs/ACCESSIBILITY.md</code>. The public
-							<code>/accessibility</code> page states the target and tells visitors how to report a
-							barrier.
+							dialogs, menus, toasts and form errors, and checks focus, target size, reflow, and
+							text spacing. A new page is covered automatically; one that cannot be visited needs a
+							reason in <code>tests/a11y/routes.ts</code>. Automated checks find only part of WCAG,
+							so the gate comes with a written manual checklist (keyboard, screen reader, zoom,
+							forced colours, reduced motion). See <code>docs/ACCESSIBILITY.md</code>. The public
+							<code>/accessibility</code> page states the target and tells visitors how to report a barrier.
 						</p>
 						<p>
 							Coverage guidance in repository docs is mixed: several files reference 90 percent,
@@ -1957,12 +1960,12 @@ npm run deploy`
 							<code>object</code>
 							embeds, a foreign <code>base</code> and framing by other sites. Static files get the
 							same headers from
-							<code>_headers</code>. Password sign-in is throttled per address and per email.
-							Sign-up is limited to 5 accounts in ten minutes and 20 a day per address, counted
-							before the password is hashed. After signing in, <code>?next=</code> returns you to a
-							same-site path and never to another host. The Markdown variant of a page is never
-							cached, and <code>/media</code> answers byte ranges so video plays in Safari, and
-							answers a conditional request (weak, listed or <code>*</code>
+							<code>_headers</code>. Password sign-in and account merging are throttled per address
+							and per email. Sign-up is limited to 5 accounts in ten minutes and 20 a day per
+							address, counted before the password is hashed. After signing in, <code>?next=</code>
+							returns you to a same-site path and never to another host. The Markdown variant of a page
+							is never cached, and <code>/media</code> answers byte ranges so video plays in Safari,
+							and answers a conditional request (weak, listed or <code>*</code>
 							<code>If-None-Match</code>) with a 304 that repeats the cache header. See
 							<code>docs/SECURITY.md</code>.
 						</p>
@@ -2063,8 +2066,8 @@ npm run deploy`
 							the database on every request: demote them and the impersonation ends on the next
 							click. The borrowed session holds only the areas the actor also holds. A banner with a
 							<strong>Stop impersonating</strong>
-							button stays on screen; start, stop and refused attempts are written to the audit log
-							under the real actor. Endpoints: <code>/api/admin/users/[id]/impersonate</code> and
+							button stays on screen; start, stop and refused attempts are written to the audit log under
+							the real actor. Endpoints: <code>/api/admin/users/[id]/impersonate</code> and
 							<code>/api/auth/impersonation/stop</code> (POST, JSON only). Details:
 							<code>docs/IMPERSONATION.md</code>.
 						</p>
@@ -2100,6 +2103,10 @@ npm run deploy`
 					</section>
 					<section id="contact-messages" class="docs-section">
 						<h2>Contact Messages</h2>
+						<p>
+							One visitor address can send 5 messages in ten minutes and 30 in a day, through the
+							form and the API together. After that the site asks them to try again later.
+						</p>
 						<p>
 							Set <code>CONTACT_NOTIFY_EMAIL</code> and every new contact message is emailed to that
 							address (once only, through the email log; the visitor is in Reply-To). Without it
@@ -2302,10 +2309,10 @@ npm run deploy`
 									A site that has never issued one answers 401 to every request.
 								</p>
 								<p>
-									<strong>Add to StarSpace Dashboard</strong> does the issuing and the hand-off in one click:
-									it sends this tab to the dashboard with the site, token, and name in the URL fragment (never
-									the query string, so no server log or Referer sees it). It replaces the current token, and the
-									dashboard asks you to confirm before it connects.
+									<strong>Add to StarSpace Dashboard</strong> does the issuing and the hand-off in one
+									click: it sends this tab to the dashboard with the site, token, and name in the URL
+									fragment (never the query string, so no server log or Referer sees it). It replaces
+									the current token, and the dashboard asks you to confirm before it connects.
 								</p>
 							</div>
 							<div class="callout-card">

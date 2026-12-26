@@ -1,3 +1,4 @@
+import { VOICE_LIMITS, hitLimits, pruneLimits } from '$lib/server/request-limit';
 import { createRealtimeSession, getEnabledOpenAIKey } from '$lib/services/openai-chat';
 import type { RequestEvent } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
@@ -22,6 +23,18 @@ export async function POST({ request, platform, locals }: RequestEvent) {
 		// Check if voice chat is enabled
 		if (!aiKey.voiceEnabled) {
 			throw error(403, 'Voice chat is not enabled');
+		}
+
+		const db = platform?.env?.DB;
+		if (db) {
+			const limit = await hitLimits(db, VOICE_LIMITS, locals.user.id);
+			if (!limit.allowed) {
+				return json(
+					{ message: 'You reached the voice chat limit. Try again later.' },
+					{ status: 429, headers: { 'Retry-After': String(limit.retryAfter) } }
+				);
+			}
+			platform.context?.waitUntil?.(pruneLimits(db));
 		}
 
 		// Use configured voice model or default

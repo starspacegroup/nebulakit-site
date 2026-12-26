@@ -152,6 +152,12 @@
 				body: JSON.stringify({ messages: $currentMessages, model: selectedModel })
 			});
 
+			if (response.status === 429) {
+				const { message } = (await response.json()) as { message: string };
+				chatHistoryStore.addMessage(conversationId, { role: 'assistant', content: message });
+				return;
+			}
+
 			if (!response.ok) {
 				throw new Error('Failed to send message');
 			}
@@ -241,6 +247,11 @@
 			});
 
 			if (!response.ok) {
+				if (response.status === 429) {
+					const { message } = (await response.json()) as { message: string };
+					void alertDialog(message);
+					return;
+				}
 				if (response.status === 403) {
 					// Voice chat not enabled
 					voiceAvailable = false;

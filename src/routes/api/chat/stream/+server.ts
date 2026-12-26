@@ -1,3 +1,4 @@
+import { CHAT_LIMITS, hitLimits, pruneLimits } from '$lib/server/request-limit';
 import {
 	formatMessagesForOpenAI,
 	getEnabledOpenAIKey,
@@ -5,7 +6,7 @@ import {
 } from '$lib/services/openai-chat';
 import { calculateCost, getModelDisplayName } from '$lib/utils/cost';
 import type { RequestEvent } from '@sveltejs/kit';
-import { error } from '@sveltejs/kit';
+import { error, json } from '@sveltejs/kit';
 
 /**
  * POST /api/chat/stream
@@ -31,6 +32,19 @@ export async function POST({ request, platform, locals }: RequestEvent) {
 		const aiKey = await getEnabledOpenAIKey(platform!);
 		if (!aiKey) {
 			throw error(503, 'No OpenAI API key configured');
+		}
+
+		// Counted per account, and only for a request that would be billed
+		const db = platform?.env?.DB;
+		if (db) {
+			const limit = await hitLimits(db, CHAT_LIMITS, locals.user.id);
+			if (!limit.allowed) {
+				return json(
+					{ message: 'You reached the chat limit. Try again later.' },
+					{ status: 429, headers: { 'Retry-After': String(limit.retryAfter) } }
+				);
+			}
+			platform.context?.waitUntil?.(pruneLimits(db));
 		}
 
 		// Use requested model or default to gpt-4o
