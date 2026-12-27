@@ -284,7 +284,7 @@ describe('Admin Users API', () => {
 				id: '2',
 				email: 'user@test.com'
 			});
-			mockPlatform.env.DB.run.mockResolvedValueOnce({ success: true });
+			mockPlatform.env.DB.batch = vi.fn().mockResolvedValueOnce([{ meta: { changes: 1 } }]);
 
 			const { DELETE } = await import('../../src/routes/api/admin/users/[id]/+server.js');
 			const response = await DELETE({
