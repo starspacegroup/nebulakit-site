@@ -8,14 +8,14 @@ this file says what is built.
 
 ## What a user does
 
-| Where                      | What                                                                                            |
-| -------------------------- | ----------------------------------------------------------------------------------------------- |
-| `/wishlists`               | Their lists; make a new one.                                                                    |
-| `/wishlists/[id]`          | Share link (copy, stop sharing), address, name and country shown to buyers, surprise mode, items. |
-| `/cart`                    | "Save this cart as a wishlist".                                                                 |
-| `/wishlists`               | "Make a wishlist from this order" for each of their recent paid orders (verified email only).   |
-| `/shop/[slug]`             | "Add to a wishlist", with size and colour.                                                      |
-| `/w/[token]` (anyone)      | The shared list; pick items and quantities, enter an email, a name (or anonymous) and a message. |
+| Where                 | What                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------- |
+| `/wishlists`          | Their lists; make a new one.                                                                      |
+| `/wishlists/[id]`     | Share link (copy, stop sharing), address, name and country shown to buyers, surprise mode, items. |
+| `/cart`               | "Save this cart as a wishlist".                                                                   |
+| `/wishlists`          | "Make a wishlist from this order" for each of their recent paid orders (verified email only).     |
+| `/shop/[slug]`        | "Add to a wishlist", with size and colour.                                                        |
+| `/w/[token]` (anyone) | The shared list; pick items and quantities, enter an email, a name (or anonymous) and a message.  |
 
 In the list manager an item can be added from a menu or by pasting a link to a product page of this
 shop (`/shop/blue-tee`, with or without the site name in front); the server looks the slug up in its
@@ -105,6 +105,9 @@ Limits: 25 lists per user, 200 items per list, 10 addresses per user, quantity 1
   So "make a wishlist from this order" lists orders only when the account's email is verified
   (`users.email_verified_at`), compares it case-insensitively, and skips gift orders and orders
   that are not paid. Another account cannot pull someone else's order by id (a 404).
+- Merging two accounts moves lists, saved addresses, auction bids and wins to the account that
+  stays (`src/lib/services/account-merge.ts`). A new table that names a user must be added to the
+  merge or to the kept list in `tests/unit/account-merge-ownership.test.ts`.
 - Agents: `/.well-known/agent-skills/buy-a-gift-from-a-wishlist/SKILL.md` describes the two public
   gift routes. It names no route that needs a session; the chat assistant has no tool calls to
   hang wishlist actions on, so a skill is the honest agent surface.

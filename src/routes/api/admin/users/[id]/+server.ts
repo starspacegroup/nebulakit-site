@@ -1,5 +1,6 @@
 import { actorRole, loadTarget, rankOf } from '$lib/server/admin-target';
 import { requirePermission } from '$lib/server/auth-guards';
+import { eraseAccount } from '$lib/services/account-delete';
 import {
 	canEditPermissions,
 	DEFAULT_ADMIN_PERMISSIONS,
@@ -164,8 +165,7 @@ export const DELETE: RequestHandler = async ({ platform, locals, params }) => {
 			throw error(403, decision.reason ?? 'Not allowed');
 		}
 
-		// Delete user (cascades to sessions, oauth_accounts and permissions)
-		await db.prepare('DELETE FROM users WHERE id = ?').bind(userId).run();
+		await eraseAccount(db, userId);
 
 		return json({
 			success: true,

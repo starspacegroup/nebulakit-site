@@ -156,6 +156,7 @@ All three fields are required. Values are trimmed before checking.
 | ------ | ------------------------------------------------------------- |
 | \`201\`  | Stored. Body is \`{ "submission": { ... } }\`.                   |
 | \`400\`  | Validation failed, or the bot check was rejected.              |
+| \`429\`  | Too many messages from this connection. Honour \`Retry-After\`. |
 | \`500\`  | The site's database binding is unavailable.                    |
 
 ## Bot protection

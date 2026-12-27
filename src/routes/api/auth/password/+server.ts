@@ -1,9 +1,10 @@
+import { changePasswordHash } from '$lib/utils/db';
 import { hashPassword, validatePassword } from '$lib/utils/passwords';
 import { getUserAuthState } from '$lib/utils/user-auth-state';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
-export const POST: RequestHandler = async ({ locals, platform, request }) => {
+export const POST: RequestHandler = async ({ cookies, locals, platform, request }) => {
 	if (!locals.user) {
 		throw error(401, 'Unauthorized');
 	}
@@ -31,11 +32,7 @@ export const POST: RequestHandler = async ({ locals, platform, request }) => {
 
 	const passwordHash = await hashPassword(password);
 
-	await platform.env.DB.prepare(
-		'UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
-	)
-		.bind(passwordHash, locals.user.id)
-		.run();
+	await changePasswordHash(platform.env.DB, locals.user.id, passwordHash, cookies.get('session'));
 
 	const authState = await getUserAuthState(
 		platform.env.DB as any,
@@ -43,5 +40,9 @@ export const POST: RequestHandler = async ({ locals, platform, request }) => {
 		locals.user.email
 	);
 
-	return json({ success: true, message: 'Password updated.', ...authState });
+	return json({
+		success: true,
+		message: 'Password updated. All other devices are signed out.',
+		...authState
+	});
 };

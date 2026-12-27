@@ -35,8 +35,9 @@ interface D1Result<T = unknown> {
  * 3. Transfers all chat_messages from source to target
  * 4. Deletes the source user's sessions (a browser signed in as the source must
  *    not inherit the target's privileges), and keeps content authorship
- * 5. Updates target user's admin status if source was admin
- * 6. Deletes the source user
+ * 5. Transfers wishlists, saved addresses, auction bids, leads and wins
+ * 6. Updates target user's admin status if source was admin
+ * 7. Deletes the source user
  *
  * @param db - The D1 database instance
  * @param sourceUserId - The user ID being merged FROM (will be deleted)
@@ -100,6 +101,21 @@ export async function mergeAccounts(
 			.prepare('UPDATE content_items SET author_id = ? WHERE author_id = ?')
 			.bind(targetUserId, sourceUserId)
 	);
+
+	// Wishlists, saved addresses and auction standing name their user without a
+	// foreign key, so nothing else would move them: the lists would stay live with
+	// no owner, and a won auction could not be paid.
+	for (const sql of [
+		'UPDATE wishlist_addresses SET owner_id = ? WHERE owner_id = ?',
+		'UPDATE wishlists SET owner_id = ? WHERE owner_id = ?',
+		// The version bump makes a bid already in flight read the auction again,
+		// rather than write the deleted account back as its leader.
+		'UPDATE commerce_auctions SET leader_id = ?, version = version + 1 WHERE leader_id = ?',
+		'UPDATE commerce_auctions SET winner_id = ? WHERE winner_id = ?',
+		'UPDATE commerce_auction_bids SET bidder_id = ? WHERE bidder_id = ?'
+	]) {
+		statements.push(db.prepare(sql).bind(targetUserId, sourceUserId));
+	}
 
 	// Transfer existing aliases to the target account.
 	statements.push(
