@@ -136,9 +136,15 @@
 			<h2>Data Retention</h2>
 			<p>
 				We retain your data for as long as your account is active or as needed to provide the
-				Service. You can delete your account at any time through your profile settings. Upon account
-				deletion, we will delete or anonymize your personal data within a reasonable timeframe,
-				except where retention is required by law.
+				Service. You can delete your account in your profile settings. If you lead or won an
+				auction, you can delete it after that auction is settled and paid. Deletion removes your
+				sign-in details, chat history, wishlists and saved addresses at once, and makes your auction
+				bids anonymous.
+			</p>
+			<p>
+				We keep records of orders, contact messages you sent, and our security log of administrator
+				actions. Newsletter and waitlist sign-ups are separate from your account; use the
+				unsubscribe link or contact us to remove them.
 			</p>
 		</section>
 

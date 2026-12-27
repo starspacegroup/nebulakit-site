@@ -233,6 +233,28 @@ export async function deleteSession(db: D1Database, sessionToken: string): Promi
 }
 
 /**
+ * Store a new password hash and, in the same transaction, sign out every other
+ * session of the account and drop any reset link still in a mailbox. Whoever
+ * held the old password keeps nothing. `keepToken` is the cookie of the person
+ * making the change, so they stay signed in.
+ */
+export async function changePasswordHash(
+	db: D1Database,
+	userId: string,
+	passwordHash: string,
+	keepToken: string | undefined
+): Promise<void> {
+	const keepId = keepToken ? await hashSessionToken(keepToken) : '';
+	await db.batch([
+		db
+			.prepare('UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+			.bind(passwordHash, userId),
+		db.prepare('DELETE FROM sessions WHERE user_id = ? AND id <> ?').bind(userId, keepId),
+		db.prepare('DELETE FROM password_reset_tokens WHERE user_id = ?').bind(userId)
+	]);
+}
+
+/**
  * Delete expired sessions and return how many went. Called daily by the `prune-audit` scheduled
  * job (`src/lib/server/scheduler/jobs/prune-audit.ts`); an expired row is already refused at
  * lookup, so this only keeps the table from growing.

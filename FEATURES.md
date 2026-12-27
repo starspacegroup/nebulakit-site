@@ -192,6 +192,7 @@ const response = await fetch('/api/chat', {
 - SSO with GitHub
 - Account linking ready
 - Session management
+- A password change or reset signs out every other session and voids pending reset links
 
 ### Components
 
