@@ -75,6 +75,9 @@ address first.
 An auction closes once and has one order. The sweep is safe to retry, and it
 also repairs a sold auction whose order was never created.
 
+Opening the auction list (`/auctions`) runs the same sweep, with the same pricing
+and emails, so a sale the list notices first is billed like any other.
+
 ### Unpaid winners and relisting
 
 With a payment window, the sweep does two more things. About a day before the
