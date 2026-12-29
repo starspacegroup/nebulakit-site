@@ -76,7 +76,11 @@ An auction closes once and has one order. The sweep is safe to retry, and it
 also repairs a sold auction whose order was never created.
 
 Opening the auction list (`/auctions`) runs the same sweep, with the same pricing
-and emails, so a sale the list notices first is billed like any other.
+and emails, so a sale the list notices first is billed like any other. If a sweep
+stops after making the order, or the email provider refuses the "You won" email,
+the next sweep from either place sends it. A refused email is tried up to 10
+times, at least 10 minutes apart, while the order is unpaid and the sale is under
+3 days old.
 
 ### Unpaid winners and relisting
 

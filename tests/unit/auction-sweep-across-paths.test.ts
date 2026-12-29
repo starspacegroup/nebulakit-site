@@ -21,7 +21,10 @@ beforeEach(() => {
 		return new Response(JSON.stringify({ id: 'p' }), { status: 200 });
 	});
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
+});
 
 /** The same database, with each call held back a chosen number of ticks, to vary who gets there first. */
 function jittered(db: D1Database, delays: number[]): D1Database {
@@ -120,6 +123,47 @@ async function both(db: D1Database, how: Meeting) {
 
 const recipients = () => sent.map((m) => m.to).sort();
 
+/** The same database, dead from the moment an order is attached to its auction: a sweep cut off there. */
+function cutAfterOrder(db: D1Database): D1Database {
+	let dead = false;
+	const guard = () => {
+		if (dead) throw new Error('cut off');
+	};
+	const statement = (raw: any, sql: string): any => ({
+		raw,
+		bind: (...args: unknown[]) => statement(raw.bind(...args), sql),
+		first: async (column?: string) => (guard(), raw.first(column)),
+		all: async () => (guard(), raw.all()),
+		run: async () => {
+			guard();
+			const result = await raw.run();
+			if (sql.includes('SET order_id')) dead = true;
+			return result;
+		}
+	});
+	return {
+		prepare: (sql: string) => statement(db.prepare(sql), sql),
+		batch: async (all: any[]) => (guard(), db.batch(all.map((s) => s.raw)))
+	} as unknown as D1Database;
+}
+
+/** Let the pause between two tries of a refused email pass. */
+const pausePasses = (db: D1Database) =>
+	db.prepare("UPDATE email_log SET created_at = datetime(created_at, '-1 hour')").run();
+
+const sweepers = { list, job };
+const orders: ['list' | 'job', 'list' | 'job'][] = [
+	['list', 'job'],
+	['job', 'list']
+];
+const winner = ['u0@x.test'];
+
+/** Everything the provider is asked to send is refused. */
+const refuseAll = () => {
+	vi.spyOn(console, 'error').mockImplementation(() => {});
+	vi.stubGlobal('fetch', async () => new Response('down', { status: 500 }));
+};
+
 describe('the auction list and the scheduled job meeting on the same auctions', () => {
 	it('bill and tell each winner, remind them, and lapse them exactly once', async () => {
 		await fc.assert(
@@ -152,4 +196,48 @@ describe('the auction list and the scheduled job meeting on the same auctions', 
 			{ numRuns: 40 }
 		);
 	}, 60_000);
+
+	it.each(orders)(
+		'%s is cut off after making the order: %s still tells the winner, once',
+		async (first, second) => {
+			const db = await ended(1);
+			await expect(sweepers[first](cutAfterOrder(db))).rejects.toThrow('cut off');
+			expect(await liveOrders(db)).toEqual(winner);
+			expect(recipients()).toEqual([]);
+
+			for (const sweeper of [second, first, second]) await sweepers[sweeper](db);
+			expect(recipients()).toEqual(winner);
+			expect(await liveOrders(db)).toEqual(winner);
+		}
+	);
+
+	it.each(orders)(
+		'the provider refuses the email from %s: %s still tells the winner, once',
+		async (first, second) => {
+			const db = await ended(1);
+			const working = globalThis.fetch;
+			refuseAll();
+			await sweepers[first](db);
+			vi.stubGlobal('fetch', working);
+			// Not at once: a page view must not hammer a provider that is down.
+			await sweepers[second](db);
+			expect(recipients()).toEqual([]);
+
+			await pausePasses(db);
+			for (const sweeper of [second, first, second]) await sweepers[sweeper](db);
+			expect(recipients()).toEqual(winner);
+			expect(await liveOrders(db)).toEqual(winner);
+		}
+	);
+
+	it('stops trying an email that is always refused', async () => {
+		const db = await ended(1);
+		refuseAll();
+		for (let n = 0; n < 15; n++) {
+			await job(db);
+			await pausePasses(db);
+		}
+		const tries = await db.prepare('SELECT COUNT(*) AS n FROM email_log').first<number>('n');
+		expect(tries).toBe(10);
+	});
 });

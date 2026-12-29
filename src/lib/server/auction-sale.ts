@@ -14,10 +14,38 @@ import { auctionPricing } from './auction-pricing';
 import type { CommerceEnv } from './site-info';
 
 /**
+ * Winners with an unpaid order and no win email: the sweep that made the order
+ * was cut off before it sent one (a visitor who left the page), or the provider
+ * refused it. A refused email waits 10 minutes between tries and gets 10, so page
+ * views never hammer a provider that is down. `skipped` (email not set up) counts
+ * as done, and a sale older than 3 days is left alone: that news is too late.
+ */
+async function untoldWinners(db: D1Database, limit: number): Promise<string[]> {
+	const rows = await db
+		.prepare(
+			`SELECT a.id FROM commerce_auctions a JOIN commerce_orders o ON o.id = a.order_id
+			 WHERE a.status = 'sold' AND o.status = 'pending'
+			   AND a.settled_at > datetime('now', '-3 days')
+			   AND NOT EXISTS (
+			     SELECT 1 FROM email_log e
+			     WHERE e.related_type = 'auction' AND e.related_id = a.id AND e.template = 'auction-won'
+			       AND (e.status <> 'failed' OR e.created_at > datetime('now', '-10 minutes')))
+			   AND (
+			     SELECT COUNT(*) FROM email_log e
+			     WHERE e.related_type = 'auction' AND e.related_id = a.id AND e.template = 'auction-won') < 10
+			 ORDER BY a.settled_at LIMIT ?`
+		)
+		.bind(limit)
+		.all<{ id: string }>();
+	return rows.results.map((row) => row.id);
+}
+
+/**
  * The whole sweep: close what has ended, make the orders, lapse the unpaid, and
  * send the emails for each step. Each step happens once, so whoever runs it owns
  * the pricing and the mail: the scheduled job and the auction list both call
- * this, never `settleDueAuctions` alone.
+ * this, never `settleDueAuctions` alone. The win email does not depend on being
+ * the sweep that made the order: any later one sends it if it never went out.
  */
 export async function sweepAuctions(
 	db: D1Database,
@@ -26,7 +54,8 @@ export async function sweepAuctions(
 	options: { now?: number; limit?: number } = {}
 ): Promise<SettleReport> {
 	const report = await settleDueAuctions(db, { ...options, pricing: auctionPricing(env) });
-	for (const id of report.ordered) {
+	const untold = await untoldWinners(db, options.limit ?? 100);
+	for (const id of new Set([...report.ordered, ...untold])) {
 		const auction = await getAuction(db, id);
 		const order = auction?.orderId ? await getOrder(db, auction.orderId) : null;
 		if (auction && order) await mailWinner(mail, auction, order);
