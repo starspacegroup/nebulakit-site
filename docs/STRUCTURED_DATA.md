@@ -24,8 +24,9 @@ the `blog` type, Article otherwise, tags as keywords), `/shop` (CollectionPage +
 `/shop/[slug]` (ItemPage + Product + Offer), `/auctions` (CollectionPage + ItemList of the open
 auctions; recently sold ones are not listed) and `/auctions/[slug]` (ItemPage named after the item,
 with a breadcrumb; no Product or Offer, since a live auction's price is not a fixed offer). Every
-other page gets the default graph (Organization, WebSite, WebPage). Builder pages (`/p/[slug]`) are
-not wired yet.
+other page gets the default graph (Organization, WebSite, WebPage). That includes builder pages
+(`/p/[slug]`), whose description is their first paragraph (`src/lib/seo/page-description.ts`), cut to
+160 characters.
 
 ## Rules
 
