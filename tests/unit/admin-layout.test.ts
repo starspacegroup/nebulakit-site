@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * TDD: Tests for admin access control
  */
 
+const ADMIN = { user: { isAdmin: true } };
+
 describe('Admin Layout Server Load', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -95,6 +97,7 @@ describe('Admin Dashboard Page Server Load', () => {
 
 			const { load } = await import('../../src/routes/admin/+page.server');
 			const result = (await load({
+				locals: ADMIN,
 				platform: mockPlatform
 			} as any)) as {
 				setupInfo: {
@@ -116,6 +119,7 @@ describe('Admin Dashboard Page Server Load', () => {
 		it('should return empty setup info when KV not available', async () => {
 			const { load } = await import('../../src/routes/admin/+page.server');
 			const result = (await load({
+				locals: ADMIN,
 				platform: {}
 			} as any)) as {
 				setupInfo: {
@@ -132,14 +136,17 @@ describe('Admin Dashboard Page Server Load', () => {
 
 		it('returns the sign-up and sign-in access policy for the dashboard form', async () => {
 			const { load } = await import('../../src/routes/admin/+page.server');
-			const open = (await load({ platform: {} } as any)) as {
+			const open = (await load({ locals: ADMIN, platform: {} } as any)) as {
 				access: { allowSignups: boolean; loginAllowlist: string[]; pinnedByEnvironment: boolean };
 			};
 			expect(open.access.allowSignups).toBe(true);
 			expect(open.access.loginAllowlist).toEqual([]);
 			expect(open.access.pinnedByEnvironment).toBe(false);
 
-			const pinned = (await load({ platform: { env: { ALLOW_SIGNUPS: 'false' } } } as any)) as {
+			const pinned = (await load({
+				locals: ADMIN,
+				platform: { env: { ALLOW_SIGNUPS: 'false' } }
+			} as any)) as {
 				access: { allowSignups: boolean; pinnedByEnvironment: boolean };
 			};
 			expect(pinned.access.pinnedByEnvironment).toBe(true);
@@ -156,6 +163,7 @@ describe('Admin Dashboard Page Server Load', () => {
 
 			const { load } = await import('../../src/routes/admin/+page.server');
 			const result = (await load({
+				locals: ADMIN,
 				platform: mockPlatform
 			} as any)) as { setupInfo: { hasOAuthConfig: boolean } };
 
@@ -177,6 +185,7 @@ describe('Admin Dashboard Page Server Load', () => {
 
 			const { load } = await import('../../src/routes/admin/+page.server');
 			const result = (await load({
+				locals: ADMIN,
 				platform: mockPlatform
 			} as any)) as { setupInfo: { hasOAuthConfig: boolean; adminId: string | null } };
 
