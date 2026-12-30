@@ -391,6 +391,12 @@ export const AUDIT_RULES: Record<string, AuditRule> = {
 		targetType: 'api_key',
 		summary: 'Revoked a site API key'
 	},
+	'ACTION /admin/orders/[id]?/status': {
+		action: 'order.update',
+		targetType: 'order',
+		summary: 'Updated an order',
+		param: 'id'
+	},
 	'ACTION /admin/pages?/create': {
 		action: 'page.create',
 		targetType: 'page',

@@ -284,8 +284,10 @@ npm run deploy`
 								<a
 									href="https://github.com/new?template_name=NebulaKit&template_owner=starspacegroup"
 									target="_blank"
-									rel="noopener noreferrer">Create your repository from the template</a
-								>, then clone it.
+									rel="noopener noreferrer"
+								>
+									Create your repository from the template
+								</a>, then clone it.
 							</li>
 							<li>
 								Open the folder in your agent. It should read <code>AGENTS.md</code> first. That
@@ -371,34 +373,35 @@ npm run deploy`
 									<tr><th scope="col">Scope</th><th scope="col">Lets the key</th></tr>
 								</thead>
 								<tbody>
-									<tr><td><code>site:read</code></td><td>Read site information and updates.</td></tr
-									>
-									<tr
-										><td><code>pages:read</code>, <code>pages:write</code></td><td
-											>Read, create, edit and publish builder pages, and read revisions.</td
-										></tr
-									>
-									<tr
-										><td><code>products:read</code>, <code>products:write</code></td><td
-											>See archived products, and create, edit and delete products. The public
-											catalog of active products needs no key.</td
-										></tr
-									>
-									<tr
-										><td><code>pricing:read</code>, <code>pricing:write</code></td><td
-											>Read or change regional pricing.</td
-										></tr
-									>
-									<tr
-										><td><code>orders:read</code>, <code>orders:write</code></td><td
-											>Read orders (this includes customers' addresses) or move an order's status.</td
-										></tr
-									>
-									<tr
-										><td><code>site:admin</code></td><td
-											>Everything. Only owners can grant it; avoid it for agents.</td
-										></tr
-									>
+									<tr>
+										<td><code>site:read</code></td><td>Read site information and updates.</td>
+									</tr>
+									<tr>
+										<td><code>pages:read</code>, <code>pages:write</code></td><td>
+											Read, create, edit and publish builder pages, and read revisions.
+										</td>
+									</tr>
+									<tr>
+										<td><code>products:read</code>, <code>products:write</code></td><td>
+											See archived products, and create, edit and delete products. The public
+											catalog of active products needs no key.
+										</td>
+									</tr>
+									<tr>
+										<td><code>pricing:read</code>, <code>pricing:write</code></td><td>
+											Read or change regional pricing.
+										</td>
+									</tr>
+									<tr>
+										<td><code>orders:read</code>, <code>orders:write</code></td><td>
+											Read orders (this includes customers' addresses) or move an order's status.
+										</td>
+									</tr>
+									<tr>
+										<td><code>site:admin</code></td><td>
+											Everything. Only owners can grant it; avoid it for agents.
+										</td>
+									</tr>
 								</tbody>
 							</table>
 						</div>
@@ -430,9 +433,9 @@ npm run deploy`
 							<li>
 								<strong>A map of what exists.</strong>
 								<a href="/.well-known/api-catalog">/.well-known/api-catalog</a> lists the APIs and
-								<a href="/.well-known/agent-skills/index.json"
-									>/.well-known/agent-skills/index.json</a
-								>
+								<a href="/.well-known/agent-skills/index.json">
+									/.well-known/agent-skills/index.json
+								</a>
 								holds short guides for reading content and contacting the site.
 							</li>
 							<li>
@@ -464,8 +467,10 @@ npm run deploy`
 								<a
 									href="https://dash.cloudflare.com/sign-up"
 									target="_blank"
-									rel="noopener noreferrer">dash.cloudflare.com/sign-up</a
+									rel="noopener noreferrer"
 								>
+									dash.cloudflare.com/sign-up
+								</a>
 								and confirm your email. The free plan covers Pages, D1 and KV. R2 asks for a payment method
 								before you can switch it on, and the free plan allows 10 D1 databases per account.
 							</li>
@@ -539,8 +544,10 @@ npm run deploy`
 							<a
 								href="https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/"
 								target="_blank"
-								rel="noopener noreferrer">Cloudflare MCP documentation</a
-							>. To have an agent run your live site rather than your Cloudflare account, see
+								rel="noopener noreferrer"
+							>
+								Cloudflare MCP documentation
+							</a>. To have an agent run your live site rather than your Cloudflare account, see
 							<a href="#use-with-ai">Use NebulaKit with an AI</a>.
 						</p>
 					</section>
@@ -823,10 +830,10 @@ npm run deploy`
 							the duration to keep it until it is dismissed.
 						</p>
 						<p>
-							The catalog is checked: a test fails when a component is added to <code
-								>src/lib/ui</code
-							>, or a widget is registered, without an entry in <code>src/lib/ui/catalog.ts</code>.
-							Full reference: <code>docs/UI_KIT.md</code>.
+							The catalog is checked: a test fails when a component is added to <code>
+								src/lib/ui
+							</code>, or a widget is registered, without an entry in
+							<code>src/lib/ui/catalog.ts</code>. Full reference: <code>docs/UI_KIT.md</code>.
 						</p>
 					</section>
 					<section id="modules" class="docs-section">
@@ -1000,6 +1007,12 @@ npm run deploy`
 							the log records what was skipped. Email colours come from <code>emailTheme</code> in
 							<code>src/lib/site.config.ts</code>.
 						</p>
+						<p>
+							Fulfil an order from its page under <code>/admin/orders</code>: start fulfilling, mark
+							it shipped with an optional tracking reference, then delivered. A pending Stripe order
+							has no buttons, because Stripe can still take its money. Cancelling there does not
+							refund.
+						</p>
 					</section>
 					<section id="google-listings" class="docs-section">
 						<h2>Google Listings</h2>
@@ -1046,10 +1059,10 @@ npm run deploy`
 						<p>
 							Turn on <strong>Merchant API sync</strong> in <code>/admin/products/google</code>
 							(owner only) to send changes every ten minutes through the
-							<code>google-merchant-sync</code> scheduled job (<code
-								>/api/cron/google-merchant-sync</code
-							>). The service-account key is stored encrypted in KV, never in D1. Setup, disapproval
-							reasons and what could not be verified:
+							<code>google-merchant-sync</code> scheduled job (<code>
+								/api/cron/google-merchant-sync
+							</code>). The service-account key is stored encrypted in KV, never in D1. Setup,
+							disapproval reasons and what could not be verified:
 							<code>docs/GOOGLE_LISTINGS.md</code>.
 						</p>
 					</section>
@@ -1252,13 +1265,13 @@ npm run deploy`
 						</p>
 						<p>
 							The page renders <code>src/lib/llm-benchmark-results.json</code> and nothing else.
-							<code>bun run bench:llm</code> writes that file. Local models run through Ollama (<code
-								>--ollama qwen3:8b,llama3.2:3b</code
-							>). API models need
-							<code>ANTHROPIC_API_KEY</code> and one billed request per task (<code
-								>--anthropic &lt;model-id&gt;</code
-							>). A run replaces that model's earlier entry and keeps the others. Tasks, prompts and
-							graders are in <code>scripts/llm-bench/</code>.
+							<code>bun run bench:llm</code> writes that file. Local models run through Ollama (<code>
+								--ollama qwen3:8b,llama3.2:3b
+							</code>). API models need
+							<code>ANTHROPIC_API_KEY</code> and one billed request per task (<code>
+								--anthropic &lt;model-id&gt;
+							</code>). A run replaces that model's earlier entry and keeps the others. Tasks,
+							prompts and graders are in <code>scripts/llm-bench/</code>.
 						</p>
 						<p>
 							Graded code runs in a child process with no network, no file writes and no further
@@ -1303,8 +1316,9 @@ npm run deploy`
 							Treat AI as a fast pair programmer, not as a source of truth. It is useful here
 							because the repo already includes app structure, tests, and strong conventions, which
 							gives the assistant real context to work against. The quick version, with a prompt to
-							paste, is at the top of this page: <a href="#use-with-ai">Use NebulaKit with an AI</a
-							>.
+							paste, is at the top of this page: <a href="#use-with-ai">
+								Use NebulaKit with an AI
+							</a>.
 						</p>
 						<div class="callout-grid">
 							<div class="callout-card">
@@ -1633,8 +1647,10 @@ npm run deploy`
 								<a
 									href="https://dash.cloudflare.com/?to=/:account/pages/new/provider/github"
 									target="_blank"
-									rel="noopener noreferrer">Pages</a
+									rel="noopener noreferrer"
 								>
+									Pages
+								</a>
 								and connect the repository.
 							</li>
 							<li>Use build command <code>npm run build</code>.</li>
@@ -1644,16 +1660,16 @@ npm run deploy`
 							<li>Deploy and verify auth, setup flow, and database connectivity.</li>
 						</ol>
 						<p>
-							The local deploy script already uses <code
-								>wrangler pages deploy .svelte-kit/cloudflare</code
-							>.
+							The local deploy script already uses <code>
+								wrangler pages deploy .svelte-kit/cloudflare
+							</code>.
 						</p>
 						<div class="callout-card">
 							<h3>Staging</h3>
 							<p>
-								Optional and separate from production: copy <code
-									>wrangler.staging.example.toml</code
-								>
+								Optional and separate from production: copy <code>
+									wrangler.staging.example.toml
+								</code>
 								to
 								<code>wrangler.staging.toml</code> with staging's own Pages project, D1 database and
 								KV namespace, then <code>bun run db:migrate:staging</code>,
@@ -1822,9 +1838,9 @@ npm run deploy`
 								of this deployment's APIs.
 							</li>
 							<li>
-								<a href="/.well-known/agent-skills/index.json"
-									>/.well-known/agent-skills/index.json</a
-								>
+								<a href="/.well-known/agent-skills/index.json">
+									/.well-known/agent-skills/index.json
+								</a>
 								— short guides teaching an agent how to read content and contact the site, each with a
 								SHA-256 digest.
 							</li>
@@ -1855,9 +1871,9 @@ npm run deploy`
 
 						<h3>Content usage policy</h3>
 						<p>
-							The shipped default is fully permissive — <code
-								>search=yes, ai-input=yes, ai-train=yes</code
-							>
+							The shipped default is fully permissive — <code>
+								search=yes, ai-input=yes, ai-train=yes
+							</code>
 							— which suits an open template. If you build a site with proprietary content, change
 							<code>CONTENT_SIGNAL</code> in <code>src/lib/agent-discovery.ts</code> before launching;
 							every robots.txt group picks the change up automatically.
@@ -1996,9 +2012,9 @@ npm run deploy`
 								Server code calls other services through <code>fetchWithTimeout</code>
 								(<code>src/lib/server/outbound.ts</code>, 8 seconds by default), including the
 								GitHub and Discord sign-in callbacks and the OpenAI calls. A slow upstream fails
-								fast into the caller's error path instead of hanging the request. A unit test (<code
-									>outbound-guard.test.ts</code
-								>) fails on a bare <code>fetch(</code> in server code.
+								fast into the caller's error path instead of hanging the request. A unit test (<code>
+									outbound-guard.test.ts
+								</code>) fails on a bare <code>fetch(</code> in server code.
 							</p>
 						</div>
 					</section>
@@ -2076,12 +2092,12 @@ npm run deploy`
 						<h2>Sign-up and Sign-in Access</h2>
 						<p>
 							Both controls are open by default. On <a href="/admin">/admin</a> the owner can close
-							account creation (<code>ALLOW_SIGNUPS</code>) and set a sign-in allowlist (<code
-								>LOGIN_ALLOWLIST</code
-							>, one email per line). The owner always passes both, and nobody is signed out. The
-							gate runs in the sign-up and sign-in routes and in the GitHub and Discord callbacks.
-							An environment variable of the same name pins the policy and makes the form read-only.
-							The API is
+							account creation (<code>ALLOW_SIGNUPS</code>) and set a sign-in allowlist (<code>
+								LOGIN_ALLOWLIST
+							</code>, one email per line). The owner always passes both, and nobody is signed out.
+							The gate runs in the sign-up and sign-in routes and in the GitHub and Discord
+							callbacks. An environment variable of the same name pins the policy and makes the form
+							read-only. The API is
 							<code>/api/admin/settings/access</code>. Details: <code>docs/ACCESS_GATE.md</code>.
 						</p>
 					</section>
@@ -2094,10 +2110,10 @@ npm run deploy`
 							is rate limited, and creates no session. The list is at
 							<a href="/admin/early-access">/admin/early-access</a>
 							(the
-							<code>contact</code> area). Addresses are masked; the CSV (<code
-								>/api/early-access?format=csv</code
-							>) is only served to someone who may reveal PII and has reveal switched on. Apply
-							migration
+							<code>contact</code> area). Addresses are masked; the CSV (<code>
+								/api/early-access?format=csv
+							</code>) is only served to someone who may reveal PII and has reveal switched on.
+							Apply migration
 							<code>0038_early_access.sql</code>. Details: <code>docs/EARLY_ACCESS.md</code>.
 						</p>
 					</section>
@@ -2179,8 +2195,9 @@ npm run deploy`
 							Counters are stored per UTC hour and per UTC day, so the Stats page re-buckets what it
 							can and says so: the 24-hour chart keeps UTC hours labelled in your zone, longer
 							windows are rebuilt from the hourly totals into days of your zone, and the breakdown
-							tables and the platform usage meter stay on UTC days. Apply migration <code>0030</code
-							>
+							tables and the platform usage meter stay on UTC days. Apply migration <code>
+								0030
+							</code>
 							and
 							<code>0031</code>
 							with
@@ -2303,10 +2320,10 @@ npm run deploy`
 	  -H "Authorization: Bearer nks_…"`}
 								/>
 								<p>
-									The response is read-only and aggregate-only — exactly what <code
-										>/admin/stats</code
-									> shows. Rotate replaces the token; Revoke cuts the dashboard off on its next read.
-									A site that has never issued one answers 401 to every request.
+									The response is read-only and aggregate-only — exactly what <code>
+										/admin/stats
+									</code> shows. Rotate replaces the token; Revoke cuts the dashboard off on its next
+									read. A site that has never issued one answers 401 to every request.
 								</p>
 								<p>
 									<strong>Add to StarSpace Dashboard</strong> does the issuing and the hand-off in one
@@ -2319,10 +2336,11 @@ npm run deploy`
 								<h3>Connecting Google Analytics</h3>
 								<p>
 									Optional, and off until you turn it on. The owner opens
-									<code>/admin/analytics</code>, pastes either the GA4 Measurement ID (<code
-										>G-ABCD123456</code
-									>) or the whole <code>gtag.js</code> snippet — the ID is read out of it — and saves.
-									A toggle pauses the tag without discarding the ID, and Disconnect removes it entirely.
+									<code>/admin/analytics</code>, pastes either the GA4 Measurement ID (<code>
+										G-ABCD123456
+									</code>) or the whole <code>gtag.js</code> snippet — the ID is read out of it — and
+									saves. A toggle pauses the tag without discarding the ID, and Disconnect removes it
+									entirely.
 								</p>
 								<p>
 									The tag loads on public pages only. <code>/admin</code>, <code>/api</code>, and
@@ -2351,36 +2369,46 @@ npm run deploy`
 								<a
 									href="https://github.com/starspacegroup/NebulaKit"
 									target="_blank"
-									rel="noopener noreferrer">GitHub repository</a
+									rel="noopener noreferrer"
 								>
+									GitHub repository
+								</a>
 							</li>
 							<li>
 								<a
 									href="https://github.com/starspacegroup/NebulaKit/blob/main/README.md"
 									target="_blank"
-									rel="noopener noreferrer">README</a
+									rel="noopener noreferrer"
 								>
+									README
+								</a>
 							</li>
 							<li>
 								<a
 									href="https://github.com/starspacegroup/NebulaKit/blob/main/CONTRIBUTING.md"
 									target="_blank"
-									rel="noopener noreferrer">Contributing Guide</a
+									rel="noopener noreferrer"
 								>
+									Contributing Guide
+								</a>
 							</li>
 							<li>
 								<a
 									href="https://github.com/starspacegroup/NebulaKit/blob/main/docs/THEME_SYSTEM.md"
 									target="_blank"
-									rel="noopener noreferrer">Theme System</a
+									rel="noopener noreferrer"
 								>
+									Theme System
+								</a>
 							</li>
 							<li>
 								<a
 									href="https://developers.cloudflare.com/pages/framework-guides/deploy-a-svelte-kit-site/"
 									target="_blank"
-									rel="noopener noreferrer">Cloudflare Pages plus SvelteKit Guide</a
+									rel="noopener noreferrer"
 								>
+									Cloudflare Pages plus SvelteKit Guide
+								</a>
 							</li>
 						</ul>
 					</section>
@@ -2404,8 +2432,10 @@ npm run deploy`
 						If NebulaKit helps your workflow, consider giving the project a star on <a
 							href={projectRepoUrl}
 							target="_blank"
-							rel="noopener noreferrer">GitHub</a
-						>!
+							rel="noopener noreferrer"
+						>
+							GitHub
+						</a>!
 					</p>
 				</footer>
 			</div>

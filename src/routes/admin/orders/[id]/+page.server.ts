@@ -1,6 +1,14 @@
-import { error } from '@sveltejs/kit';
-import { formatMoney, getOrder, giftOwnerOf, listOrderPaymentEvents } from '@nebulakit/commerce';
+import { error, fail } from '@sveltejs/kit';
+import {
+	CommerceConflictError,
+	formatMoney,
+	getOrder,
+	giftOwnerOf,
+	listOrderPaymentEvents,
+	transitionOrder
+} from '@nebulakit/commerce';
 import { requirePermission } from '$lib/server/auth-guards';
+import { adminMoves, notifyOrderStatus } from '$lib/server/order-moves';
 import {
 	isPiiRevealed,
 	maskEmail,
@@ -8,13 +16,14 @@ import {
 	maskName,
 	PII_REVEAL_COOKIE
 } from '$lib/server/pii-mask';
-import type { PageServerLoad } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
 /**
  * /admin/orders/[id]: one order — its lines, the server's totals, the regional pricing audit, and
- * its payment history as Stripe reported it (payments, declines, cancellations, refunds). Read-only:
- * status moves go through /api/v1/orders/[id], refunds are made in Stripe (the link opens its
- * search on the payment reference). Email and address are masked unless PII is revealed.
+ * its payment history as Stripe reported it (payments, declines, cancellations, refunds). The one
+ * write is moving the status (`?/status`, the same moves and emails as PATCH /api/v1/orders/[id]);
+ * refunds are made in Stripe (the link opens its search on the payment reference). Email and address
+ * are masked unless PII is revealed.
  */
 export const load: PageServerLoad = async ({ params, locals, platform, cookies }) => {
 	requirePermission(locals, 'shop');
@@ -43,6 +52,9 @@ export const load: PageServerLoad = async ({ params, locals, platform, cookies }
 			id: order.id,
 			ref: order.id.slice(0, 8),
 			status: order.status,
+			moves: adminMoves(order.status, order.paymentProvider),
+			fulfillmentReference: order.fulfillmentReference,
+			isGift: !!order.wishlistId,
 			email: reveal ? order.email : maskEmail(order.email),
 			digitalGiftTo,
 			created: order.createdAt,
@@ -61,7 +73,9 @@ export const load: PageServerLoad = async ({ params, locals, platform, cookies }
 			items: order.items.map((i) => ({
 				id: i.id,
 				name: i.name,
-				options: Object.entries(i.options ?? {}).map(([k, v]) => `${k}: ${v}`).join(', '),
+				options: Object.entries(i.options ?? {})
+					.map(([k, v]) => `${k}: ${v}`)
+					.join(', '),
 				quantity: i.quantity,
 				unit: money(i.unitPriceCents),
 				total: money(i.lineTotalCents)
@@ -94,4 +108,36 @@ export const load: PageServerLoad = async ({ params, locals, platform, cookies }
 			received: e.receivedAt
 		}))
 	};
+};
+
+export const actions: Actions = {
+	status: async ({ params, locals, platform, request }) => {
+		requirePermission(locals, 'shop');
+		const db = platform?.env?.DB;
+		if (!db) return fail(503, { message: 'The site database is not available' });
+		const form = await request.formData();
+		const reference = String(form.get('reference') ?? '').trim();
+		if (reference.length > 200) {
+			return fail(422, { message: 'The tracking reference is longer than 200 characters' });
+		}
+		const current = await getOrder(db, params.id);
+		if (!current) return fail(404, { message: 'Order not found' });
+		const to = adminMoves(current.status, current.paymentProvider).find(
+			(move) => move === form.get('status')
+		);
+		if (!to) {
+			return fail(409, { message: `This order is ${current.status} and cannot be moved there` });
+		}
+		try {
+			const order = await transitionOrder(db, current.id, to, {
+				fulfillmentReference: to === 'shipped' && reference ? reference : undefined
+			});
+			if (!order) return fail(404, { message: 'Order not found' });
+			notifyOrderStatus(platform, order);
+		} catch (err) {
+			if (err instanceof CommerceConflictError) return fail(409, { message: err.message });
+			throw err;
+		}
+		return { moved: to };
+	}
 };

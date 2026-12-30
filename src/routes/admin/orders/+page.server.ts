@@ -5,9 +5,10 @@ import { isPiiRevealed, maskEmail, PII_REVEAL_COOKIE } from '$lib/server/pii-mas
 import type { PageServerLoad } from './$types';
 
 /**
- * /admin/orders: the shop's orders, newest first, optionally one status. Read-only: an order is
- * marked paid by Stripe's signed webhook, and refunds are made in Stripe. Emails are masked unless
- * this admin may reveal PII and has switched it on.
+ * /admin/orders: the shop's orders, newest first, optionally one status. The list is read-only: a
+ * card order is marked paid by Stripe's signed webhook, later moves are made on the order's own
+ * page, and refunds are made in Stripe. Emails are masked unless this admin may reveal PII and has
+ * switched it on.
  */
 export const load: PageServerLoad = async ({ locals, platform, url, cookies }) => {
 	requirePermission(locals, 'shop');
