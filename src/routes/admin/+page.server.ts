@@ -1,7 +1,12 @@
 import type { PageServerLoad } from './$types';
 import { loadAccessConfig } from '$lib/server/access-gate';
+import { requireAdmin } from '$lib/server/auth-guards';
 
-export const load: PageServerLoad = async ({ platform }) => {
+export const load: PageServerLoad = async ({ locals, platform }) => {
+	// The layout's redirect is not enough: `__data.json` can ask for this load alone, and it
+	// returns the sign-in allowlist and the owner's account.
+	requireAdmin(locals);
+
 	// Fetch OAuth configuration from KV
 	let authConfig = null;
 	let adminId = null;
