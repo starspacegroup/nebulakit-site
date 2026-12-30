@@ -30,6 +30,10 @@ without a valid `pk_test_…`/`pk_live_…` key falls back to hosted. API caller
 send `onSite: true` always get hosted Checkout, as before. Auctions pay through hosted
 Checkout in either mode.
 
+The cart is emptied only when there is nothing left to back out of: on return to
+`/cart?order=…`, or at once for a manual-payment order. It stays in the browser while the
+shopper is on Stripe's page, so backing out of hosted Checkout does not lose it.
+
 ## Flow (on-page)
 
 ```
