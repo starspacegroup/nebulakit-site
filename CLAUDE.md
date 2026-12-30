@@ -6,7 +6,7 @@ This file is for Claude-specific context only. All tool-agnostic rules (testing,
 
 ## Builder and site API
 
-**The builder and the site API live in `packages/`** (`@nebulakit/builder`, `@nebulakit/security`), aliased in `svelte.config.js` and added to the generated tsconfig there; each exports a `*_VERSION` that `tests/unit/site-api-openapi.test.ts` keeps equal to its `package.json`, and `security` is marked the forced update channel. Builder pages are a validated JSON document rendered by `PageRenderer.svelte` with no `{@html}` — keep it that way; they are served at `/p/[slug]`, so the site's own routes always keep priority. Every `/api/v1/*` handler is wrapped in `siteApi(scope, …)` from `src/lib/server/site-api.ts`: callers are owner-issued keys (hashed, scoped, logged), the orchestrator key matched against `ORCHESTRATOR_KEY_SHA256`, or an admin session (JSON-only writes are the CSRF guard; only owners get `site:admin`). A bad bearer key is refused, never downgraded to anonymous. The OpenAPI document (`src/lib/server/site-openapi.ts`) is checked against the exported route methods, so adding a method means describing it. Tests use `tests/helpers/sqlite-d1.ts`, which runs the real migrations on `node:sqlite`. Migrations `0020`–`0022` own these tables.
+**The builder and the site API live in `packages/`** (`@nebulakit/builder`, `@nebulakit/security`), aliased in `svelte.config.js` and added to the generated tsconfig there; each exports a `*_VERSION` that `tests/unit/site-api-openapi.test.ts` keeps equal to its `package.json`, and `security` is marked the forced update channel. Builder pages are a validated JSON document rendered by `PageRenderer.svelte` with no `{@html}` — keep it that way; they are served at `/p/[slug]`, so the site's own routes always keep priority. Every `/api/v1/*` handler is wrapped in `siteApi(scope, …)` from `src/lib/server/site-api.ts`: callers are owner-issued keys (hashed, scoped, logged), the orchestrator key matched against `ORCHESTRATOR_KEY_SHA256`, or an admin session (JSON-only writes are the CSRF guard; only owners get `site:admin`, and an admin gets only the scopes of the areas they were given: `src/lib/server/session-scopes.ts`, proved in `dafny/SessionScopesCore.dfy`). A bad bearer key is refused, never downgraded to anonymous. The OpenAPI document (`src/lib/server/site-openapi.ts`) is checked against the exported route methods, so adding a method means describing it. Tests use `tests/helpers/sqlite-d1.ts`, which runs the real migrations on `node:sqlite`. Migrations `0020`–`0022` own these tables.
 
 ## Context Loading
 
@@ -34,6 +34,7 @@ Claude has access to the `manage_todo_list` tool for tracking multi-step work. U
 For all development constraints, coverage rules, migration policies, and theming requirements, see [AGENTS.md](AGENTS.md).
 
 <!-- deploy-on-merge:start -->
+
 ## Deploy on merge
 
 **Merging to `main` deploys to production.** 'Cloudflare Pages' builds main from git (a check run on its head commit).

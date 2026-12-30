@@ -6,8 +6,8 @@
  * - an API key the owner issued at /admin/api-keys (scoped, expiring);
  * - Ammoura's orchestrator key, matched against `ORCHESTRATOR_KEY_SHA256`;
  * - a signed-in admin's session — so the site's own admin screens are API
- *   clients too. Owners get `site:admin`; ordinary admins get every scope but
- *   that one, so owner-only operations stay owner-only (AGENTS.md).
+ *   clients too. Owners get `site:admin`; an ordinary admin gets only the
+ *   scopes of the areas they were given (`session-scopes.ts`).
  *
  * Session callers must send JSON on writes. A cross-site form post can carry
  * a cookie but cannot set `Content-Type: application/json` without a CORS
@@ -18,7 +18,6 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import type { D1Database } from '@cloudflare/workers-types';
 import {
-	API_SCOPES,
 	authenticateApiKey,
 	hasScope,
 	logApiCall,
@@ -26,6 +25,7 @@ import {
 	type ApiScope
 } from '@nebulakit/security';
 import { recordAudit, ruleFor } from '$lib/server/audit';
+import { sessionScopes } from '$lib/server/session-scopes';
 
 export type SitePrincipal =
 	ApiPrincipal | { kind: 'session'; keyId: null; name: string; scopes: ApiScope[] };
@@ -59,19 +59,9 @@ export function apiJson(data: unknown, status = 200): Response {
 
 function sessionPrincipal(event: RequestEvent): SitePrincipal | null {
 	const user = event.locals.user;
-	if (!user) return null;
-	if (user.isOwner || user.isSuperAdmin) {
-		return { kind: 'session', keyId: null, name: user.login, scopes: ['site:admin'] };
-	}
-	if (user.isAdmin) {
-		return {
-			kind: 'session',
-			keyId: null,
-			name: user.login,
-			scopes: API_SCOPES.filter((scope) => scope !== 'site:admin')
-		};
-	}
-	return null;
+	const scopes = sessionScopes(user);
+	if (!user || !scopes) return null;
+	return { kind: 'session', keyId: null, name: user.login, scopes };
 }
 
 export async function resolvePrincipal(
