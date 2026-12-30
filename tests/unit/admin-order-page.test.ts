@@ -1,9 +1,26 @@
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import Page from '../../src/routes/admin/orders/[id]/+page.svelte';
+import { settleDialog } from '../../src/lib/ui/dialogs';
 
-// SvelteKit's enhance refuses happy-dom's cloned form; the markup is what is under test.
-vi.mock('$app/forms', () => ({ enhance: () => ({ destroy() {} }) }));
+// SvelteKit's enhance refuses happy-dom's cloned form, so keep the submit handler and call it here.
+const submits = vi.hoisted(() => [] as Array<(input: unknown) => Promise<unknown>>);
+vi.mock('$app/forms', () => ({
+	enhance: (_form: unknown, submit: (input: unknown) => Promise<unknown>) => {
+		submits.push(submit);
+		return { destroy() {} };
+	}
+}));
+
+async function submit(status: string, answer?: boolean) {
+	const formData = new FormData();
+	formData.set('status', status);
+	const cancel = vi.fn();
+	const running = submits.at(-1)!({ formData, cancel });
+	if (answer !== undefined) settleDialog(answer);
+	await running;
+	return cancel;
+}
 
 const order = {
 	id: 'o1',
@@ -42,6 +59,13 @@ describe('order page', () => {
 		);
 		expect(screen.getByRole('button', { name: 'Cancel order' })).toBeTruthy();
 		expect(screen.getByLabelText('Tracking reference (optional)')).toBeTruthy();
+	});
+
+	it('asks before shipping or cancelling, and sends nothing when the answer is no', async () => {
+		show({});
+		expect(await submit('shipped', false)).toHaveBeenCalled();
+		expect(await submit('cancelled', true)).not.toHaveBeenCalled();
+		expect(await submit('delivered')).not.toHaveBeenCalled();
 	});
 
 	it('says why a pending Stripe order has no buttons', () => {

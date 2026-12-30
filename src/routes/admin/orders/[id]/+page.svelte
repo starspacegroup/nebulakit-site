@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
+	import { confirmDialog } from '$lib/ui';
+	import type { ConfirmOptions } from '$lib/ui/dialogs';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form?: ActionData } = $props();
@@ -14,17 +16,30 @@
 		cancelled: 'Cancel order'
 	};
 	// Moves that send the buyer mail or cannot be taken back are confirmed first.
-	const CONFIRM: Record<string, string> = {
-		paid: 'Mark this order as paid? Do this only if the money has arrived. The buyer is emailed a receipt.',
-		shipped: 'Mark this order as shipped? The buyer is emailed.',
-		cancelled: 'Cancel this order? This cannot be undone, and it does not refund any money.'
+	const CONFIRM: Record<string, ConfirmOptions> = {
+		paid: {
+			title: 'Mark this order as paid?',
+			description: 'Do this only if the money has arrived. The buyer is emailed a receipt.',
+			confirmLabel: 'Mark as paid'
+		},
+		shipped: {
+			title: 'Mark this order as shipped?',
+			description: 'The buyer is emailed.',
+			confirmLabel: 'Mark as shipped'
+		},
+		cancelled: {
+			title: 'Cancel this order?',
+			description: 'This cannot be undone, and it does not refund any money.',
+			confirmLabel: 'Cancel order',
+			tone: 'danger'
+		}
 	};
 
 	let busy = $state(false);
 
-	const move: SubmitFunction = ({ formData, cancel }) => {
+	const move: SubmitFunction = async ({ formData, cancel }) => {
 		const question = CONFIRM[String(formData.get('status'))];
-		if (question && !window.confirm(question)) return cancel();
+		if (question && !(await confirmDialog(question))) return cancel();
 		busy = true;
 		return async ({ update }) => {
 			await update();
