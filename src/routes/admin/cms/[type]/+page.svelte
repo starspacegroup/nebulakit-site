@@ -29,6 +29,41 @@
 	let statusFilter = data.filters?.status || '';
 	let searchQuery = data.filters?.search || '';
 
+	// A page link, or a link to another content type, keeps this component and only changes `data`.
+	// The filter boxes follow the URL only when its type or filters change, so a reload of the same
+	// view does not wipe what was typed.
+	const viewKey = (d: PageData) =>
+		JSON.stringify([d.contentType.slug, d.filters?.status || '', d.filters?.search || '']);
+	let shownView = viewKey(data);
+
+	function showData(next: PageData) {
+		contentType = next.contentType;
+		items = next.items || [];
+		tags = next.tags || [];
+		totalItems = next.totalItems || 0;
+		totalPages = next.totalPages || 1;
+		currentPage = next.currentPage || 1;
+		if (viewKey(next) !== shownView) {
+			shownView = viewKey(next);
+			statusFilter = next.filters?.status || '';
+			searchQuery = next.filters?.search || '';
+		}
+	}
+
+	$: showData(data);
+
+	function buildPageHref(slug: string, status: string, search: string) {
+		return (page: number): string => {
+			const qp = new URLSearchParams({ page: String(page) });
+			if (status) qp.set('status', status);
+			if (search) qp.set('search', search);
+			return `/admin/cms/${slug}?${qp}`;
+		};
+	}
+
+	// Reactive, so the links follow the filter boxes.
+	$: pageHref = buildPageHref(contentType.slug, statusFilter, searchQuery);
+
 	// UI state
 	let showCreateModal = false;
 	let showEditModal = false;
@@ -80,12 +115,12 @@
 	// SEO section visibility
 	let showSeoFields = false;
 
-	function getSortedFields() {
-		if (!contentType?.fields) return [];
-		return [...contentType.fields].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+	function getSortedFields(type: PageData['contentType']) {
+		if (!type?.fields) return [];
+		return [...type.fields].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
 	}
 
-	$: sortedFields = getSortedFields();
+	$: sortedFields = getSortedFields(contentType);
 
 	function toggleMultiselectValue(fieldName: string, value: string) {
 		const current: string[] = formFields[fieldName] || [];
@@ -166,6 +201,7 @@
 			const qp = new URLSearchParams();
 			if (statusFilter) qp.set('status', statusFilter);
 			if (searchQuery) qp.set('search', searchQuery);
+			if (currentPage > 1) qp.set('page', String(currentPage));
 			const qs = qp.toString() ? `?${qp.toString()}` : '';
 			const res = await fetch(`/api/cms/${contentType.slug}${qs}`);
 			if (res.ok) {
@@ -174,6 +210,11 @@
 				totalItems = d.totalItems || 0;
 				totalPages = d.totalPages || 1;
 				currentPage = d.page || 1;
+				// Deleting the last row of the last page leaves that page empty.
+				if (currentPage > totalPages) {
+					currentPage = totalPages;
+					await refreshItems();
+				}
 			}
 		} catch (err) {
 			console.error('Failed to refresh items:', err);
@@ -228,8 +269,9 @@
 			}
 
 			closeModals();
-			await refreshItems();
+			// Reload first: its data is for the URL, and the refresh then applies the typed filters.
 			await invalidateAll();
+			await refreshItems();
 		} catch (err) {
 			errors.general = 'An unexpected error occurred';
 		} finally {
@@ -290,8 +332,8 @@
 			}
 
 			closeModals();
-			await refreshItems();
 			await invalidateAll();
+			await refreshItems();
 		} catch (err) {
 			errors.general = 'An unexpected error occurred';
 		} finally {
@@ -320,8 +362,8 @@
 			}
 
 			closeModals();
-			await refreshItems();
 			await invalidateAll();
+			await refreshItems();
 		} catch (err) {
 			errors.general = 'An unexpected error occurred';
 		} finally {
@@ -330,6 +372,7 @@
 	}
 
 	function handleFilterChange() {
+		currentPage = 1;
 		refreshItems();
 	}
 
@@ -542,10 +585,10 @@
 							{/if}
 							<td class="td-title">
 								<span class="item-title">{item.title}</span>
-								<span class="item-slug"
-									>/{contentType.settings?.routePrefix?.replace(/^\//, '') ||
-										contentType.slug}/{item.slug}</span
-								>
+								<span class="item-slug">
+									/{contentType.settings?.routePrefix?.replace(/^\//, '') ||
+										contentType.slug}/{item.slug}
+								</span>
 							</td>
 							<td>
 								<span class="status-badge" style="--badge-color: {getStatusColor(item.status)}">
@@ -598,13 +641,7 @@
 		{#if totalPages > 1}
 			<div class="pagination">
 				{#each Array(totalPages) as _, i}
-					<a
-						href="/admin/cms/{contentType.slug}?page={i + 1}{statusFilter
-							? '&status=' + statusFilter
-							: ''}{searchQuery ? '&search=' + searchQuery : ''}"
-						class="pagination-btn"
-						class:active={currentPage === i + 1}
-					>
+					<a href={pageHref(i + 1)} class="pagination-btn" class:active={currentPage === i + 1}>
 						{i + 1}
 					</a>
 				{/each}
@@ -920,8 +957,9 @@
 				</p>
 			</div>
 			<div class="modal-footer">
-				<button class="btn btn-secondary" on:click={closeModals} disabled={isLoading}>Cancel</button
-				>
+				<button class="btn btn-secondary" on:click={closeModals} disabled={isLoading}>
+					Cancel
+				</button>
 				<button class="btn btn-danger" on:click={handleDelete} disabled={isLoading}>
 					{isLoading ? 'Deleting...' : 'Delete'}
 				</button>
