@@ -169,5 +169,9 @@ stubs Stripe.js.
 - Routes: `src/routes/api/v1/checkout/+server.ts`, `checkout/cancel/+server.ts`,
   `webhooks/stripe/+server.ts`, `src/routes/cart/`.
 - Browser: `src/lib/shop/stripe-js.ts` (lazy loader, appearance), `src/lib/components/CardField.svelte`.
-- Admin: `src/routes/admin/orders/` (read-only list and detail; PII masked by default).
+- Admin: `src/routes/admin/orders/` (list and detail; PII masked by default). The order page
+  moves an order along (fulfilling, shipped with a tracking reference, delivered, cancelled) with
+  the same moves and emails as `PATCH /api/v1/orders/[id]`. A pending Stripe order has no buttons:
+  Stripe can still take its money. Cancelling does not refund. The rule is in
+  `src/lib/server/order-moves.ts`.
 - Request limits: `src/lib/server/request-limit.ts` (migration 0034). Also used by `POST /api/auth/signup` (`SIGNUP_LIMITS`, counted before the password hash).
