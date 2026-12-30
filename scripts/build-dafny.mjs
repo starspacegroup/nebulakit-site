@@ -26,6 +26,11 @@ export const MODULES = [
 		source: 'dafny/GiftCore.dfy',
 		module: 'GiftCore',
 		out: 'packages/commerce/src/generated/gift-core.js'
+	},
+	{
+		source: 'dafny/SessionScopesCore.dfy',
+		module: 'SessionScopesCore',
+		out: 'src/lib/server/generated/session-scopes-core.js'
 	}
 ];
 
