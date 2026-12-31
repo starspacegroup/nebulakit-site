@@ -1,8 +1,51 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '@sveltejs/kit';
+	import { confirmDialog } from '$lib/ui';
+	import type { ConfirmOptions } from '$lib/ui/dialogs';
+	import type { ActionData, PageData } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	let { data, form }: { data: PageData; form?: ActionData } = $props();
 	const order = $derived(data.order);
+
+	const LABELS: Record<string, string> = {
+		paid: 'Mark as paid',
+		fulfilling: 'Start fulfilling',
+		shipped: 'Mark as shipped',
+		delivered: 'Mark as delivered',
+		cancelled: 'Cancel order'
+	};
+	// Moves that send the buyer mail or cannot be taken back are confirmed first.
+	const CONFIRM: Record<string, ConfirmOptions> = {
+		paid: {
+			title: 'Mark this order as paid?',
+			description: 'Do this only if the money has arrived. The buyer is emailed a receipt.',
+			confirmLabel: 'Mark as paid'
+		},
+		shipped: {
+			title: 'Mark this order as shipped?',
+			description: 'The buyer is emailed.',
+			confirmLabel: 'Mark as shipped'
+		},
+		cancelled: {
+			title: 'Cancel this order?',
+			description: 'This cannot be undone, and it does not refund any money.',
+			confirmLabel: 'Cancel order',
+			tone: 'danger'
+		}
+	};
+
+	let busy = $state(false);
+
+	const move: SubmitFunction = async ({ formData, cancel }) => {
+		const question = CONFIRM[String(formData.get('status'))];
+		if (question && !(await confirmDialog(question))) return cancel();
+		busy = true;
+		return async ({ update }) => {
+			await update();
+			busy = false;
+		};
+	};
 
 	// Focusable so a keyboard can scroll a table that is wider than the screen.
 	const scrollFrame = (label: string) => ({ role: 'region', 'aria-label': label, tabindex: 0 });
@@ -56,7 +99,48 @@
 				{/if}
 			</dd>
 		</div>
+		{#if order.fulfillmentReference}
+			<div>
+				<dt>Tracking reference</dt>
+				<dd class="mono">{order.fulfillmentReference}</dd>
+			</div>
+		{/if}
 	</dl>
+
+	{#if form?.message}
+		<p class="error" role="alert">{form.message}</p>
+	{/if}
+
+	{#if order.moves.length}
+		<form method="POST" action="?/status" use:enhance={move} class="card moves">
+			{#if order.moves.includes('shipped')}
+				<label for="reference">Tracking reference (optional)</label>
+				<input id="reference" name="reference" type="text" maxlength="200" autocomplete="off" />
+				<p class="note">
+					{order.isGift
+						? 'The wishlist owner is emailed this reference. The buyer is only told it shipped.'
+						: 'The buyer is emailed this reference.'}
+				</p>
+			{/if}
+			<div class="buttons">
+				{#each order.moves as status (status)}
+					<button
+						type="submit"
+						name="status"
+						value={status}
+						class:danger={status === 'cancelled'}
+						disabled={busy}
+					>
+						{LABELS[status]}
+					</button>
+				{/each}
+			</div>
+		</form>
+	{:else if order.status === 'pending'}
+		<p class="note">
+			Waiting for Stripe. The order is marked paid when Stripe reports the payment.
+		</p>
+	{/if}
 
 	<h2>Lines</h2>
 	<div class="table-wrap" {...scrollFrame('Order lines')}>
@@ -73,9 +157,9 @@
 			<tbody>
 				{#each order.items as item (item.id)}
 					<tr>
-						<td
-							>{item.name}{#if item.options}<br /><small>{item.options}</small>{/if}</td
-						>
+						<td>
+							{item.name}{#if item.options}<br /><small>{item.options}</small>{/if}
+						</td>
 						<td class="num">{item.quantity}</td>
 						<td class="num">{item.unit}</td>
 						<td class="num">{item.total}</td>
@@ -193,6 +277,53 @@
 	}
 	.mono {
 		font-family: var(--font-mono, monospace);
+	}
+	.moves {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-sm);
+	}
+	.moves input {
+		max-width: 24rem;
+		min-height: 44px;
+		padding: var(--spacing-sm) var(--spacing-smd);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-background);
+		color: var(--color-text);
+		font: inherit;
+	}
+	.buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm);
+	}
+	.buttons button {
+		min-height: 44px;
+		padding: var(--spacing-sm) var(--spacing-md);
+		border: 1px solid var(--color-primary);
+		border-radius: var(--radius-md);
+		background: transparent;
+		color: var(--color-primary);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.buttons button.danger {
+		border-color: var(--color-error);
+		color: var(--color-error);
+	}
+	.buttons button:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+	.moves input:focus-visible,
+	.buttons button:focus-visible {
+		outline: 3px solid var(--color-primary);
+		outline-offset: 2px;
+	}
+	.error {
+		color: var(--color-error);
 	}
 	.totals dd {
 		font-variant-numeric: tabular-nums;
