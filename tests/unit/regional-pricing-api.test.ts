@@ -439,16 +439,16 @@ describe('pricing settings API: scope enforcement', () => {
 		expect((await call(pricing.GET, { key: admin })).status).toBe(200);
 	});
 
-	it('lets owners and admins through by session, and refuses members and anonymous', async () => {
+	it('lets the owner through by session, and refuses admins and members', async () => {
 		const owner = { id: 'o', login: 'owner', email: 'o@x', isOwner: true };
 		const admin = { id: 'a', login: 'admin', email: 'a@x', isOwner: false, isAdmin: true };
 		const member = { id: 'm', login: 'member', email: 'm@x', isOwner: false };
-		for (const user of [owner, admin]) {
-			expect((await call(pricing.GET, { user })).status).toBe(200);
-			expect(
-				(await call(pricing.PUT, { user, method: 'PUT', body: { strength: 0.4 } })).status
-			).toBe(200);
-		}
+		const put = { method: 'PUT', body: { strength: 0.4 } };
+		expect((await call(pricing.GET, { user: owner })).status).toBe(200);
+		expect((await call(pricing.PUT, { user: owner, ...put })).status).toBe(200);
+		// Regional pricing is an owner-only setting, as at /admin/settings/pricing.
+		expect((await call(pricing.GET, { user: admin })).status).toBe(403);
+		expect((await call(pricing.PUT, { user: admin, ...put })).status).toBe(403);
 		expect((await call(pricing.GET, { user: member })).status).toBe(401);
 		// A session write must be JSON: the CSRF guard.
 		const form = await (async () => {
