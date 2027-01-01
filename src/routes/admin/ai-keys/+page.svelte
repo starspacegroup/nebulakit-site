@@ -44,6 +44,7 @@
 	let errors: Record<string, string> = {};
 	let showDeleteConfirm = false;
 	let deletingKeyId: string | null = null;
+	let deleteError = '';
 
 	// OpenAI models loaded from API
 	let openaiChatModels: ModelWithPricing[] = [];
@@ -283,6 +284,7 @@
 
 	function openDeleteConfirm(keyId: string) {
 		deletingKeyId = keyId;
+		deleteError = '';
 		showDeleteConfirm = true;
 	}
 
@@ -293,6 +295,7 @@
 
 	async function confirmDelete() {
 		if (!deletingKeyId) return;
+		deleteError = '';
 
 		try {
 			const response = await fetch(`/api/admin/ai-keys/${deletingKeyId}`, {
@@ -302,9 +305,13 @@
 			if (response.ok) {
 				keys = keys.filter((k: any) => k.id !== deletingKeyId);
 				closeDeleteConfirm();
+			} else {
+				const body = await response.json().catch(() => ({}));
+				deleteError = body.message || 'It was not deleted. Try again.';
 			}
 		} catch (error) {
 			console.error('Failed to delete key:', error);
+			deleteError = 'It was not deleted. Check your connection and try again.';
 		}
 	}
 
@@ -474,11 +481,9 @@
 							{#if key.apiKeyStatus === 'undecryptable'}
 								<span>Cannot be decrypted. Re-enter the key (check ENCRYPTION_KEY).</span>
 							{:else if key.apiKeyConfigured}
-								<span
-									>Configured, encrypted{key.apiKeyLast4
-										? `, ends in ${key.apiKeyLast4}`
-										: ''}</span
-								>
+								<span>
+									Configured, encrypted{key.apiKeyLast4 ? `, ends in ${key.apiKeyLast4}` : ''}
+								</span>
 							{:else}
 								<span>Not set</span>
 							{/if}
@@ -581,9 +586,9 @@
 						{/if}
 						{#if formData.voiceEnabled && selectedVoiceModelsList.length > 0}
 							<div class="pricing-group">
-								<span class="pricing-group-title"
-									>Voice Models ({selectedVoiceModelsList.length})</span
-								>
+								<span class="pricing-group-title">
+									Voice Models ({selectedVoiceModelsList.length})
+								</span>
 								{#each selectedVoiceModelsList as model}
 									<div class="pricing-item">
 										<span class="pricing-item-name">{model.id}</span>
@@ -817,6 +822,7 @@
 			</div>
 			<div class="modal-body">
 				<p>Are you sure you want to delete this AI provider key? This action cannot be undone.</p>
+				{#if deleteError}<p class="error-message" role="alert">{deleteError}</p>{/if}
 			</div>
 			<div class="modal-footer">
 				<button class="btn btn-secondary" on:click={closeDeleteConfirm}>Cancel</button>

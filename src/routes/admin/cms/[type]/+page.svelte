@@ -343,6 +343,7 @@
 
 	function confirmDelete(item: any) {
 		deletingItem = item;
+		errors = {};
 		showDeleteConfirm = true;
 	}
 
@@ -350,14 +351,15 @@
 		if (!deletingItem) return;
 
 		isLoading = true;
+		errors = {};
 		try {
 			const res = await fetch(`/api/cms/${contentType.slug}/${deletingItem.id}`, {
 				method: 'DELETE'
 			});
 
 			if (!res.ok) {
-				const errData = await res.json();
-				errors.general = errData.message || 'Failed to delete item';
+				const errData = await res.json().catch(() => ({}));
+				errors.general = errData.message || 'It was not deleted. Try again.';
 				return;
 			}
 
@@ -365,7 +367,7 @@
 			await invalidateAll();
 			await refreshItems();
 		} catch (err) {
-			errors.general = 'An unexpected error occurred';
+			errors.general = 'It was not deleted. Check your connection and try again.';
 		} finally {
 			isLoading = false;
 		}
@@ -955,6 +957,7 @@
 					Are you sure you want to delete <strong>{deletingItem.title}</strong>? This action cannot
 					be undone.
 				</p>
+				{#if errors.general}<p class="error-banner" role="alert">{errors.general}</p>{/if}
 			</div>
 			<div class="modal-footer">
 				<button class="btn btn-secondary" on:click={closeModals} disabled={isLoading}>
