@@ -70,6 +70,11 @@ describe('documentDescription', () => {
 		expect([...out].length).toBeLessThanOrEqual(MAX_DESCRIPTION);
 	});
 
+	it('cuts inside a run of text that has no space', () => {
+		const out = documentDescription({ blocks: [text('a'.repeat(500))] });
+		expect(out).toBe(`${'a'.repeat(MAX_DESCRIPTION - 1)}…`);
+	});
+
 	it('never exceeds the limit, splits a character or invents text', () => {
 		fc.assert(
 			fc.property(fc.string({ unit: 'grapheme', maxLength: 600 }), (value) => {
