@@ -76,7 +76,7 @@
 		</ul>
 	{/if}
 
-	<form method="POST" action="?/save" use:enhance={guardedEnhance()}>
+	<form method="POST" action="?/save" use:enhance={guardedEnhance({ reset: false })}>
 		<label class="check">
 			<input type="checkbox" name="enabled" bind:checked={enabled} />
 			Turn regional pricing on

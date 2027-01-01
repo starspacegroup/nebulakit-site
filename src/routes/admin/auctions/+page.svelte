@@ -106,14 +106,24 @@
 			</label>
 			<label>
 				Extend by, seconds <span class="hint">(a late bid pushes the end out; 0 is off)</span>
-				<input name="extend_seconds" inputmode="numeric" value={v.extendSeconds} />
+				<input
+					name="extend_seconds"
+					inputmode="numeric"
+					value={v.extendSeconds}
+					defaultValue={blank.extendSeconds}
+				/>
 			</label>
 			<label>
 				Winner must pay within, hours
-				<span class="hint"
-					>(0 is no deadline; use 0 or a long window if you take manual payment)</span
-				>
-				<input name="pay_within_hours" inputmode="numeric" value={v.payWithinHours} />
+				<span class="hint">
+					(0 is no deadline; use 0 or a long window if you take manual payment)
+				</span>
+				<input
+					name="pay_within_hours"
+					inputmode="numeric"
+					value={v.payWithinHours}
+					defaultValue={blank.payWithinHours}
+				/>
 			</label>
 			<label>
 				Starts (UTC)

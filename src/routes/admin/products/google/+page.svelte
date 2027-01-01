@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { guardedEnhance } from '$lib/utils/form-guard';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -88,7 +89,7 @@
 	<form
 		method="POST"
 		action="?/settings"
-		use:enhance
+		use:enhance={guardedEnhance({ reset: false })}
 		class="card"
 		aria-labelledby="settings-heading"
 	>
@@ -130,12 +131,12 @@
 				Return policy
 				<select name="returnCategory">
 					<option value="" selected={settings.returnCategory === ''}>Not stated</option>
-					<option value="finite" selected={settings.returnCategory === 'finite'}
-						>Returns within a window</option
-					>
-					<option value="unlimited" selected={settings.returnCategory === 'unlimited'}
-						>Returns any time</option
-					>
+					<option value="finite" selected={settings.returnCategory === 'finite'}>
+						Returns within a window
+					</option>
+					<option value="unlimited" selected={settings.returnCategory === 'unlimited'}>
+						Returns any time
+					</option>
 					<option value="none" selected={settings.returnCategory === 'none'}>No returns</option>
 				</select>
 			</label>
@@ -147,12 +148,12 @@
 				Return costs
 				<select name="returnFees">
 					<option value="free" selected={settings.returnFees === 'free'}>Free returns</option>
-					<option value="customer" selected={settings.returnFees === 'customer'}
-						>Customer pays</option
-					>
-					<option value="shipping_fee" selected={settings.returnFees === 'shipping_fee'}
-						>Flat return shipping fee</option
-					>
+					<option value="customer" selected={settings.returnFees === 'customer'}>
+						Customer pays
+					</option>
+					<option value="shipping_fee" selected={settings.returnFees === 'shipping_fee'}>
+						Flat return shipping fee
+					</option>
 				</select>
 			</label>
 			<label>
@@ -167,15 +168,15 @@
 		<fieldset class="methods">
 			<legend>Return methods</legend>
 			{#each [['mail', 'By mail'], ['store', 'In store'], ['kiosk', 'At a kiosk']] as [value, label] (value)}
-				<label class="check"
-					><input
+				<label class="check">
+					<input
 						type="checkbox"
 						name="returnMethods"
 						{value}
 						checked={settings.returnMethods.includes(value as 'mail')}
 					/>
-					{label}</label
-				>
+					{label}
+				</label>
 			{/each}
 		</fieldset>
 		<button type="submit">Save</button>
@@ -214,7 +215,12 @@
 					{/if}
 				</div>
 			</form>
-			<form method="POST" action="?/sync" use:enhance class="stack">
+			<form
+				method="POST"
+				action="?/sync"
+				use:enhance={guardedEnhance({ reset: false })}
+				class="stack"
+			>
 				<div class="fields">
 					<label>
 						Merchant Center account id
@@ -234,10 +240,10 @@
 						/>
 					</label>
 				</div>
-				<label class="check"
-					><input type="checkbox" name="enabled" checked={data.merchant.enabled} /> Send changes to Merchant
-					Center</label
-				>
+				<label class="check">
+					<input type="checkbox" name="enabled" checked={data.merchant.enabled} /> Send changes to Merchant
+					Center
+				</label>
 				<button type="submit">Save sync settings</button>
 			</form>
 		{/if}

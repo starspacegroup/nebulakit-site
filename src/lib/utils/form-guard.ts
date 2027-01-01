@@ -70,6 +70,11 @@ export interface GuardOptions {
 	confirm?: ConfirmSpec | ((ctx: { submitter: HTMLElement | null }) => ConfirmSpec | undefined);
 	/** Called after the result has been applied. */
 	onDone?: () => void;
+	/**
+	 * Pass `false` on a form that edits saved values. SvelteKit otherwise resets the form after a
+	 * success, and Svelte sets field values as properties, so every unchanged field goes empty.
+	 */
+	reset?: boolean;
 }
 
 async function asked(
@@ -104,7 +109,7 @@ export function guardedEnhance(options: GuardOptions = {}): SubmitFunction {
 					showNotice(formElement, navigator.onLine === false ? NETWORK_MESSAGE : SERVER_MESSAGE);
 					return;
 				}
-				await update();
+				await update(options.reset === false ? { reset: false } : undefined);
 				if (result.type === 'success' || result.type === 'redirect') {
 					// Lets a draft of this form be thrown away: it has been sent.
 					formElement.dispatchEvent(new CustomEvent('form:saved'));

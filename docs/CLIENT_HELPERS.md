@@ -50,7 +50,11 @@ upload you add. The server still has to sniff the bytes.
 - `confirm` asks first, with `confirmDialog` (never `window.confirm`). It is a string, a
   `ConfirmOptions` object, or a function of `{ submitter }` that returns either (or nothing) so
   one form can ask only for its Delete button;
-- on success it fires a `form:saved` event on the form.
+- on success it fires a `form:saved` event on the form;
+- `reset: false` keeps the fields as they are after a success. Use it on every form that edits saved
+  values: SvelteKit otherwise calls `form.reset()`, which empties each Svelte-set field whose data
+  did not change. A create form that resets needs `defaultValue` / `defaultChecked` on any field
+  that starts filled.
 
 `use:guardNative` does the same for a form that posts with a full page load.
 
