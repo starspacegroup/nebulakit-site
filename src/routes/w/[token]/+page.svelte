@@ -1,5 +1,6 @@
 <script lang="ts">
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
+	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { formatMoney } from '@nebulakit/commerce';
 	import type { PageData } from './$types';
@@ -13,6 +14,8 @@
 	let message = $state('');
 	let placing = $state(false);
 	let problems = $state<string[]>([]);
+	/** An order that was placed here, with no payment page to go to. */
+	let placed = $state<{ email: string; total: string } | null>(null);
 
 	const thanks = $derived(page.url.searchParams.get('thanks') === '1');
 	const chosen = $derived(
@@ -25,6 +28,12 @@
 
 	function pick(id: string, value: number, max: number) {
 		picks[id] = Math.min(Math.max(Math.trunc(value) || 0, 0), max);
+		placed = null;
+	}
+
+	/** The button that had focus is gone with the form, so hand focus to what replaced it. */
+	function takeFocus(node: HTMLElement) {
+		node.focus();
 	}
 
 	async function buy(event: SubmitEvent) {
@@ -47,8 +56,16 @@
 				problems = [...(body.details ?? []), body.error].filter(Boolean);
 				return;
 			}
-			if (body.payment.redirectUrl) location.href = body.payment.redirectUrl;
-			else problems = ['Your order is placed. The shop will arrange payment by email.'];
+			if (body.payment.redirectUrl) {
+				location.href = body.payment.redirectUrl;
+				return;
+			}
+			// Nothing else to do on this page: empty the picks, so the button that would order the
+			// same gift again goes away, and read the list again for what is still wanted.
+			placed = { email, total: formatMoney(body.order.totalCents, body.order.currency) };
+			picks = {};
+			message = '';
+			await invalidateAll();
 		} catch {
 			problems = ['Something went wrong. Please try again.'];
 		} finally {
@@ -147,10 +164,14 @@
 							{#each problems as problem (problem)}<li>{problem}</li>{/each}
 						</ul>
 					{/if}
-					<button type="submit" disabled={placing}
-						>{placing ? 'Placing…' : 'Continue to payment'}</button
-					>
+					<button type="submit" disabled={placing}>
+						{placing ? 'Placing…' : 'Continue to payment'}
+					</button>
 				</fieldset>
+			{:else if placed}
+				<p role="status" class="notice" tabindex="-1" use:takeFocus>
+					Your order is placed. The total is {placed.total}. The shop will send payment details to {placed.email}.
+				</p>
 			{:else}
 				<p class="meta">Choose how many of an item to give. The details to send it appear here.</p>
 			{/if}
