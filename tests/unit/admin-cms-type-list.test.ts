@@ -4,6 +4,7 @@
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { invalidateAll } from '$app/navigation';
 import Page from '../../src/routes/admin/cms/[type]/+page.svelte';
 
 vi.mock('$app/navigation', () => ({ invalidateAll: vi.fn(async () => {}), goto: vi.fn() }));
@@ -104,6 +105,28 @@ describe('admin content list', () => {
 		await fireEvent.input(screen.getByPlaceholderText(/search/i), { target: { value: 'x' } });
 
 		await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/cms/blog?search=x'));
+	});
+
+	it('stays on the shown page after a delete, not the page in the URL', async () => {
+		const found = [item('m', 'Match')];
+		fetchMock.mockImplementation(async () => ({
+			ok: true,
+			json: async () => ({ items: found, totalItems: 40, totalPages: 2, page: 1 })
+		}));
+		// The URL still says page 2 after a filter is typed, so the reload brings page 2 again.
+		const urlData = () => data({ currentPage: 2 });
+		const { rerender } = render(Page, { data: urlData() });
+		vi.mocked(invalidateAll).mockImplementationOnce(async () => {
+			await rerender({ data: urlData() });
+		});
+
+		await fireEvent.input(screen.getByPlaceholderText(/search/i), { target: { value: 'x' } });
+		await screen.findByText('Match');
+		await fireEvent.click(screen.getByTitle('Delete'));
+		await fireEvent.click(screen.getByText('Delete', { selector: '.modal-footer button' }));
+
+		await waitFor(() => expect(invalidateAll).toHaveBeenCalled());
+		await waitFor(() => expect(fetchMock.mock.calls.at(-1)![0]).toBe('/api/cms/blog?search=x'));
 	});
 
 	it('keeps the typed search when the same page reloads its data', async () => {

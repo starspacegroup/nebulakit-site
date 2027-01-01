@@ -221,6 +221,15 @@
 		}
 	}
 
+	// Reload first: its data is for the URL, and the refresh then applies the typed filters. The URL
+	// can name another page than the one shown (a typed filter goes back to page 1), so keep ours.
+	async function reloadAfterWrite() {
+		const page = currentPage;
+		await invalidateAll();
+		currentPage = page;
+		await refreshItems();
+	}
+
 	async function refreshTags() {
 		if (!contentType.settings?.hasTags) return;
 		try {
@@ -269,9 +278,7 @@
 			}
 
 			closeModals();
-			// Reload first: its data is for the URL, and the refresh then applies the typed filters.
-			await invalidateAll();
-			await refreshItems();
+			await reloadAfterWrite();
 		} catch (err) {
 			errors.general = 'An unexpected error occurred';
 		} finally {
@@ -332,8 +339,7 @@
 			}
 
 			closeModals();
-			await invalidateAll();
-			await refreshItems();
+			await reloadAfterWrite();
 		} catch (err) {
 			errors.general = 'An unexpected error occurred';
 		} finally {
@@ -362,8 +368,7 @@
 			}
 
 			closeModals();
-			await invalidateAll();
-			await refreshItems();
+			await reloadAfterWrite();
 		} catch (err) {
 			errors.general = 'An unexpected error occurred';
 		} finally {
