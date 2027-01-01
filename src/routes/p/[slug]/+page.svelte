@@ -1,5 +1,6 @@
 <script lang="ts">
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
+	import { documentDescription } from '$lib/seo/page-description';
 	import { firstDocumentImage } from '$lib/seo/share-image';
 	import PageRenderer from '@nebulakit/builder/PageRenderer.svelte';
 	import type { PageData } from './$types';
@@ -11,6 +12,7 @@
 
 <SharingMeta
 	title={data.page.title}
+	description={documentDescription(data.page.document)}
 	image={picture?.src ?? ''}
 	imageAlt={picture?.alt || data.page.title}
 	noindex={!data.page.published}
