@@ -28,6 +28,7 @@
 	let visibleKeys: Record<string, boolean> = {};
 	let showDeleteConfirm = false;
 	let deletingKeyId: string | null = null;
+	let deleteError = '';
 
 	const providers = [
 		{ value: 'github', label: 'GitHub' },
@@ -138,6 +139,7 @@
 			return;
 		}
 		deletingKeyId = keyId;
+		deleteError = '';
 		showDeleteConfirm = true;
 	}
 
@@ -148,6 +150,7 @@
 
 	async function confirmDelete() {
 		if (!deletingKeyId) return;
+		deleteError = '';
 
 		try {
 			const response = await fetch(`/api/admin/auth-keys/${deletingKeyId}`, {
@@ -157,9 +160,13 @@
 			if (response.ok) {
 				keys = keys.filter((k: any) => k.id !== deletingKeyId);
 				closeDeleteConfirm();
+			} else {
+				const body = await response.json().catch(() => ({}));
+				deleteError = body.message || 'It was not deleted. Try again.';
 			}
 		} catch (error) {
 			console.error('Failed to delete key:', error);
+			deleteError = 'It was not deleted. Check your connection and try again.';
 		}
 	}
 
@@ -413,6 +420,7 @@
 				<p>
 					Are you sure you want to delete this authentication key? This action cannot be undone.
 				</p>
+				{#if deleteError}<p class="error-message" role="alert">{deleteError}</p>{/if}
 			</div>
 			<div class="modal-footer">
 				<button class="btn btn-secondary" on:click={closeDeleteConfirm}>Cancel</button>
