@@ -46,7 +46,7 @@ async function fresh(db: D1Database, slug: string): Promise<Auction> {
 
 type D1Database = NonNullable<App.Platform['env']>['DB'];
 
-export const load: PageServerLoad = async ({ params, locals, platform }) => {
+export const load: PageServerLoad = async ({ params, locals, platform, url }) => {
 	const db = database(platform);
 	let auction = await fresh(db, params.slug);
 	const viewer = locals.user?.id ?? null;
@@ -71,6 +71,8 @@ export const load: PageServerLoad = async ({ params, locals, platform }) => {
 		physical: product?.type === 'physical',
 		bids: bidViews(await listBids(db, auction.id, 30), auction.currency),
 		signedIn: viewer !== null,
+		// Back from the payment page. It proves nothing; only the order's status says it is paid.
+		returned: url.searchParams.get('paid') === '1',
 		order: order
 			? {
 					status: order.status,
