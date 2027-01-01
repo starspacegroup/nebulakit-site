@@ -215,6 +215,8 @@ describe('CMS API - Content Items', () => {
 					}
 				]
 			});
+			// listContentItems - tags
+			mockDB.all.mockResolvedValueOnce({ results: [] });
 
 			const response = await GET({
 				platform: mockPlatform,

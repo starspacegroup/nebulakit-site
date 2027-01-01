@@ -389,6 +389,7 @@ describe('CMS Service', () => {
 					}
 				]
 			});
+			mockDB.all.mockResolvedValueOnce({ results: [] }); // tags
 
 			const result = await listContentItems(mockDB, 'ct-1', { page: 1, pageSize: 10 });
 			expect(result.items).toHaveLength(2);
@@ -421,6 +422,7 @@ describe('CMS Service', () => {
 					}
 				]
 			});
+			mockDB.all.mockResolvedValueOnce({ results: [] }); // tags
 
 			const result = await listContentItems(mockDB, 'ct-1', { status: 'published' });
 			expect(result.items).toHaveLength(1);

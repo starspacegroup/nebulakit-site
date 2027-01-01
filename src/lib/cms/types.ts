@@ -203,6 +203,8 @@ export interface ContentItemParsed {
 	waybackCheckedAt: string | null;
 	resolutionResolvedAt: string | null;
 	resolutionResolvedBy: string | null;
+	/** Set by listContentItems only. */
+	tags?: ContentTagParsed[];
 }
 
 /** Content tag as stored in D1 */

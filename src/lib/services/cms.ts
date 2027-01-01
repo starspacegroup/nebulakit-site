@@ -286,6 +286,28 @@ export async function getContentItemBySlug(
 }
 
 /**
+ * Give each item its tags. The admin edit form reads them from the list and sends them back on save,
+ * so a listed item without them loses its tags. One query, and one bound parameter for any page size
+ * (D1 caps them at 100).
+ */
+async function attachTags(db: D1Database, items: ContentItemParsed[]): Promise<void> {
+	if (items.length === 0) return;
+	const result = await db
+		.prepare(
+			`SELECT ct.*, cit.content_item_id FROM content_tags ct
+			 INNER JOIN content_item_tags cit ON ct.id = cit.content_tag_id
+			 WHERE cit.content_item_id IN (SELECT value FROM json_each(?))
+			 ORDER BY ct.name ASC`
+		)
+		.bind(JSON.stringify(items.map((item) => item.id)))
+		.all<ContentTag & { content_item_id: string }>();
+	const rows = result.results || [];
+	for (const item of items) {
+		item.tags = rows.filter((row) => row.content_item_id === item.id).map(parseContentTag);
+	}
+}
+
+/**
  * List content items for a type with pagination and filtering.
  */
 export async function listContentItems(
@@ -354,6 +376,7 @@ export async function listContentItems(
 		.all<ContentItem>();
 
 	const items = (result.results || []).map(parseContentItem);
+	await attachTags(db, items);
 
 	return {
 		items,
