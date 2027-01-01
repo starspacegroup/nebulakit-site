@@ -1,6 +1,8 @@
 <script lang="ts">
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import { enhance } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
+	import { usePolling } from '$lib/utils/polling';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -14,6 +16,29 @@
 		}) + ' UTC';
 	const live = $derived(a.phase === 'live');
 	const typedMax = $derived(form && 'max' in form && form.max ? String(form.max) : '');
+
+	// The winner is back from the payment page before Stripe has told the site. Keep asking for a
+	// while, without a pay button, so a payment already made is not started again.
+	const CHECKS = 20;
+	const awaiting = $derived(data.returned && a.youWon && data.order?.status === 'pending');
+	let gaveUp = $state(false);
+
+	$effect(() => {
+		if (!awaiting) return;
+		let checks = 0;
+		const poll = usePolling(
+			async () => {
+				await invalidateAll();
+				if (++checks >= CHECKS) {
+					gaveUp = true;
+					poll.stop();
+				}
+			},
+			{ intervalMs: 3000, immediate: false }
+		);
+		poll.start();
+		return () => poll.stop();
+	});
 </script>
 
 <!-- The product's own photo is the share image; without one the site's default is used. -->
@@ -121,7 +146,15 @@
 			{#if a.youWon && data.order}
 				<section class="won" aria-labelledby="won-heading">
 					<h2 id="won-heading">You won this auction</h2>
-					{#if data.order.status === 'pending'}
+					{#if awaiting && !gaveUp}
+						<p role="status">Confirming your payment… This page updates by itself.</p>
+					{:else if data.order.status === 'pending'}
+						{#if awaiting}
+							<p role="status">
+								We have not had confirmation yet. Some payment methods take longer to clear. If you
+								did not finish paying, you can pay below.
+							</p>
+						{/if}
 						<p>Total due: {data.order.total}</p>
 						{#if a.payDueAt}<p>Please pay by {when(a.payDueAt)}.</p>{/if}
 						<form method="POST" action="?/pay" use:enhance class="pay">
@@ -131,13 +164,9 @@
 								<label>Address line 2 <input name="line2" autocomplete="address-line2" /></label>
 								<label>City <input name="city" required autocomplete="address-level2" /></label>
 								<label>State or region <input name="state" autocomplete="address-level1" /></label>
-								<label
-									>Postal code <input
-										name="postalCode"
-										required
-										autocomplete="postal-code"
-									/></label
-								>
+								<label>
+									Postal code <input name="postalCode" required autocomplete="postal-code" />
+								</label>
 								<label>
 									Country code
 									<input

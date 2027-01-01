@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/svelte';
 // happy-dom reports no form method, which SvelteKit's enhance refuses; the actions are not under test.
 vi.mock('$app/forms', () => ({ enhance: () => ({ destroy() {} }) }));
+const invalidateAll = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('$app/navigation', () => ({ invalidateAll }));
 
 import Detail from '../../src/routes/auctions/[slug]/+page.svelte';
 import List from '../../src/routes/auctions/+page.svelte';
@@ -153,6 +155,30 @@ describe('/auctions/[slug]', () => {
 	it('says a lapsed auction ended without a completed sale', () => {
 		render(Detail, { data: detail({}, { phase: 'lapsed' }), form: null });
 		expect(screen.getByText(/ended without a completed sale/)).toBeTruthy();
+	});
+
+	it('waits for the payment after the winner returns, then offers to pay again', async () => {
+		vi.useFakeTimers();
+		invalidateAll.mockClear();
+		const { unmount } = render(Detail, {
+			data: detail(
+				{ returned: true, order: { status: 'pending', total: '$10.00', needsAddress: false } },
+				{ phase: 'sold', youWon: true, finalPrice: '$10.00' }
+			),
+			form: null
+		});
+		expect(screen.getByText(/Confirming your payment/)).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Pay now' })).toBeNull();
+
+		await vi.advanceTimersByTimeAsync(3000 * 20);
+		expect(invalidateAll).toHaveBeenCalledTimes(20);
+		expect(screen.getByText(/have not had confirmation/)).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Pay now' })).toBeTruthy();
+
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(invalidateAll).toHaveBeenCalledTimes(20);
+		unmount();
+		vi.useRealTimers();
 	});
 
 	it('shows a paid order as thanks, not a pay button', () => {

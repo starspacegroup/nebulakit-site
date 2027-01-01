@@ -204,6 +204,21 @@ describe('winning and paying', () => {
 		await expect(run('pay')(event(db, null))).rejects.toMatchObject({ status: 303 });
 	});
 
+	it('knows the winner is back from the payment page, which pays nothing by itself', async () => {
+		const { db, auction } = await setup();
+		await placeAuctionBid(db, auction.id, { id: 'u-amy', email: 'amy@x.test' }, 5000);
+		await closeAuction(db, auction.id, { force: true });
+		expect(await load(event(db, amy) as never)).toMatchObject({ returned: false });
+		const back = {
+			...(event(db, amy) as object),
+			url: new URL('https://site.test/auctions/mug-auction?paid=1')
+		};
+		expect(await load(back as never)).toMatchObject({
+			returned: true,
+			order: { status: 'pending' }
+		});
+	});
+
 	it('places the order for manual payment when Stripe is not set up', async () => {
 		const { db, auction } = await setup();
 		await placeAuctionBid(db, auction.id, { id: 'u-amy', email: 'amy@x.test' }, 5000);

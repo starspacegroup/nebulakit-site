@@ -70,7 +70,9 @@ gets the order the moment they open the auction page, so they never wait for
 the sweep. On the auction page the winner pays: with `STRIPE_SECRET_KEY` set they
 go to Stripe Checkout (and the existing webhook marks the order paid); without
 it the order waits for manual payment. A physical product asks for a shipping
-address first.
+address first. Back from Stripe (`?paid=1`), while the order is still pending, the
+page says it is confirming the payment, hides the pay button and asks again every
+3 seconds, 20 times. After that it offers the button again.
 
 An auction closes once and has one order. The sweep is safe to retry, and it
 also repairs a sold auction whose order was never created.
