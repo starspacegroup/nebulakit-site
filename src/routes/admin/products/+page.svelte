@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import GoogleListingFields from '$lib/components/GoogleListingFields.svelte';
 	import { BLANK_GOOGLE_VALUES } from '$lib/shop/google-form';
+	import { guardedEnhance } from '$lib/utils/form-guard';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -81,7 +82,13 @@
 			</label>
 			<label>
 				Currency
-				<input name="currency" required maxlength="3" value={createValues.currency} />
+				<input
+					name="currency"
+					required
+					maxlength="3"
+					value={createValues.currency}
+					defaultValue={blank.currency}
+				/>
 			</label>
 			<label>
 				Type
@@ -108,9 +115,14 @@
 			</label>
 		</div>
 		<GoogleListingFields values={createValues.google} />
-		<label class="check"
-			><input type="checkbox" name="active" checked={createValues.active} /> Show in the shop</label
-		>
+		<label class="check">
+			<input
+				type="checkbox"
+				name="active"
+				checked={createValues.active}
+				defaultChecked={blank.active}
+			/> Show in the shop
+		</label>
 		<button type="submit">Add product</button>
 	</form>
 
@@ -121,7 +133,12 @@
 			{#each data.products as product (product.id)}
 				{@const v = rejected && rejected.id === product.id ? rejected.values : product.values}
 				<li id="product-{product.id}" class:archived={!product.active}>
-					<form method="POST" action="?/update" use:enhance class="edit">
+					<form
+						method="POST"
+						action="?/update"
+						use:enhance={guardedEnhance({ reset: false })}
+						class="edit"
+					>
 						<input type="hidden" name="id" value={product.id} />
 						<h3>
 							{product.values.name}
@@ -185,21 +202,27 @@
 									type="submit"
 									formaction="?/archive"
 									class="secondary"
-									aria-label="Archive {product.values.name}">Archive</button
+									aria-label="Archive {product.values.name}"
 								>
+									Archive
+								</button>
 							{:else}
 								<button
 									type="submit"
 									formaction="?/restore"
 									class="secondary"
-									aria-label="Restore {product.values.name}">Restore</button
+									aria-label="Restore {product.values.name}"
 								>
+									Restore
+								</button>
 								<button
 									type="submit"
 									formaction="?/delete"
 									class="danger"
-									aria-label="Delete {product.values.name}">Delete</button
+									aria-label="Delete {product.values.name}"
 								>
+									Delete
+								</button>
 							{/if}
 						</div>
 					</form>

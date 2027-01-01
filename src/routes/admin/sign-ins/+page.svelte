@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { formatDateTime } from '$lib/utils/timezone';
 	import { enhance } from '$app/forms';
+	import { guardedEnhance } from '$lib/utils/form-guard';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -21,7 +22,12 @@
 			Deleted {form.cleared} recorded sign-ins.
 		</p>{/if}
 
-	<form method="POST" action="?/tracking" use:enhance class="card">
+	<form
+		method="POST"
+		action="?/tracking"
+		use:enhance={guardedEnhance({ reset: false })}
+		class="card"
+	>
 		<h2>Sign-in tracking</h2>
 		<p>
 			Off by default, because this is the one place the site stores an IP address. When you turn it
@@ -71,20 +77,20 @@
 							<tr>
 								<td>{s.email ?? 'Unknown account'}{s.own ? ' (you)' : ''}</td>
 								<td>{formatDateTime(s.createdAt, data.timeZone)}</td>
-								<td
-									>{s.lastSeenAt
+								<td>
+									{s.lastSeenAt
 										? formatDateTime(s.lastSeenAt, data.timeZone)
 										: data.tracking.enabled
 											? '—'
-											: 'not recorded'}</td
-								>
+											: 'not recorded'}
+								</td>
 								<td>{formatDateTime(s.expiresAt, data.timeZone)}</td>
 								<td>
 									<form method="POST" action="?/revoke" use:enhance>
 										<input type="hidden" name="id" value={s.id} />
-										<button type="submit"
-											>Sign out<span class="sr-only"> {s.email ?? 'this session'}</span></button
-										>
+										<button type="submit">
+											Sign out<span class="sr-only"> {s.email ?? 'this session'}</span>
+										</button>
 									</form>
 								</td>
 							</tr>

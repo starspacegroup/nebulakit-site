@@ -6,6 +6,7 @@
 
 	// Delete asks first; saving does not.
 	const guardRow = guardedEnhance({
+		reset: false,
 		confirm: ({ submitter }) =>
 			submitter?.getAttribute('formaction') === '?/delete'
 				? {
@@ -111,8 +112,10 @@
 							type="submit"
 							formaction="?/delete"
 							class="danger"
-							aria-label="Delete redirect from {redirect.fromPath}">Delete</button
+							aria-label="Delete redirect from {redirect.fromPath}"
 						>
+							Delete
+						</button>
 					</form>
 				</li>
 			{/each}
