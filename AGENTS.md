@@ -195,7 +195,9 @@ const passwordField = fieldName('password');
   superadmin > admin > user; you act only on someone strictly below you. **The owner is config
   (`GITHUB_OWNER_ID`), never a value of `users.role`.** Guard every admin load and API with
   `requirePermission(locals, 'cms')` (or `requireOwner`) from `src/lib/server/auth-guards.ts`;
-  hiding a nav link is not authorization. Admin mutations are logged by `auditHandler`
+  hiding a nav link is not authorization, and the `/admin` layout redirect is not either
+  (`__data.json` can run a page load without it; `tests/unit/admin-page-guards.test.ts` checks
+  every page). Admin mutations are logged by `auditHandler`
   ([docs/AUDIT_LOG.md](docs/AUDIT_LOG.md)); keep `auditHandler` just before `authHandler` in the
   `sequence()` in `src/hooks.server.ts`. Sign-in tracking is opt-in
   ([docs/SIGN_IN_TRACKING.md](docs/SIGN_IN_TRACKING.md)).

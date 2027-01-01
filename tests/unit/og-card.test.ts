@@ -2,6 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import fc from 'fast-check';
 import { decodePng, encodePng, pngInfo, toRgbPng } from '../../scripts/lib/png.mjs';
 import {
 	CARD_HEIGHT,
@@ -187,12 +188,20 @@ describe('the card layout', () => {
 
 // Rasterizing needs a Chromium. Skipped where there is none (CI); the layout and PNG pieces
 // above are what is tested everywhere.
+
+// The cache keeps one folder per browser revision, and every project on a machine adds to it.
+// The newest comes first: a build much older than Playwright cannot take the screenshot.
+const newestShellFirst = (names: string[]): string[] =>
+	names
+		.filter((n) => /^chromium_headless_shell-\d+$/.test(n))
+		.sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
+
 function chromium(): string | null {
 	if (process.env.CHROMIUM_PATH && existsSync(process.env.CHROMIUM_PATH))
 		return process.env.CHROMIUM_PATH;
 	const base = join(homedir(), '.cache', 'ms-playwright');
 	if (!existsSync(base)) return null;
-	for (const dir of readdirSync(base).filter((d) => d.startsWith('chromium_headless_shell'))) {
+	for (const dir of newestShellFirst(readdirSync(base))) {
 		for (const sub of readdirSync(join(base, dir))) {
 			const exe = join(base, dir, sub, 'chrome-headless-shell');
 			if (existsSync(exe)) return exe;
@@ -202,6 +211,16 @@ function chromium(): string | null {
 }
 
 describe('generate-og-image', () => {
+	it('tries the newest installed browser first, whatever order the folders are listed in', () => {
+		fc.assert(
+			fc.property(fc.uniqueArray(fc.nat(99_999), { minLength: 1 }), (revisions) => {
+				const names = revisions.map((r) => `chromium_headless_shell-${r}`);
+				expect(newestShellFirst([...names, 'chromium-999999', 'ffmpeg-1013'])[0]).toBe(
+					`chromium_headless_shell-${Math.max(...revisions)}`
+				);
+			})
+		);
+	});
 	const exe = chromium();
 	it.skipIf(!exe)(
 		'writes an opaque 1200 x 630 PNG and its SVG for the site it is given',

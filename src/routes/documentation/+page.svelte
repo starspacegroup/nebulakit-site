@@ -1194,7 +1194,8 @@ npm run deploy`
 									Move out buttons, plus Alt+Arrow keys, and Undo and Redo (Ctrl/⌘+Z) cover every
 									edit. A check list flags images without a description, skipped heading levels and
 									vague link text. Published pages are served at <code>/p/[slug]</code> and listed
-									in the sitemap; the site's own routes always win over a page. Every save that
+									in the sitemap; the site's own routes always win over a page. A page's first
+									paragraph is its description in search results and shared links. Every save that
 									changes a page keeps a revision (the newest 50), listed under History in the
 									editor and at <code>/api/v1/pages/[slug]/revisions</code>; restoring one is itself
 									saved, so it can be undone. A page is a JSON document (format version 2: a tree of
